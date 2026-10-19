@@ -1,0 +1,11 @@
+<Solution>
+  <Project Path="Lighden.Analyzers/Lighden.Analyzers.csproj" />
+  <Project Path="Lighden.Core/Lighden.Core.csproj" />
+  <Project Path="Lighden.Metadata/Lighden.Metadata.csproj" />
+  <Project Path="Lighden.SourceGenerator/Lighden.SourceGenerator.csproj" />
+  <Project Path="Lighden.Test/Lighden.Test.csproj" Id="b33d9f40-5349-4e5c-9dcb-cb89530a0edd" />
+  <Project Path="Lighden.Validator/Lighden.Validator.csproj" Id="06b8bffc-4995-48d8-8b1d-8c23c25ea467" />
+  <Project Path="Lighden.View.SourceGenerator/Lighden.View.SourceGenerator.csproj" />
+  <Project Path="Lighden.View/Lighden.View.csproj" />
+  <Project Path="Lighden/Lighden.csproj" />
+</Solution>

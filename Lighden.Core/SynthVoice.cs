@@ -1,0 +1,106 @@
+using Lighden.Metadata;
+
+namespace Lighden.Core;
+
+internal enum VoiceState
+{
+    Inactive = 0,
+    Active = 1,
+    Release = 2,
+}
+
+internal enum VoiceEvent
+{
+    /// <summary>イベントは発生しない</summary>
+    None = 0,
+    /// <summary>無音状態から発音状態に移行する</summary>
+    StartNote = 1,
+    /// <summary>リリース途中から発音状態に移行する</summary>
+    RestartNote = 2,
+}
+
+/// <summary>
+/// Midi ボイスのイベントを処理し、各ボイスの発生状態を管理します。
+/// </summary>
+[AudioTiming]
+[method: InitTiming]
+internal struct SynthVoice(GlideConfig glideConfig, ITuningUnit tuningUnit)
+{
+    private readonly GlideConfig _glideConfig = glideConfig;
+    private readonly ITuningUnit _tuningUnit = tuningUnit;
+    private int _channelIndex = -1;
+    private int _pitchIndex = -1;
+    private double _notePitch;
+    public VoiceState State;
+    public float Velocity;
+    public double Pitch;
+    public double Delta;
+    private Glide _pitchGlide = new(glideConfig);
+    private Glide _velocityGlide = new(glideConfig);
+
+    [AudioTiming]
+    public VoiceEvent Tick(in MidiVoice midi, double pitchBend)
+    {
+        VoiceEvent result;
+        if (midi.Note.IsOn)
+        {
+            var oldState = State;
+            State = VoiceState.Active;
+            if (oldState != VoiceState.Active || _channelIndex != midi.Note.Channel || _pitchIndex != midi.Note.Pitch)
+            {
+                _channelIndex = midi.Note.Channel;
+                _pitchIndex = midi.Note.Pitch;
+                _notePitch = _tuningUnit.Channel(midi.Note.Channel).GetPitch(midi.Note.Pitch);
+            }
+
+            var targetPitch = _notePitch + _glideConfig.PitchShift + pitchBend;
+            var targetVelocity = midi.Note.Velocity;
+            if (!_glideConfig.Enable || oldState != VoiceState.Active)
+            {
+                Pitch = targetPitch;
+                Delta = MathT.PitchToDelta(Pitch, _glideConfig.SampleRate);
+                Velocity = targetVelocity;
+                // EVENT CALL
+                _pitchGlide.Reset(targetPitch);
+                // EVENT CALL
+                _velocityGlide.Reset(targetVelocity);
+            }
+            else
+            {
+                _pitchGlide.SetTarget(targetPitch);
+                _velocityGlide.SetTarget(targetVelocity);
+            }
+
+            result = oldState switch
+            {
+                VoiceState.Inactive => VoiceEvent.StartNote,
+                VoiceState.Release => VoiceEvent.RestartNote,
+                _ => VoiceEvent.None,
+            };
+        }
+        else
+        {
+            if (State == VoiceState.Active)
+            {
+                State = VoiceState.Release;
+            }
+
+            result = VoiceEvent.None;
+        }
+
+        if (!_glideConfig.Enable)
+        {
+            return result;
+        }
+
+        Velocity = (float)_velocityGlide.TickAndRender();
+        var newPitch = _pitchGlide.TickAndRender();
+        if (Pitch != newPitch)
+        {
+            Pitch = newPitch;
+            Delta = MathT.PitchToDelta(Pitch, _glideConfig.SampleRate);
+        }
+
+        return result;
+    }
+}
