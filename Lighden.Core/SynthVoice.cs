@@ -29,13 +29,37 @@ internal struct SynthVoice(ConfigSet configSet)
     private Vibrato _vibrato = new(configSet.Vibrato);
     private Glide _pitchGlide = new(configSet.Glide);
     private Glide _velocityGlide = new(configSet.Glide);
-    public Envelope Envelope = new(configSet.Envelope, configSet.EnvelopeLevel, configSet.EnvelopeBalance, configSet.EnvelopePitch);
+    public Envelope LevelEnvelope = new(configSet.Envelope, configSet.EnvelopeLevel);
+    public Envelope BalanceEnvelope = new(configSet.Envelope, configSet.EnvelopeBalance);
+    private Envelope _pitchEnvelope = new(configSet.Envelope, configSet.EnvelopePitch);
 
     [AudioTiming]
     public VoiceEvent Tick(in MidiVoice midi, double pitchBend)
     {
         var oldPitch = Pitch;
-        var result = Envelope.Tick(midi.Note.IsOn);
+        var result = LevelEnvelope.Tick(midi.Note.IsOn);
+        switch (result)
+        {
+            case VoiceEvent.StartNote or VoiceEvent.NoteOff:
+                // EVENT CALL
+                BalanceEnvelope.Reset();
+                // EVENT CALL
+                _pitchEnvelope.Reset();
+                break;
+
+            case VoiceEvent.RestartNote:
+                // EVENT CALL
+                BalanceEnvelope.Restart();
+                // EVENT CALL
+                _pitchEnvelope.Restart();
+                break;
+        }
+
+        if (LevelEnvelope.State != EnvelopeState.NoteOff)
+        {
+            BalanceEnvelope.Tick(midi.Note.IsOn);
+            _pitchEnvelope.Tick(midi.Note.IsOn);
+        }
 
         if (midi.Note.IsOn)
         {
@@ -81,11 +105,11 @@ internal struct SynthVoice(ConfigSet configSet)
         if (_vibratoConfig.IsOn)
         {
             var vibratoPitch = _vibrato.TickAndRender();
-            Pitch = _basePitch + vibratoPitch + Envelope.Pitch;
+            Pitch = _basePitch + vibratoPitch + _pitchEnvelope.Value;
         }
         else
         {
-            Pitch = _basePitch + Envelope.Pitch;
+            Pitch = _basePitch + _pitchEnvelope.Value;
         }
 
         if (Pitch != oldPitch)

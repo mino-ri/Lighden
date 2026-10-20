@@ -11,30 +11,25 @@ internal enum VoiceEvent
     StartNote = 1,
     /// <summary>リリース途中から発音状態に移行する</summary>
     RestartNote = 2,
+    /// <summary>発音状態が完了する</summary>
+    NoteOff = 3,
 }
 
 [AudioTiming]
 [method: InitTiming]
-internal struct Envelope(
-    EnvelopeConfig config,
-    EnvelopePointConfig levelConfig,
-    EnvelopePointConfig balanceConfig,
-    EnvelopePointConfig pitchConfig)
+internal struct Envelope(EnvelopeConfig config, EnvelopePointConfig pointConfig)
 {
     private readonly EnvelopeConfig _config = config;
-    private EnvelopeValue _levelEnv = new(levelConfig);
-    private EnvelopeValue _balanceEnv = new(balanceConfig);
-    private EnvelopeValue _pitchEnv = new(pitchConfig);
+    private EnvelopeValue _envValue = new(pointConfig);
     private double _phase;
 
-    public double Level;
-    public double Balance;
-    public double Pitch;
+    public double Value;
     public EnvelopeState State = EnvelopeState.NoteOff;
 
     [AudioTiming]
     public VoiceEvent Tick(bool noteOn)
     {
+        var isActive = noteOn || !pointConfig.ReleaseEnable;
         switch (State)
         {
             case EnvelopeState.NoteOff:
@@ -46,7 +41,7 @@ internal struct Envelope(
                 return VoiceEvent.None;
 
             case EnvelopeState.Attack or EnvelopeState.Reattack:
-                if (noteOn)
+                if (isActive)
                 {
                     _phase += _config.AttackRate;
                     if (_phase >= 1.0)
@@ -62,7 +57,7 @@ internal struct Envelope(
                 return VoiceEvent.None;
 
             case EnvelopeState.Decay:
-                if (noteOn)
+                if (isActive)
                 {
                     _phase += _config.DecayRate;
                     if (_phase >= 1.0)
@@ -78,7 +73,7 @@ internal struct Envelope(
                 return VoiceEvent.None;
 
             case EnvelopeState.Loop:
-                if (noteOn)
+                if (isActive)
                 {
                     _phase += _config.LoopRate;
                     if (_phase >= 1.0)
@@ -113,7 +108,7 @@ internal struct Envelope(
                 return VoiceEvent.None;
 
             case EnvelopeState.LoopBack:
-                if (noteOn)
+                if (isActive)
                 {
                     _phase -= _config.LoopRate;
                     if (_phase <= 0.0)
@@ -130,7 +125,7 @@ internal struct Envelope(
                 return VoiceEvent.None;
 
             case EnvelopeState.Release:
-                if (noteOn)
+                if (isActive)
                 {
                     TransferState(EnvelopeState.Reattack);
                     Tick();
@@ -142,6 +137,7 @@ internal struct Envelope(
                     if (_phase >= 1.0)
                     {
                         TransferState(EnvelopeState.NoteOff);
+                        return VoiceEvent.NoteOff;
                     }
                     Tick();
                     return VoiceEvent.None;
@@ -152,24 +148,34 @@ internal struct Envelope(
         }
     }
 
+    [EventTiming]
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public void Reset()
+    {
+        TransferState(EnvelopeState.NoteOff);
+    }
+
+    [EventTiming]
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public void Restart()
+    {
+        State = EnvelopeState.Release;
+    }
+
     [AudioTiming]
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private void TransferState(EnvelopeState state)
     {
         State = state;
         _phase = 0.0;
-        _levelEnv.TransferState(State);
-        _balanceEnv.TransferState(State);
-        _pitchEnv.TransferState(State);
+        _envValue.TransferState(State);
     }
 
     [AudioTiming]
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private void Tick()
     {
-        Level = _levelEnv.Render(_phase);
-        Balance = _balanceEnv.Render(_phase);
-        Pitch = _pitchEnv.Render(_phase);
+        Value = _envValue.Render(_phase);
     }
 
     [AudioTiming]
@@ -177,9 +183,7 @@ internal struct Envelope(
     private void TickInLoop()
     {
         var phase = _config.LoopType == EnvelopLoopType.Sin ? MathT.TriToSin((float)(_phase * 2.0 - 1.0)) * 0.5 + 0.5 : _phase;
-        Level = _levelEnv.Render(phase);
-        Balance = _balanceEnv.Render(phase);
-        Pitch = _pitchEnv.Render(phase);
+        Value = _envValue.Render(phase);
     }
 }
 
