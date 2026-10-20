@@ -7,13 +7,12 @@ internal struct Voice(ConfigSet config)
 {
     private readonly ConfigSet _config = config;
     private Oscillator _oscillator = new(config);
-
-    public SynthVoice SynthVoice = new(config.Glide, config.Vibrato, config.TuningUnit);
+    private SynthVoice _synthVoice = new(config);
 
     [AudioTiming]
     public (float left, float right) TickAndRender(in MidiVoice midi)
     {
-        switch (SynthVoice.Tick(in midi, _config.PitchBend))
+        switch (_synthVoice.Tick(in midi, _config.PitchBend))
         {
             case VoiceEvent.StartNote:
                 // EVENT CALL
@@ -25,18 +24,12 @@ internal struct Voice(ConfigSet config)
                 break;
         }
 
-        if (SynthVoice.State == VoiceState.Inactive)
+        if (_synthVoice.Envelope.State == EnvelopeState.NoteOff)
             return default;
 
-        var noteOn = SynthVoice.State == VoiceState.Active;
-        if (SynthVoice.State == VoiceState.Release /* && エンベロープ終了済み */)
-        {
-            SynthVoice.State = VoiceState.Inactive;
-            return default;
-        }
-
-        var (l, r) = _oscillator.TickAndRender(noteOn, SynthVoice.Delta);
-        return (l * SynthVoice.Velocity, r * SynthVoice.Velocity);
+        var (l, r) = _oscillator.TickAndRender(_synthVoice.Delta);
+        var level = (float)(_synthVoice.Velocity * _synthVoice.Envelope.Level);
+        return (l * level, r * level);
     }
 
     [EventTiming]

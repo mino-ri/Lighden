@@ -83,4 +83,22 @@ internal static class MathT
         var sin = Sin(pan * 0.25f);
         return (1f - sin, 1f + sin);
     }
+
+    /// <summary>
+    /// エンベロープの設定値に対応する秒数を返します。
+    /// </summary>
+    [AudioTiming]
+    public static double GetEnvelopeSeconds(int value)
+    {
+        return Math.Pow(10, value / 20.0 - 3.0);
+    }
+    /// <summary>
+    /// 線形に変化する、エンベロープの1サンプルあたりの変化レートを返します。
+    /// </summary>
+    [AudioTiming]
+    public static double GetEnvelopeDelta(int value, double sampleRate)
+    {
+        var seconds = Math.Pow(10, value / 20.0 - 3.0);
+        return 1.0 / seconds / sampleRate;
+    }
 }

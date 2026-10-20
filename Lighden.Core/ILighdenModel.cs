@@ -10,7 +10,7 @@ public interface ILighdenModel
     [VstParameter(3, 0)]
     double VibratoWidth { get; set; }
 
-    [VstRangeParameter(4, 0.0, 32.0, 5.0)]
+    [VstRangeParameter(4, 0.0, 32.0, 5.0, Units = "Hz")]
     double VibratoRate { get; set; }
 
     [VstRangeParameter(5, 0.0, 1.0, 0)]
@@ -31,8 +31,380 @@ public interface ILighdenModel
     [VstRangeParameter(10, -1.0, 1.0, 0.0)]
     float PitchBend { get; set; }
 
+    [VstUnit(3, 20)]
+    IEnvelopeUnit Envelope { get; }
+
+    [VstUnit(4, 100)]
+    IOscillatorUnit OscillatorA { get; }
+
+    [VstUnit(5, 500)]
+    IOscillatorUnit OscillatorB { get; }
+
     [VstUnit(6, 1000)]
     ITuningUnit Tuning { get; }
+}
+
+public interface IEnvelopeUnit
+{
+    [VstStringListParameter(0, typeof(EnvelopLoopType))]
+    EnvelopLoopType EnvelopLoopType { get; set; }
+
+    [VstRangeParameter(1, 0, 80, 40, StepCount = 80)]
+    int AttackTime { get; set; }
+
+    [VstRangeParameter(2, 0, 80, 40, StepCount = 80)]
+    int DecayTime { get; set; }
+
+    [VstRangeParameter(3, 0, 80, 40, StepCount = 80)]
+    int LoopTime { get; set; }
+
+    [VstRangeParameter(4, 0, 80, 40, StepCount = 80)]
+    int ReleaseTime { get; set; }
+
+    // ======== レベル ========
+    [VstRangeParameter(11, 0.0, 1.0, 1.0)]
+    double AttackLevel { get; set; }
+
+    [VstRangeParameter(12, 0.0, 1.0, 0.5)]
+    double SustainLevel { get; set; }
+
+    [VstRangeParameter(13, 0.0, 1.0, 0.5)]
+    double LoopLevel { get; set; }
+
+    // ======== A/B バランス ========
+    [VstRangeParameter(20, 0.0, 1.0, 1.0)]
+    double InitialBalance { get; set; }
+
+    [VstRangeParameter(21, 0.0, 1.0, 1.0)]
+    double AttackBalance { get; set; }
+
+    [VstRangeParameter(22, 0.0, 1.0, 1.0)]
+    double SustainBalance { get; set; }
+
+    [VstRangeParameter(23, 0.0, 1.0, 1.0)]
+    double LoopBalance { get; set; }
+
+    [VstRangeParameter(24, 0.0, 1.0, 1.0)]
+    double ReleaseBalance { get; set; }
+
+    [VstBoolParameter(25, false)]
+    bool AttackBalanceEnable { get; set; }
+
+    [VstBoolParameter(26, false)]
+    bool SustainBalanceEnable { get; set; }
+
+    [VstBoolParameter(27, false)]
+    bool LoopBalanceEnable { get; set; }
+
+    [VstBoolParameter(28, false)]
+    bool ReleaseBalanceEnable { get; set; }
+
+    // ======== ピッチ ========
+    [VstRangeParameter(30, -64.0, 64.0, 0.0)]
+    double InitialPitch { get; set; }
+
+    [VstRangeParameter(31, -64.0, 64.0, 0.0)]
+    double AttackPitch { get; set; }
+
+    [VstRangeParameter(32, -64.0, 64.0, 0.0)]
+    double SustainPitch { get; set; }
+
+    [VstRangeParameter(33, -64.0, 64.0, 0.0)]
+    double LoopPitch { get; set; }
+
+    [VstRangeParameter(34, -64.0, 64.0, 0.0)]
+    double ReleasePitch { get; set; }
+
+    [VstBoolParameter(35, false)]
+    bool AttackPitchEnable { get; set; }
+
+    [VstBoolParameter(36, false)]
+    bool SustainPitchEnable { get; set; }
+
+    [VstBoolParameter(37, false)]
+    bool LoopPitchEnable { get; set; }
+
+    [VstBoolParameter(38, false)]
+    bool ReleasePitchEnable { get; set; }
+}
+
+public enum EnvelopLoopType
+{
+    Straight = 0,
+    Loop = 1,
+    Turn = 2,
+    Sin = 3,
+}
+
+public interface IOscillatorUnit
+{
+    [VstRangeParameter(1, 0.0, 1.0, 1.0)] float Level001 { get; set; }
+    [VstRangeParameter(2, 0.0, 1.0, 1.0)] float Level002 { get; set; }
+    [VstRangeParameter(3, 0.0, 1.0, 1.0)] float Level003 { get; set; }
+    [VstRangeParameter(4, 0.0, 1.0, 1.0)] float Level004 { get; set; }
+    [VstRangeParameter(5, 0.0, 1.0, 1.0)] float Level005 { get; set; }
+    [VstRangeParameter(6, 0.0, 1.0, 1.0)] float Level006 { get; set; }
+    [VstRangeParameter(7, 0.0, 1.0, 0.0)] float Level007 { get; set; }
+    [VstRangeParameter(8, 0.0, 1.0, 1.0)] float Level008 { get; set; }
+    [VstRangeParameter(9, 0.0, 1.0, 0.0)] float Level009 { get; set; }
+    [VstRangeParameter(10, 0.0, 1.0, 0.0)] float Level010 { get; set; }
+    [VstRangeParameter(11, 0.0, 1.0, 0.0)] float Level011 { get; set; }
+    [VstRangeParameter(12, 0.0, 1.0, 0.0)] float Level012 { get; set; }
+    [VstRangeParameter(13, 0.0, 1.0, 0.0)] float Level013 { get; set; }
+    [VstRangeParameter(14, 0.0, 1.0, 0.0)] float Level014 { get; set; }
+    [VstRangeParameter(15, 0.0, 1.0, 0.0)] float Level015 { get; set; }
+    [VstRangeParameter(16, 0.0, 1.0, 0.0)] float Level016 { get; set; }
+    [VstRangeParameter(17, 0.0, 1.0, 0.0)] float Level017 { get; set; }
+    [VstRangeParameter(18, 0.0, 1.0, 0.0)] float Level018 { get; set; }
+    [VstRangeParameter(19, 0.0, 1.0, 0.0)] float Level019 { get; set; }
+    [VstRangeParameter(20, 0.0, 1.0, 0.0)] float Level020 { get; set; }
+    [VstRangeParameter(21, 0.0, 1.0, 0.0)] float Level021 { get; set; }
+    [VstRangeParameter(22, 0.0, 1.0, 0.0)] float Level022 { get; set; }
+    [VstRangeParameter(23, 0.0, 1.0, 0.0)] float Level023 { get; set; }
+    [VstRangeParameter(24, 0.0, 1.0, 0.0)] float Level024 { get; set; }
+    [VstRangeParameter(25, 0.0, 1.0, 0.0)] float Level025 { get; set; }
+    [VstRangeParameter(26, 0.0, 1.0, 0.0)] float Level026 { get; set; }
+    [VstRangeParameter(27, 0.0, 1.0, 0.0)] float Level027 { get; set; }
+    [VstRangeParameter(28, 0.0, 1.0, 0.0)] float Level028 { get; set; }
+    [VstRangeParameter(29, 0.0, 1.0, 0.0)] float Level029 { get; set; }
+    [VstRangeParameter(30, 0.0, 1.0, 0.0)] float Level030 { get; set; }
+    [VstRangeParameter(31, 0.0, 1.0, 0.0)] float Level031 { get; set; }
+    [VstRangeParameter(32, 0.0, 1.0, 0.0)] float Level032 { get; set; }
+    [VstRangeParameter(33, 0.0, 1.0, 0.0)] float Level033 { get; set; }
+    [VstRangeParameter(34, 0.0, 1.0, 0.0)] float Level034 { get; set; }
+    [VstRangeParameter(35, 0.0, 1.0, 0.0)] float Level035 { get; set; }
+    [VstRangeParameter(36, 0.0, 1.0, 0.0)] float Level036 { get; set; }
+    [VstRangeParameter(37, 0.0, 1.0, 0.0)] float Level037 { get; set; }
+    [VstRangeParameter(38, 0.0, 1.0, 0.0)] float Level038 { get; set; }
+    [VstRangeParameter(39, 0.0, 1.0, 0.0)] float Level039 { get; set; }
+    [VstRangeParameter(40, 0.0, 1.0, 0.0)] float Level040 { get; set; }
+    [VstRangeParameter(41, 0.0, 1.0, 0.0)] float Level041 { get; set; }
+    [VstRangeParameter(42, 0.0, 1.0, 0.0)] float Level042 { get; set; }
+    [VstRangeParameter(43, 0.0, 1.0, 0.0)] float Level043 { get; set; }
+    [VstRangeParameter(44, 0.0, 1.0, 0.0)] float Level044 { get; set; }
+    [VstRangeParameter(45, 0.0, 1.0, 0.0)] float Level045 { get; set; }
+    [VstRangeParameter(46, 0.0, 1.0, 0.0)] float Level046 { get; set; }
+    [VstRangeParameter(47, 0.0, 1.0, 0.0)] float Level047 { get; set; }
+    [VstRangeParameter(48, 0.0, 1.0, 0.0)] float Level048 { get; set; }
+    [VstRangeParameter(49, 0.0, 1.0, 0.0)] float Level049 { get; set; }
+    [VstRangeParameter(50, 0.0, 1.0, 0.0)] float Level050 { get; set; }
+    [VstRangeParameter(51, 0.0, 1.0, 0.0)] float Level051 { get; set; }
+    [VstRangeParameter(52, 0.0, 1.0, 0.0)] float Level052 { get; set; }
+    [VstRangeParameter(53, 0.0, 1.0, 0.0)] float Level053 { get; set; }
+    [VstRangeParameter(54, 0.0, 1.0, 0.0)] float Level054 { get; set; }
+    [VstRangeParameter(55, 0.0, 1.0, 0.0)] float Level055 { get; set; }
+    [VstRangeParameter(56, 0.0, 1.0, 0.0)] float Level056 { get; set; }
+    [VstRangeParameter(57, 0.0, 1.0, 0.0)] float Level057 { get; set; }
+    [VstRangeParameter(58, 0.0, 1.0, 0.0)] float Level058 { get; set; }
+    [VstRangeParameter(59, 0.0, 1.0, 0.0)] float Level059 { get; set; }
+    [VstRangeParameter(60, 0.0, 1.0, 0.0)] float Level060 { get; set; }
+    [VstRangeParameter(61, 0.0, 1.0, 0.0)] float Level061 { get; set; }
+    [VstRangeParameter(62, 0.0, 1.0, 0.0)] float Level062 { get; set; }
+    [VstRangeParameter(63, 0.0, 1.0, 0.0)] float Level063 { get; set; }
+    [VstRangeParameter(64, 0.0, 1.0, 0.0)] float Level064 { get; set; }
+    [VstRangeParameter(65, 0.0, 1.0, 0.0)] float Level065 { get; set; }
+    [VstRangeParameter(66, 0.0, 1.0, 0.0)] float Level066 { get; set; }
+    [VstRangeParameter(67, 0.0, 1.0, 0.0)] float Level067 { get; set; }
+    [VstRangeParameter(68, 0.0, 1.0, 0.0)] float Level068 { get; set; }
+    [VstRangeParameter(69, 0.0, 1.0, 0.0)] float Level069 { get; set; }
+    [VstRangeParameter(70, 0.0, 1.0, 0.0)] float Level070 { get; set; }
+    [VstRangeParameter(71, 0.0, 1.0, 0.0)] float Level071 { get; set; }
+    [VstRangeParameter(72, 0.0, 1.0, 0.0)] float Level072 { get; set; }
+    [VstRangeParameter(73, 0.0, 1.0, 0.0)] float Level073 { get; set; }
+    [VstRangeParameter(74, 0.0, 1.0, 0.0)] float Level074 { get; set; }
+    [VstRangeParameter(75, 0.0, 1.0, 0.0)] float Level075 { get; set; }
+    [VstRangeParameter(76, 0.0, 1.0, 0.0)] float Level076 { get; set; }
+    [VstRangeParameter(77, 0.0, 1.0, 0.0)] float Level077 { get; set; }
+    [VstRangeParameter(78, 0.0, 1.0, 0.0)] float Level078 { get; set; }
+    [VstRangeParameter(79, 0.0, 1.0, 0.0)] float Level079 { get; set; }
+    [VstRangeParameter(80, 0.0, 1.0, 0.0)] float Level080 { get; set; }
+    [VstRangeParameter(81, 0.0, 1.0, 0.0)] float Level081 { get; set; }
+    [VstRangeParameter(82, 0.0, 1.0, 0.0)] float Level082 { get; set; }
+    [VstRangeParameter(83, 0.0, 1.0, 0.0)] float Level083 { get; set; }
+    [VstRangeParameter(84, 0.0, 1.0, 0.0)] float Level084 { get; set; }
+    [VstRangeParameter(85, 0.0, 1.0, 0.0)] float Level085 { get; set; }
+    [VstRangeParameter(86, 0.0, 1.0, 0.0)] float Level086 { get; set; }
+    [VstRangeParameter(87, 0.0, 1.0, 0.0)] float Level087 { get; set; }
+    [VstRangeParameter(88, 0.0, 1.0, 0.0)] float Level088 { get; set; }
+    [VstRangeParameter(89, 0.0, 1.0, 0.0)] float Level089 { get; set; }
+    [VstRangeParameter(90, 0.0, 1.0, 0.0)] float Level090 { get; set; }
+    [VstRangeParameter(91, 0.0, 1.0, 0.0)] float Level091 { get; set; }
+    [VstRangeParameter(92, 0.0, 1.0, 0.0)] float Level092 { get; set; }
+    [VstRangeParameter(93, 0.0, 1.0, 0.0)] float Level093 { get; set; }
+    [VstRangeParameter(94, 0.0, 1.0, 0.0)] float Level094 { get; set; }
+    [VstRangeParameter(95, 0.0, 1.0, 0.0)] float Level095 { get; set; }
+    [VstRangeParameter(96, 0.0, 1.0, 0.0)] float Level096 { get; set; }
+    [VstRangeParameter(97, 0.0, 1.0, 0.0)] float Level097 { get; set; }
+    [VstRangeParameter(98, 0.0, 1.0, 0.0)] float Level098 { get; set; }
+    [VstRangeParameter(99, 0.0, 1.0, 0.0)] float Level099 { get; set; }
+    [VstRangeParameter(100, 0.0, 1.0, 0.0)] float Level100 { get; set; }
+    [VstRangeParameter(101, 0.0, 1.0, 0.0)] float Level101 { get; set; }
+    [VstRangeParameter(102, 0.0, 1.0, 0.0)] float Level102 { get; set; }
+    [VstRangeParameter(103, 0.0, 1.0, 0.0)] float Level103 { get; set; }
+    [VstRangeParameter(104, 0.0, 1.0, 0.0)] float Level104 { get; set; }
+    [VstRangeParameter(105, 0.0, 1.0, 0.0)] float Level105 { get; set; }
+    [VstRangeParameter(106, 0.0, 1.0, 0.0)] float Level106 { get; set; }
+    [VstRangeParameter(107, 0.0, 1.0, 0.0)] float Level107 { get; set; }
+    [VstRangeParameter(108, 0.0, 1.0, 0.0)] float Level108 { get; set; }
+    [VstRangeParameter(109, 0.0, 1.0, 0.0)] float Level109 { get; set; }
+    [VstRangeParameter(110, 0.0, 1.0, 0.0)] float Level110 { get; set; }
+    [VstRangeParameter(111, 0.0, 1.0, 0.0)] float Level111 { get; set; }
+    [VstRangeParameter(112, 0.0, 1.0, 0.0)] float Level112 { get; set; }
+    [VstRangeParameter(113, 0.0, 1.0, 0.0)] float Level113 { get; set; }
+    [VstRangeParameter(114, 0.0, 1.0, 0.0)] float Level114 { get; set; }
+    [VstRangeParameter(115, 0.0, 1.0, 0.0)] float Level115 { get; set; }
+    [VstRangeParameter(116, 0.0, 1.0, 0.0)] float Level116 { get; set; }
+    [VstRangeParameter(117, 0.0, 1.0, 0.0)] float Level117 { get; set; }
+    [VstRangeParameter(118, 0.0, 1.0, 0.0)] float Level118 { get; set; }
+    [VstRangeParameter(119, 0.0, 1.0, 0.0)] float Level119 { get; set; }
+    [VstRangeParameter(120, 0.0, 1.0, 0.0)] float Level120 { get; set; }
+    [VstRangeParameter(121, 0.0, 1.0, 0.0)] float Level121 { get; set; }
+    [VstRangeParameter(122, 0.0, 1.0, 0.0)] float Level122 { get; set; }
+    [VstRangeParameter(123, 0.0, 1.0, 0.0)] float Level123 { get; set; }
+    [VstRangeParameter(124, 0.0, 1.0, 0.0)] float Level124 { get; set; }
+    [VstRangeParameter(125, 0.0, 1.0, 0.0)] float Level125 { get; set; }
+    [VstRangeParameter(126, 0.0, 1.0, 0.0)] float Level126 { get; set; }
+    [VstRangeParameter(127, 0.0, 1.0, 0.0)] float Level127 { get; set; }
+    [VstRangeParameter(128, 0.0, 1.0, 0.0)] float Level128 { get; set; }
+    [VstRangeParameter(129, 0.0, 1.0, 0.0)] float Level129 { get; set; }
+    [VstRangeParameter(130, 0.0, 1.0, 0.0)] float Level130 { get; set; }
+    [VstRangeParameter(131, 0.0, 1.0, 0.0)] float Level131 { get; set; }
+    [VstRangeParameter(132, 0.0, 1.0, 0.0)] float Level132 { get; set; }
+    [VstRangeParameter(133, 0.0, 1.0, 0.0)] float Level133 { get; set; }
+    [VstRangeParameter(134, 0.0, 1.0, 0.0)] float Level134 { get; set; }
+    [VstRangeParameter(135, 0.0, 1.0, 0.0)] float Level135 { get; set; }
+    [VstRangeParameter(136, 0.0, 1.0, 0.0)] float Level136 { get; set; }
+    [VstRangeParameter(137, 0.0, 1.0, 0.0)] float Level137 { get; set; }
+    [VstRangeParameter(138, 0.0, 1.0, 0.0)] float Level138 { get; set; }
+    [VstRangeParameter(139, 0.0, 1.0, 0.0)] float Level139 { get; set; }
+    [VstRangeParameter(140, 0.0, 1.0, 0.0)] float Level140 { get; set; }
+    [VstRangeParameter(141, 0.0, 1.0, 0.0)] float Level141 { get; set; }
+    [VstRangeParameter(142, 0.0, 1.0, 0.0)] float Level142 { get; set; }
+    [VstRangeParameter(143, 0.0, 1.0, 0.0)] float Level143 { get; set; }
+    [VstRangeParameter(144, 0.0, 1.0, 0.0)] float Level144 { get; set; }
+    [VstRangeParameter(145, 0.0, 1.0, 0.0)] float Level145 { get; set; }
+    [VstRangeParameter(146, 0.0, 1.0, 0.0)] float Level146 { get; set; }
+    [VstRangeParameter(147, 0.0, 1.0, 0.0)] float Level147 { get; set; }
+    [VstRangeParameter(148, 0.0, 1.0, 0.0)] float Level148 { get; set; }
+    [VstRangeParameter(149, 0.0, 1.0, 0.0)] float Level149 { get; set; }
+    [VstRangeParameter(150, 0.0, 1.0, 0.0)] float Level150 { get; set; }
+    [VstRangeParameter(151, 0.0, 1.0, 0.0)] float Level151 { get; set; }
+    [VstRangeParameter(152, 0.0, 1.0, 0.0)] float Level152 { get; set; }
+    [VstRangeParameter(153, 0.0, 1.0, 0.0)] float Level153 { get; set; }
+    [VstRangeParameter(154, 0.0, 1.0, 0.0)] float Level154 { get; set; }
+    [VstRangeParameter(155, 0.0, 1.0, 0.0)] float Level155 { get; set; }
+    [VstRangeParameter(156, 0.0, 1.0, 0.0)] float Level156 { get; set; }
+    [VstRangeParameter(157, 0.0, 1.0, 0.0)] float Level157 { get; set; }
+    [VstRangeParameter(158, 0.0, 1.0, 0.0)] float Level158 { get; set; }
+    [VstRangeParameter(159, 0.0, 1.0, 0.0)] float Level159 { get; set; }
+    [VstRangeParameter(160, 0.0, 1.0, 0.0)] float Level160 { get; set; }
+    [VstRangeParameter(161, 0.0, 1.0, 0.0)] float Level161 { get; set; }
+    [VstRangeParameter(162, 0.0, 1.0, 0.0)] float Level162 { get; set; }
+    [VstRangeParameter(163, 0.0, 1.0, 0.0)] float Level163 { get; set; }
+    [VstRangeParameter(164, 0.0, 1.0, 0.0)] float Level164 { get; set; }
+    [VstRangeParameter(165, 0.0, 1.0, 0.0)] float Level165 { get; set; }
+    [VstRangeParameter(166, 0.0, 1.0, 0.0)] float Level166 { get; set; }
+    [VstRangeParameter(167, 0.0, 1.0, 0.0)] float Level167 { get; set; }
+    [VstRangeParameter(168, 0.0, 1.0, 0.0)] float Level168 { get; set; }
+    [VstRangeParameter(169, 0.0, 1.0, 0.0)] float Level169 { get; set; }
+    [VstRangeParameter(170, 0.0, 1.0, 0.0)] float Level170 { get; set; }
+    [VstRangeParameter(171, 0.0, 1.0, 0.0)] float Level171 { get; set; }
+    [VstRangeParameter(172, 0.0, 1.0, 0.0)] float Level172 { get; set; }
+    [VstRangeParameter(173, 0.0, 1.0, 0.0)] float Level173 { get; set; }
+    [VstRangeParameter(174, 0.0, 1.0, 0.0)] float Level174 { get; set; }
+    [VstRangeParameter(175, 0.0, 1.0, 0.0)] float Level175 { get; set; }
+    [VstRangeParameter(176, 0.0, 1.0, 0.0)] float Level176 { get; set; }
+    [VstRangeParameter(177, 0.0, 1.0, 0.0)] float Level177 { get; set; }
+    [VstRangeParameter(178, 0.0, 1.0, 0.0)] float Level178 { get; set; }
+    [VstRangeParameter(179, 0.0, 1.0, 0.0)] float Level179 { get; set; }
+    [VstRangeParameter(180, 0.0, 1.0, 0.0)] float Level180 { get; set; }
+    [VstRangeParameter(181, 0.0, 1.0, 0.0)] float Level181 { get; set; }
+    [VstRangeParameter(182, 0.0, 1.0, 0.0)] float Level182 { get; set; }
+    [VstRangeParameter(183, 0.0, 1.0, 0.0)] float Level183 { get; set; }
+    [VstRangeParameter(184, 0.0, 1.0, 0.0)] float Level184 { get; set; }
+    [VstRangeParameter(185, 0.0, 1.0, 0.0)] float Level185 { get; set; }
+    [VstRangeParameter(186, 0.0, 1.0, 0.0)] float Level186 { get; set; }
+    [VstRangeParameter(187, 0.0, 1.0, 0.0)] float Level187 { get; set; }
+    [VstRangeParameter(188, 0.0, 1.0, 0.0)] float Level188 { get; set; }
+    [VstRangeParameter(189, 0.0, 1.0, 0.0)] float Level189 { get; set; }
+    [VstRangeParameter(190, 0.0, 1.0, 0.0)] float Level190 { get; set; }
+    [VstRangeParameter(191, 0.0, 1.0, 0.0)] float Level191 { get; set; }
+    [VstRangeParameter(192, 0.0, 1.0, 0.0)] float Level192 { get; set; }
+    [VstRangeParameter(193, 0.0, 1.0, 0.0)] float Level193 { get; set; }
+    [VstRangeParameter(194, 0.0, 1.0, 0.0)] float Level194 { get; set; }
+    [VstRangeParameter(195, 0.0, 1.0, 0.0)] float Level195 { get; set; }
+    [VstRangeParameter(196, 0.0, 1.0, 0.0)] float Level196 { get; set; }
+    [VstRangeParameter(197, 0.0, 1.0, 0.0)] float Level197 { get; set; }
+    [VstRangeParameter(198, 0.0, 1.0, 0.0)] float Level198 { get; set; }
+    [VstRangeParameter(199, 0.0, 1.0, 0.0)] float Level199 { get; set; }
+    [VstRangeParameter(200, 0.0, 1.0, 0.0)] float Level200 { get; set; }
+    [VstRangeParameter(201, 0.0, 1.0, 0.0)] float Level201 { get; set; }
+    [VstRangeParameter(202, 0.0, 1.0, 0.0)] float Level202 { get; set; }
+    [VstRangeParameter(203, 0.0, 1.0, 0.0)] float Level203 { get; set; }
+    [VstRangeParameter(204, 0.0, 1.0, 0.0)] float Level204 { get; set; }
+    [VstRangeParameter(205, 0.0, 1.0, 0.0)] float Level205 { get; set; }
+    [VstRangeParameter(206, 0.0, 1.0, 0.0)] float Level206 { get; set; }
+    [VstRangeParameter(207, 0.0, 1.0, 0.0)] float Level207 { get; set; }
+    [VstRangeParameter(208, 0.0, 1.0, 0.0)] float Level208 { get; set; }
+    [VstRangeParameter(209, 0.0, 1.0, 0.0)] float Level209 { get; set; }
+    [VstRangeParameter(210, 0.0, 1.0, 0.0)] float Level210 { get; set; }
+    [VstRangeParameter(211, 0.0, 1.0, 0.0)] float Level211 { get; set; }
+    [VstRangeParameter(212, 0.0, 1.0, 0.0)] float Level212 { get; set; }
+    [VstRangeParameter(213, 0.0, 1.0, 0.0)] float Level213 { get; set; }
+    [VstRangeParameter(214, 0.0, 1.0, 0.0)] float Level214 { get; set; }
+    [VstRangeParameter(215, 0.0, 1.0, 0.0)] float Level215 { get; set; }
+    [VstRangeParameter(216, 0.0, 1.0, 0.0)] float Level216 { get; set; }
+    [VstRangeParameter(217, 0.0, 1.0, 0.0)] float Level217 { get; set; }
+    [VstRangeParameter(218, 0.0, 1.0, 0.0)] float Level218 { get; set; }
+    [VstRangeParameter(219, 0.0, 1.0, 0.0)] float Level219 { get; set; }
+    [VstRangeParameter(220, 0.0, 1.0, 0.0)] float Level220 { get; set; }
+    [VstRangeParameter(221, 0.0, 1.0, 0.0)] float Level221 { get; set; }
+    [VstRangeParameter(222, 0.0, 1.0, 0.0)] float Level222 { get; set; }
+    [VstRangeParameter(223, 0.0, 1.0, 0.0)] float Level223 { get; set; }
+    [VstRangeParameter(224, 0.0, 1.0, 0.0)] float Level224 { get; set; }
+    [VstRangeParameter(225, 0.0, 1.0, 0.0)] float Level225 { get; set; }
+    [VstRangeParameter(226, 0.0, 1.0, 0.0)] float Level226 { get; set; }
+    [VstRangeParameter(227, 0.0, 1.0, 0.0)] float Level227 { get; set; }
+    [VstRangeParameter(228, 0.0, 1.0, 0.0)] float Level228 { get; set; }
+    [VstRangeParameter(229, 0.0, 1.0, 0.0)] float Level229 { get; set; }
+    [VstRangeParameter(230, 0.0, 1.0, 0.0)] float Level230 { get; set; }
+    [VstRangeParameter(231, 0.0, 1.0, 0.0)] float Level231 { get; set; }
+    [VstRangeParameter(232, 0.0, 1.0, 0.0)] float Level232 { get; set; }
+    [VstRangeParameter(233, 0.0, 1.0, 0.0)] float Level233 { get; set; }
+    [VstRangeParameter(234, 0.0, 1.0, 0.0)] float Level234 { get; set; }
+    [VstRangeParameter(235, 0.0, 1.0, 0.0)] float Level235 { get; set; }
+    [VstRangeParameter(236, 0.0, 1.0, 0.0)] float Level236 { get; set; }
+    [VstRangeParameter(237, 0.0, 1.0, 0.0)] float Level237 { get; set; }
+    [VstRangeParameter(238, 0.0, 1.0, 0.0)] float Level238 { get; set; }
+    [VstRangeParameter(239, 0.0, 1.0, 0.0)] float Level239 { get; set; }
+    [VstRangeParameter(240, 0.0, 1.0, 0.0)] float Level240 { get; set; }
+    [VstRangeParameter(241, 0.0, 1.0, 0.0)] float Level241 { get; set; }
+    [VstRangeParameter(242, 0.0, 1.0, 0.0)] float Level242 { get; set; }
+    [VstRangeParameter(243, 0.0, 1.0, 0.0)] float Level243 { get; set; }
+    [VstRangeParameter(244, 0.0, 1.0, 0.0)] float Level244 { get; set; }
+    [VstRangeParameter(245, 0.0, 1.0, 0.0)] float Level245 { get; set; }
+    [VstRangeParameter(246, 0.0, 1.0, 0.0)] float Level246 { get; set; }
+    [VstRangeParameter(247, 0.0, 1.0, 0.0)] float Level247 { get; set; }
+    [VstRangeParameter(248, 0.0, 1.0, 0.0)] float Level248 { get; set; }
+    [VstRangeParameter(249, 0.0, 1.0, 0.0)] float Level249 { get; set; }
+    [VstRangeParameter(250, 0.0, 1.0, 0.0)] float Level250 { get; set; }
+    [VstRangeParameter(251, 0.0, 1.0, 0.0)] float Level251 { get; set; }
+    [VstRangeParameter(252, 0.0, 1.0, 0.0)] float Level252 { get; set; }
+    [VstRangeParameter(253, 0.0, 1.0, 0.0)] float Level253 { get; set; }
+    [VstRangeParameter(254, 0.0, 1.0, 0.0)] float Level254 { get; set; }
+    [VstRangeParameter(255, 0.0, 1.0, 0.0)] float Level255 { get; set; }
+
+    [VstRangeParameter(300, 1, 255, 0)]
+    int FilterCutoff { get; set; }
+
+    [VstRangeParameter(301, -1.0, 1.0, 0.0)]
+    float FilterLevel { get; set; }
+
+    [VstRangeParameter(302, 0.0, 64.0, 6.0)]
+    float FilterWidth { get; set; }
+
+    [VstRangeParameter(303, -1.0, 1.0, 0.0)]
+    float FilterMode { get; set; }
 }
 
 public interface ITuningUnit

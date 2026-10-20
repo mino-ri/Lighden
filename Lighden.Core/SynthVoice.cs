@@ -9,48 +9,38 @@ internal enum VoiceState
     Release = 2,
 }
 
-internal enum VoiceEvent
-{
-    /// <summary>イベントは発生しない</summary>
-    None = 0,
-    /// <summary>無音状態から発音状態に移行する</summary>
-    StartNote = 1,
-    /// <summary>リリース途中から発音状態に移行する</summary>
-    RestartNote = 2,
-}
-
 /// <summary>
 /// Midi ボイスのイベントを処理し、各ボイスの発生状態を管理します。
 /// </summary>
 [AudioTiming]
 [method: InitTiming]
-internal struct SynthVoice(GlideConfig glideConfig, VibratoConfig vibratoConfig, ITuningUnit tuningUnit)
+internal struct SynthVoice(ConfigSet configSet)
 {
-    private readonly GlideConfig _glideConfig = glideConfig;
-    private readonly VibratoConfig _vibratoConfig = vibratoConfig;
-    private readonly ITuningUnit _tuningUnit = tuningUnit;
+    private readonly GlideConfig _glideConfig = configSet.Glide;
+    private readonly VibratoConfig _vibratoConfig = configSet.Vibrato;
+    private readonly ITuningUnit _tuningUnit = configSet.TuningUnit;
     private int _channelIndex = -1;
     private int _pitchIndex = -1;
     private double _notePitch;
     private double _basePitch;
-    public VoiceState State;
     public float Velocity;
     public double Pitch;
     public double Delta;
-    private Vibrato _vibrato = new(vibratoConfig);
-    private Glide _pitchGlide = new(glideConfig);
-    private Glide _velocityGlide = new(glideConfig);
+    private Vibrato _vibrato = new(configSet.Vibrato);
+    private Glide _pitchGlide = new(configSet.Glide);
+    private Glide _velocityGlide = new(configSet.Glide);
+    public Envelope Envelope = new(configSet.Envelope, configSet.EnvelopeLevel, configSet.EnvelopeBalance, configSet.EnvelopePitch);
 
     [AudioTiming]
     public VoiceEvent Tick(in MidiVoice midi, double pitchBend)
     {
-        VoiceEvent result;
         var oldPitch = Pitch;
+        var result = Envelope.Tick(midi.Note.IsOn);
+
         if (midi.Note.IsOn)
         {
-            var oldState = State;
-            State = VoiceState.Active;
-            if (oldState != VoiceState.Active || _channelIndex != midi.Note.Channel || _pitchIndex != midi.Note.Pitch)
+            var isNoteBeginning = result is VoiceEvent.StartNote or VoiceEvent.RestartNote;
+            if (isNoteBeginning || _channelIndex != midi.Note.Channel || _pitchIndex != midi.Note.Pitch)
             {
                 _channelIndex = midi.Note.Channel;
                 _pitchIndex = midi.Note.Pitch;
@@ -59,7 +49,7 @@ internal struct SynthVoice(GlideConfig glideConfig, VibratoConfig vibratoConfig,
 
             var targetPitch = _notePitch + _glideConfig.PitchShift + pitchBend;
             var targetVelocity = midi.Note.Velocity;
-            if (!_glideConfig.Enable || oldState != VoiceState.Active)
+            if (!_glideConfig.Enable || isNoteBeginning)
             {
                 _basePitch = targetPitch;
                 Velocity = targetVelocity;
@@ -74,27 +64,11 @@ internal struct SynthVoice(GlideConfig glideConfig, VibratoConfig vibratoConfig,
                 _velocityGlide.SetTarget(targetVelocity);
             }
 
-            if (oldState != VoiceState.Active)
+            if (isNoteBeginning)
             {
                 // EVENT CALL
                 _vibrato.Reset();
             }
-
-            result = oldState switch
-            {
-                VoiceState.Inactive => VoiceEvent.StartNote,
-                VoiceState.Release => VoiceEvent.RestartNote,
-                _ => VoiceEvent.None,
-            };
-        }
-        else
-        {
-            if (State == VoiceState.Active)
-            {
-                State = VoiceState.Release;
-            }
-
-            result = VoiceEvent.None;
         }
 
         if (_glideConfig.Enable)
@@ -107,11 +81,11 @@ internal struct SynthVoice(GlideConfig glideConfig, VibratoConfig vibratoConfig,
         if (_vibratoConfig.IsOn)
         {
             var vibratoPitch = _vibrato.TickAndRender();
-            Pitch = _basePitch + vibratoPitch;
+            Pitch = _basePitch + vibratoPitch + Envelope.Pitch;
         }
         else
         {
-            Pitch = _basePitch;
+            Pitch = _basePitch + Envelope.Pitch;
         }
 
         if (Pitch != oldPitch)

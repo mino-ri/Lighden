@@ -10,13 +10,8 @@ internal struct Oscillator(ConfigSet config)
     double _phase;
 
     [AudioTiming]
-    public (float left, float right) TickAndRender(bool noteOn, double delta)
+    public (float left, float right) TickAndRender(double delta)
     {
-        if (!noteOn)
-        {
-            return (0f, 0f);
-        }
-
         _phase += delta;
         _phase -= (int)_phase;
         var output = MathT.Sin((float)_phase);
