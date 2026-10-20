@@ -24,17 +24,20 @@ internal enum VoiceEvent
 /// </summary>
 [AudioTiming]
 [method: InitTiming]
-internal struct SynthVoice(GlideConfig glideConfig, ITuningUnit tuningUnit)
+internal struct SynthVoice(GlideConfig glideConfig, VibratoConfig vibratoConfig, ITuningUnit tuningUnit)
 {
     private readonly GlideConfig _glideConfig = glideConfig;
+    private readonly VibratoConfig _vibratoConfig = vibratoConfig;
     private readonly ITuningUnit _tuningUnit = tuningUnit;
     private int _channelIndex = -1;
     private int _pitchIndex = -1;
     private double _notePitch;
+    private double _basePitch;
     public VoiceState State;
     public float Velocity;
     public double Pitch;
     public double Delta;
+    private Vibrato _vibrato = new(vibratoConfig);
     private Glide _pitchGlide = new(glideConfig);
     private Glide _velocityGlide = new(glideConfig);
 
@@ -42,6 +45,7 @@ internal struct SynthVoice(GlideConfig glideConfig, ITuningUnit tuningUnit)
     public VoiceEvent Tick(in MidiVoice midi, double pitchBend)
     {
         VoiceEvent result;
+        var oldPitch = Pitch;
         if (midi.Note.IsOn)
         {
             var oldState = State;
@@ -57,8 +61,7 @@ internal struct SynthVoice(GlideConfig glideConfig, ITuningUnit tuningUnit)
             var targetVelocity = midi.Note.Velocity;
             if (!_glideConfig.Enable || oldState != VoiceState.Active)
             {
-                Pitch = targetPitch;
-                Delta = MathT.PitchToDelta(Pitch, _glideConfig.SampleRate);
+                _basePitch = targetPitch;
                 Velocity = targetVelocity;
                 // EVENT CALL
                 _pitchGlide.Reset(targetPitch);
@@ -69,6 +72,12 @@ internal struct SynthVoice(GlideConfig glideConfig, ITuningUnit tuningUnit)
             {
                 _pitchGlide.SetTarget(targetPitch);
                 _velocityGlide.SetTarget(targetVelocity);
+            }
+
+            if (oldState != VoiceState.Active)
+            {
+                // EVENT CALL
+                _vibrato.Reset();
             }
 
             result = oldState switch
@@ -88,16 +97,25 @@ internal struct SynthVoice(GlideConfig glideConfig, ITuningUnit tuningUnit)
             result = VoiceEvent.None;
         }
 
-        if (!_glideConfig.Enable)
+        if (_glideConfig.Enable)
         {
-            return result;
+            Velocity = (float)_velocityGlide.TickAndRender();
+            var newPitch = _pitchGlide.TickAndRender();
+            _basePitch = newPitch;
         }
 
-        Velocity = (float)_velocityGlide.TickAndRender();
-        var newPitch = _pitchGlide.TickAndRender();
-        if (Pitch != newPitch)
+        if (_vibratoConfig.IsOn)
         {
-            Pitch = newPitch;
+            var vibratoPitch = _vibrato.TickAndRender();
+            Pitch = _basePitch + vibratoPitch;
+        }
+        else
+        {
+            Pitch = _basePitch;
+        }
+
+        if (Pitch != oldPitch)
+        {
             Delta = MathT.PitchToDelta(Pitch, _glideConfig.SampleRate);
         }
 

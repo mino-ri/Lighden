@@ -7,7 +7,7 @@ namespace Lighden.Analyzers;
 /// </summary>
 internal static class DiagnosticDescriptors
 {
-    private const string Category = "Tsumiki.Timing";
+    private const string Category = "Lighden.Timing";
 
     // ========================================
     // エラーレベル（「絶対に」違反）

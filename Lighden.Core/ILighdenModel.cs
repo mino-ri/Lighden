@@ -8,10 +8,10 @@ public interface ILighdenModel
     int Glide { get; set; }
 
     [VstParameter(3, 0)]
-    float VibratoWidth { get; set; }
+    double VibratoWidth { get; set; }
 
     [VstRangeParameter(4, 0.0, 32.0, 5.0)]
-    float VibratoRate { get; set; }
+    double VibratoRate { get; set; }
 
     [VstRangeParameter(5, 0.0, 1.0, 0)]
     float Stereo { get; set; }

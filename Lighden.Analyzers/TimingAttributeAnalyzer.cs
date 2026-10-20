@@ -12,9 +12,9 @@ namespace Lighden.Analyzers;
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public class TimingAttributeAnalyzer : DiagnosticAnalyzer
 {
-    private const string InitTimingAttributeName = "Tsumiki.Metadata.InitTimingAttribute";
-    private const string EventTimingAttributeName = "Tsumiki.Metadata.EventTimingAttribute";
-    private const string AudioTimingAttributeName = "Tsumiki.Metadata.AudioTimingAttribute";
+    private const string InitTimingAttributeName = "Lighden.Metadata.InitTimingAttribute";
+    private const string EventTimingAttributeName = "Lighden.Metadata.EventTimingAttribute";
+    private const string AudioTimingAttributeName = "Lighden.Metadata.AudioTimingAttribute";
 
     public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics => ImmutableArray.Create(
         DiagnosticDescriptors.EventTimingCallsInitTiming,

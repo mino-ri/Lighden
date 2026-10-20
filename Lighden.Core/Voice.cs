@@ -8,7 +8,7 @@ internal struct Voice(ConfigSet config)
     private readonly ConfigSet _config = config;
     private Oscillator _oscillator = new(config);
 
-    public SynthVoice SynthVoice = new(config.Glide, config.TuningUnit);
+    public SynthVoice SynthVoice = new(config.Glide, config.Vibrato, config.TuningUnit);
 
     [AudioTiming]
     public (float left, float right) TickAndRender(in MidiVoice midi)
@@ -35,7 +35,8 @@ internal struct Voice(ConfigSet config)
             return default;
         }
 
-        return _oscillator.TickAndRender(noteOn, SynthVoice.Delta);
+        var (l, r) = _oscillator.TickAndRender(noteOn, SynthVoice.Delta);
+        return (l * SynthVoice.Velocity, r * SynthVoice.Velocity);
     }
 
     [EventTiming]
@@ -48,28 +49,5 @@ internal struct Voice(ConfigSet config)
     private void RestartNote()
     {
         _oscillator.RestartNote();
-    }
-}
-
-[EventTiming]
-internal class ConfigSet(ILighdenModel model, double sampleRate)
-{
-    const float BendWidth = 12f;
-
-    private readonly ILighdenModel _model = model;
-    private double _sampleRate = sampleRate;
-
-    public readonly ITuningUnit TuningUnit = model.Tuning;
-    public readonly GlideConfig Glide = new(model, sampleRate);
-    public float Volume = model.Volume;
-    public double PitchBend = model.PitchBend * BendWidth;
-
-    public void Recalculate(double sampleRate)
-    {
-        _sampleRate = sampleRate;
-        Volume = _model.Volume;
-        PitchBend = _model.PitchBend * BendWidth;
-        
-        Glide.Recalculate(sampleRate);
     }
 }
