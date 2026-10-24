@@ -13,6 +13,7 @@ internal class ConfigSet(ILighdenModel model, double sampleRate)
     public readonly ITuningUnit TuningUnit = model.Tuning;
     public readonly GlideConfig Glide = new(model, sampleRate);
     public readonly VibratoConfig Vibrato = new(model, sampleRate);
+    public readonly OscillatorConfig Oscillator = new(model);
     public readonly EnvelopeConfig Envelope = new(model.Envelope, sampleRate);
     public readonly EnvelopePointConfig EnvelopeLevel = new(model.Envelope, EnvelopePointType.Level);
     public readonly EnvelopePointConfig EnvelopeBalance = new(model.Envelope, EnvelopePointType.Balance);
@@ -28,6 +29,7 @@ internal class ConfigSet(ILighdenModel model, double sampleRate)
 
         Glide.Recalculate(sampleRate);
         Vibrato.Recalculate(sampleRate);
+        Oscillator.Recalculate();
         Envelope.Recalculate(sampleRate);
         EnvelopeLevel.Recalculate();
         EnvelopeBalance.Recalculate();

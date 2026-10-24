@@ -58,6 +58,7 @@ internal class LighdenProcessor : AudioProcessor<LighdenModel>
         {
             _processor.Recalculate();
         }
+        base.ProcessRecalculate(in data);
     }
 
     protected override void ProcessMain(in AudioProcessData data)

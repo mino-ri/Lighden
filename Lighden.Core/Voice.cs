@@ -6,7 +6,7 @@ namespace Lighden.Core;
 internal struct Voice(ConfigSet config)
 {
     private readonly ConfigSet _config = config;
-    private Oscillator _oscillator = new(config);
+    private Oscillator _oscillator = new(config.Oscillator);
     private SynthVoice _synthVoice = new(config);
 
     [AudioTiming]
@@ -18,16 +18,12 @@ internal struct Voice(ConfigSet config)
                 // EVENT CALL
                 StartNote();
                 break;
-            case VoiceEvent.RestartNote:
-                // EVENT CALL
-                RestartNote();
-                break;
         }
 
         if (_synthVoice.LevelEnvelope.State == EnvelopeState.NoteOff)
             return default;
 
-        var (l, r) = _oscillator.TickAndRender(_synthVoice.Delta);
+        var (l, r) = _oscillator.TickAndRender(_synthVoice.Delta, (float)_synthVoice.BalanceEnvelope.Value);
         var level = (float)(_synthVoice.Velocity * _synthVoice.LevelEnvelope.Value);
         return (l * level, r * level);
     }
@@ -36,11 +32,5 @@ internal struct Voice(ConfigSet config)
     private void StartNote()
     {
         _oscillator.StartNote();
-    }
-
-    [EventTiming]
-    private void RestartNote()
-    {
-        _oscillator.RestartNote();
     }
 }

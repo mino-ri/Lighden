@@ -6,7 +6,7 @@ namespace Lighden;
 
 public class LighdenController : AudioController<LighdenModel>
 {
-    private LighdenViewModel? _viewModel;
+    // private LighdenViewModel? _viewModel;
     // private LighdenPluginView? _view;
 
     public static readonly Guid ClassId = new("0586733e-57cd-47a4-8e54-9dd4bc0148a6");
