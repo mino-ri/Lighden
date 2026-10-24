@@ -138,6 +138,18 @@ public enum EnvelopLoopType
 
 public interface IOscillatorUnit
 {
+    [VstRangeParameter(-3, -96, 96, 0)]
+    float FilterCutoff { get; set; }
+
+    [VstRangeParameter(-2, -1.0, 1.0, 0.0)]
+    float FilterLevel { get; set; }
+
+    [VstRangeParameter(-1, 0.0, 1.0, 0.0)]
+    float LowCut { get; set; }
+
+    [VstRangeParameter(0, 0.0, 1.0, 0.0)]
+    float HighCut { get; set; }
+
     [VstRangeParameter(1, 0.0, 1.0, 1.0 / 1.0)] float Level001 { get; set; }
     [VstRangeParameter(2, 0.0, 1.0, 1.0 / 2.0)] float Level002 { get; set; }
     [VstRangeParameter(3, 0.0, 1.0, 1.0 / 3.0)] float Level003 { get; set; }
@@ -395,17 +407,6 @@ public interface IOscillatorUnit
     [VstRangeParameter(255, 0.0, 1.0, 1.0 / 255.0)] float Level255 { get; set; }
     [VstRangeParameter(256, 0.0, 1.0, 1.0 / 256.0)] float Level256 { get; set; }
 
-    [VstRangeParameter(300, 1, 256, 0)]
-    int FilterCutoff { get; set; }
-
-    [VstRangeParameter(301, -1.0, 1.0, 0.0)]
-    float FilterLevel { get; set; }
-
-    [VstRangeParameter(302, 0.0, 64.0, 6.0)]
-    float FilterWidth { get; set; }
-
-    [VstRangeParameter(303, -1.0, 1.0, 0.0)]
-    float FilterMode { get; set; }
 }
 
 public interface ITuningUnit

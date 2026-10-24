@@ -8,12 +8,42 @@ namespace Lighden.Core;
 internal struct Oscillator(OscillatorConfig config)
 {
     private static readonly Vector256<float>[] Sequence = MathT.CreateSequence();
+    private static readonly Vector256<float>[] PartialPitches = Array.ConvertAll(Sequence, Vector256.Log2);
+    private readonly Vector256<float>[] _filterFactors = Array.ConvertAll(Sequence, _ => Vector256.Create(1f));
     private readonly OscillatorConfig _config = config;
-    double _phase;
+    private double _phase;
+    private float _lowCut, _highCut, _filterCutoff, _filteredLevel;
 
     [AudioTiming]
     public (float left, float right) TickAndRender(double delta, float balance)
     {
+        var aBalance = balance;
+        var bBalance = 1f - balance;
+        var lowCut = aBalance * _config.LowCutA + bBalance * _config.LowCutB;
+        var highCut = aBalance * _config.HighCutA + bBalance * _config.HighCutB;
+        var filterCutoff = (aBalance * _config.FilterCutoffA + bBalance * _config.FilterCutoffB) / 12f;
+        var filteredLevel = aBalance * _config.FilterLevelA + bBalance * _config.FilterLevelB;
+        if (lowCut != _lowCut || highCut != _highCut || filterCutoff != _filterCutoff || filteredLevel != _filteredLevel)
+        {
+            _lowCut = lowCut;
+            _highCut = highCut;
+            _filterCutoff = filterCutoff;
+            _filteredLevel = filteredLevel;
+
+            var cutoff = Vector256.Create(filterCutoff);
+            var lowFactor = Vector256.Create(-4f * lowCut * lowCut);
+            var highFactor = Vector256.Create(4f * highCut * highCut);
+            var filteredFactor = Vector256.Create(filteredLevel);
+            var dryFactor = Vector256.Create(MathF.Min(1f, 1f - filteredLevel));
+
+            for (var i = 0; i < Sequence.Length; i++)
+            {
+                var acm = PartialPitches[i] - cutoff;
+                acm = Vector256.Max(acm * lowFactor, acm * highFactor);
+                _filterFactors[i] = dryFactor + filteredFactor * Vector256.Exp(-acm * acm);
+            }
+        }
+
         _phase += delta;
         _phase -= (int)_phase;
         Vector256<float> aLeft = default;
@@ -26,15 +56,13 @@ internal struct Oscillator(OscillatorConfig config)
         {
             var phase = Sequence[i] * basePhase;
             phase -= Vector256.Floor(phase);
-            var sin = MathT.Sin(phase);
-            aLeft += _config.ALeftLevel[i] * sin;
-            bLeft += _config.BLeftLevel[i] * sin;
-            aRight += _config.ARightLevel[i] * sin;
-            bRight += _config.BRightLevel[i] * sin;
+            var wave = MathT.Sin(phase) * _filterFactors[i];
+            aLeft += _config.ALeftLevel[i] * wave;
+            bLeft += _config.BLeftLevel[i] * wave;
+            aRight += _config.ARightLevel[i] * wave;
+            bRight += _config.BRightLevel[i] * wave;
         }
 
-        var aBalance = balance;
-        var bBalance = 1f - balance;
         return (Vector256.Sum(aLeft) * aBalance + Vector256.Sum(bLeft) * bBalance,
             Vector256.Sum(aRight) * aBalance + Vector256.Sum(bRight) * bBalance);
     }
@@ -64,6 +92,14 @@ internal class OscillatorConfig
     private readonly Vector256<float>[] _rightLevel;
     private float _pan;
     private int _stereo;
+    public float FilterCutoffA;
+    public float FilterCutoffB;
+    public float FilterLevelA;
+    public float FilterLevelB;
+    public float HighCutA;
+    public float HighCutB;
+    public float LowCutA;
+    public float LowCutB;
 
     [InitTiming]
     public OscillatorConfig(ILighdenModel model)
@@ -103,6 +139,15 @@ internal class OscillatorConfig
     {
         _unitA.ReadPartials(_aLevel);
         _unitB.ReadPartials(_bLevel);
+
+        FilterCutoffA = _model.OscillatorA.FilterCutoff;
+        FilterCutoffB = _model.OscillatorB.FilterCutoff;
+        FilterLevelA = _model.OscillatorA.FilterLevel;
+        FilterLevelB = _model.OscillatorB.FilterLevel;
+        HighCutA = _model.OscillatorA.HighCut;
+        HighCutB = _model.OscillatorB.HighCut;
+        LowCutA = _model.OscillatorA.LowCut;
+        LowCutB = _model.OscillatorB.LowCut;
 
         // SIMD の CPU 効率化のため、if ⊂ for の状態を変えないこと
         if (_pan == _model.Pan && _stereo == _model.Stereo)
