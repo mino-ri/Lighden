@@ -1,23 +1,38 @@
 using System;
 using System.Collections.Generic;
-using NPlug;
+using System.Text;
+using VpBridge;
 
 namespace Lighden;
 
-public class LighdenController : AudioController<LighdenModel>
+public class LighdenController : ModelEditController<LighdenModel>, IPluginClassInfoProvider
 {
+    public static PluginClassInfo ClassInfo { get; } = new PluginClassInfo
+    {
+        Category = PluginCategory.Controller,
+        Name = "Lighden Controller",
+        ClassId = new("0586733e-57cd-47a4-8e54-9dd4bc0148a6"),
+        Vendor = "Minori",
+    };
+
     // private LighdenViewModel? _viewModel;
     // private LighdenPluginView? _view;
+    private Dictionary<ControllerNumber, uint> _controllerAssignments;
 
-    public static readonly Guid ClassId = new("0586733e-57cd-47a4-8e54-9dd4bc0148a6");
-
-    public LighdenController()
+    public LighdenController() : base()
     {
-        Model.Controller = this;
-        SetMidiCCMapping(AudioMidiControllerNumber.PitchBend, Model.PitchBendParameter);
-        SetMidiCCMapping(AudioMidiControllerNumber.ModWheel, Model.VibratoWidthParameter);
-        SetMidiCCMapping(AudioMidiControllerNumber.Expression, Model.ExpressionParameter);
-        SetMidiCCMapping(AudioMidiControllerNumber.Pan, Model.PanParameter);
+        _controllerAssignments = new()
+        {
+            [ControllerNumber.PitchBend] = Model.Primary.PitchBendParameter.ParameterId,
+            [ControllerNumber.CtrlModWheel] = Model.Primary.VibratoWidthParameter.ParameterId,
+            [ControllerNumber.CtrlExpression] = Model.Primary.ExpressionParameter.ParameterId,
+            [ControllerNumber.CtrlPan] = Model.Primary.PanParameter.ParameterId,
+        };
+    }
+
+    protected override bool TryGetMidiControllerAssignment(int busIndex, short channel, ControllerNumber midiControllerNumber, out uint parameterId)
+    {
+        return _controllerAssignments.TryGetValue(midiControllerNumber, out parameterId);
     }
 
     // UI 実装後にコメントアウト解除

@@ -166,7 +166,7 @@ public static class LighdenModelExtensions
     }
 
     [EventTiming]
-    public static void ReadPartials(this IOscillatorUnit unit, Span<Vector256<float>> result)
+    public static void ReadPartials(this IOscillatorSpectrumUnit unit, Span<Vector256<float>> result)
     {
         result[0] = Vector256.Create(unit.Level001, unit.Level002, unit.Level003, unit.Level004, unit.Level005, unit.Level006, unit.Level007, unit.Level008);
         result[1] = Vector256.Create(unit.Level009, unit.Level010, unit.Level011, unit.Level012, unit.Level013, unit.Level014, unit.Level015, unit.Level016);

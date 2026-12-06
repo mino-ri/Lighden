@@ -26,13 +26,15 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="NPlug" Version="0.4.0.377" />
+    <PackageReference Include="VpBridge" Version="1.0.0" />
+    <PackageReference Include="VpBridge.ModelGenerator" Version="1.0.0" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
   </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\Lighden.Core\Lighden.Core.csproj" />
-    <ProjectReference Include="..\Lighden.View\Lighden.View.csproj" />
-    <ProjectReference Include="..\Lighden.SourceGenerator\Lighden.SourceGenerator.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
   </ItemGroup>
-
+  
+  <Target Name="RenameNativeBinaryToVst3" AfterTargets="CopyNativeBinary">
+    <Move SourceFiles="$(PublishDir)$(TargetName).dll" DestinationFiles="$(PublishDir)$(TargetName).vst3" />
+  </Target>
 </Project>

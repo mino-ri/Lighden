@@ -32,19 +32,19 @@ internal struct Vibrato(VibratoConfig config)
 
 [EventTiming]
 [method: InitTiming]
-internal class VibratoConfig(ILighdenModel model, double sampleRate)
+internal class VibratoConfig(IPrimaryUnit unit, double sampleRate)
 {
-    private readonly ILighdenModel _model = model;
-    public double VibratoDelta = model.VibratoRate / sampleRate;
-    public double VibratoWidth = model.VibratoWidth;
-    public bool IsOn = model.VibratoRate > 0f && model.VibratoWidth > 0f;
+    private readonly IPrimaryUnit _unit = unit;
+    public double VibratoDelta = unit.VibratoRate / sampleRate;
+    public double VibratoWidth = unit.VibratoWidth;
+    public bool IsOn = unit.VibratoRate > 0f && unit.VibratoWidth > 0f;
 
     [EventTiming]
     public void Recalculate(double sampleRate)
     {
-        var vibratoRate = _model.VibratoRate;
+        var vibratoRate = _unit.VibratoRate;
         VibratoDelta = vibratoRate / sampleRate;
-        VibratoWidth = _model.VibratoWidth;
+        VibratoWidth = _unit.VibratoWidth;
         IsOn = vibratoRate > 0f && VibratoWidth > 0f;
     }
 }

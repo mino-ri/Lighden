@@ -1,77 +1,92 @@
 using System;
-using NPlug;
 using Lighden.Core;
+using VpBridge;
 
 namespace Lighden;
 
-internal class LighdenProcessor : AudioProcessor<LighdenModel>
+internal class LighdenProcessor : ModelProcessor<LighdenModel>, IPluginClassInfoProvider
 {
+    public static PluginClassInfo ClassInfo { get; } = new PluginClassInfo
+    {
+        Category = PluginCategory.Processor,
+        Name = "Lighden",
+        ClassId = new("8acf435f-a782-4dbe-a1cd-935141192642"),
+        Vendor = "Minori",
+        SubCategories = PluginSubCategory.Instrument,
+    };
+
     private double _sampleRate;
     private readonly Processor _processor;
 
-    public static readonly Guid ClassId = new("8acf435f-a782-4dbe-a1cd-935141192642");
+    public override Guid ControllerClassId => LighdenController.ClassInfo.ClassId;
 
-    public override Guid ControllerClassId => LighdenController.ClassId;
-
-    public LighdenProcessor() : base(AudioSampleSizeSupport.Float32)
+    public LighdenProcessor()
     {
-        _sampleRate = ProcessSetupData.SampleRate;
-        _processor = new Processor(Model, _sampleRate);
+        _processor = new Processor(Model, 48000);
+        Model.ParameterValueChanged += ParameterChanged;
+        _processor.Recalculate();
     }
 
-    protected override bool Initialize(AudioHostApplication host)
+    protected override BusContainer CreateBusContainer()
     {
-        AddDefaultStereoAudioOutput();
-        AddEventInput("MIDI Input", 16);
-        return true;
+        return new BusContainer(
+            eventInputBuses: [new EventBus("MIDI Input", 16)],
+            audioOutputBuses: [new AudioBus("Main")]);
     }
 
-    protected override void OnActivate(bool isActive)
+    protected override void OnSetup(in ProcessSetup processSetup)
+    {
+        _sampleRate = processSetup.SampleRate;
+        _processor.ChangeSampleRate(_sampleRate);
+    }
+
+    public override void OnActivate(bool isActive)
     {
         _processor.OnActive(isActive);
     }
 
-    protected override void ProcessEvent(in AudioEvent audioEvent)
+    private void ProcessEvent(in ProcessData data)
     {
-        switch (audioEvent.Kind)
+        foreach (var audioEvent in data.InputEvents)
         {
-            case AudioEventKind.NoteOn:
-                ref readonly var noteOn = ref audioEvent.Value.NoteOn;
-                _processor.ReserveNote(new(new MidiNote(noteOn.Channel, noteOn.Pitch, noteOn.Velocity), audioEvent.SampleOffset));
-                break;
+            switch (audioEvent.Type)
+            {
+                case EventType.NoteOnEvent:
+                    ref readonly var noteOn = ref audioEvent.Content.NoteOn;
+                    _processor.ReserveNote(new(new MidiNote(noteOn.Channel, noteOn.Pitch, noteOn.Velocity), audioEvent.SampleOffset));
+                    break;
 
-            case AudioEventKind.NoteOff:
-                ref readonly var noteOff = ref audioEvent.Value.NoteOff;
-                _processor.ReserveNote(new(new MidiNote(noteOff.Channel, noteOff.Pitch, MidiNote.OffVelocity), audioEvent.SampleOffset));
-                break;
+                case EventType.NoteOffEvent:
+                    ref readonly var noteOff = ref audioEvent.Content.NoteOff;
+                    _processor.ReserveNote(new(new MidiNote(noteOff.Channel, noteOff.Pitch, MidiNote.OffVelocity), audioEvent.SampleOffset));
+                    break;
+            }
         }
     }
 
-    protected override void ProcessRecalculate(in AudioProcessData data)
+    private void ParameterChanged(ReadOnlySpan<ParameterValueChange> valueChanges)
     {
-        if (_sampleRate != ProcessSetupData.SampleRate)
+        if (valueChanges.Length == 0)
         {
-            _sampleRate = ProcessSetupData.SampleRate;
-            _processor.ChangeSampleRate(_sampleRate);
+            return;
         }
-        else
-        {
-            _processor.Recalculate();
-        }
-        base.ProcessRecalculate(in data);
+
+        _processor.Recalculate();
     }
 
-    protected override void ProcessMain(in AudioProcessData data)
+    protected override void Process(in ProcessData data)
     {
-        if (_sampleRate != ProcessSetupData.SampleRate)
+        if (!data.ProcessContext.IsNull &&
+            double.IsFinite(data.ProcessContext.Value.SampleRate) &&
+            data.ProcessContext.Value.SampleRate > 0.0 &&
+            _sampleRate != data.ProcessContext.Value.SampleRate)
         {
-            _sampleRate = ProcessSetupData.SampleRate;
+            _sampleRate = data.ProcessContext.Value.SampleRate;
             _processor.ChangeSampleRate(_sampleRate);
         }
 
-        var leftChannel = data.Output[0].GetChannelSpanAsFloat32(ProcessSetupData, data, 0);
-        var rightChannel = data.Output[0].GetChannelSpanAsFloat32(ProcessSetupData, data, 1);
-        var sampleCount = data.SampleCount;
+        var leftChannel = data.GetOutputAudioBufferAsFloat32(0, 0);
+        var rightChannel = data.GetOutputAudioBufferAsFloat32(0, 1);
 
         if (!_processor.IsActive)
         {
@@ -80,6 +95,9 @@ internal class LighdenProcessor : AudioProcessor<LighdenModel>
             return;
         }
 
-        _processor.ProcessMain(sampleCount, leftChannel, rightChannel);
+        Model.LoadState(in data);
+        ProcessEvent(in data);
+
+        _processor.ProcessMain(leftChannel, rightChannel);
     }
 }

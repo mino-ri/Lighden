@@ -1,29 +1,30 @@
 using System;
-using System.Runtime.CompilerServices;
-using NPlug;
+using System.Runtime.InteropServices;
+using VpBridge;
 
 namespace Lighden;
 
-public static class LighdenPlugin
+public static class LighdenFactory
 {
-    public static AudioPluginFactory GetFactory()
-    {
-        var factory = new AudioPluginFactory(new("Minori", "https://github.com/mino-ri/Lighden", "hojo.origami@gmail.com"));
-        factory.RegisterPlugin(new AudioProcessorClassInfo(LighdenProcessor.ClassId, "Lighden", AudioProcessorCategory.Instrument), () => new LighdenProcessor());
-        factory.RegisterPlugin(new AudioControllerClassInfo(LighdenController.ClassId, "Lighden Controller"), () => new LighdenController());
-        return factory;
-    }
-
-    [ModuleInitializer]
-    internal static void ExportThisPlugin()
+    [UnmanagedCallersOnly(EntryPoint = "GetPluginFactory")]
+    public static nint GetPluginFactory()
     {
         try
         {
-            AudioPluginFactoryExporter.Instance = GetFactory();
+            var factory = new AudioPluginFactory(new PFactoryInfo
+            {
+                Vendor = "Minori",
+                Email = "hojo.origami@gmail.com",
+                Url = "https://github.com/mino-ri/Lighden",
+            });
+            factory.Register<LighdenProcessor>();
+            factory.Register<LighdenController>();
+            return factory.ExportToNative();
         }
         catch (Exception ex)
         {
-            LighdenLogger.WriteLog(ex.ToString());
+            LighdenLogger.WriteException(ex);
+            return 0;
         }
     }
 }

@@ -44,15 +44,15 @@ internal struct Glide(GlideConfig glideConfig)
 
 [EventTiming]
 [method: InitTiming]
-internal class GlideConfig(ILighdenModel model, double sampleRate)
+internal class GlideConfig(IPrimaryUnit unit, double sampleRate)
 {
-    private readonly ILighdenModel _unit = model;
+    private readonly IPrimaryUnit _unit = unit;
     private int _glide;
     public double SampleRate = sampleRate;
-    public bool Enable = model.Glide > 0;
-    public bool Polyphony = model.Glide < 0;
-    public int PitchShift = model.Octave * 12;
-    public double GlideRate = MathT.GetGlideRate(model.Glide, sampleRate);
+    public bool Enable = unit.Glide > 0;
+    public bool Polyphony = unit.Glide < 0;
+    public int PitchShift = unit.Octave * 12;
+    public double GlideRate = MathT.GetGlideRate(unit.Glide, sampleRate);
 
     [EventTiming]
     public void Recalculate(double sampleRate)

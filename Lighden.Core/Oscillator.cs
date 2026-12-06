@@ -82,9 +82,11 @@ internal class OscillatorConfig
     public readonly Vector256<float>[] BLeftLevel;
     public readonly Vector256<float>[] BRightLevel;
 
-    private readonly ILighdenModel _model;
+    private readonly IPrimaryUnit _primary;
     private readonly IOscillatorUnit _unitA;
     private readonly IOscillatorUnit _unitB;
+    private readonly IOscillatorSpectrumUnit _spectrumUnitA;
+    private readonly IOscillatorSpectrumUnit _spectrumUnitB;
     private readonly Vector256<float>[] _panBalance;
     private readonly Vector256<float>[] _aLevel;
     private readonly Vector256<float>[] _bLevel;
@@ -104,9 +106,11 @@ internal class OscillatorConfig
     [InitTiming]
     public OscillatorConfig(ILighdenModel model)
     {
-        _model = model;
-        _unitA = _model.OscillatorA;
-        _unitB = _model.OscillatorB;
+        _primary = model.Primary;
+        _unitA = model.OscillatorA;
+        _unitB = model.OscillatorB;
+        _spectrumUnitA = model.OscillatorSpectrumA;
+        _spectrumUnitB = model.OscillatorSpectrumB;
         _panBalance = MathT.CreateSequence();
         var v1 = Vector256.Create(1);
         var v2 = Vector256.Create(2);
@@ -137,20 +141,20 @@ internal class OscillatorConfig
     [EventTiming]
     public void Recalculate()
     {
-        _unitA.ReadPartials(_aLevel);
-        _unitB.ReadPartials(_bLevel);
+        _spectrumUnitA.ReadPartials(_aLevel);
+        _spectrumUnitB.ReadPartials(_bLevel);
 
-        FilterCutoffA = _model.OscillatorA.FilterCutoff;
-        FilterCutoffB = _model.OscillatorB.FilterCutoff;
-        FilterLevelA = _model.OscillatorA.FilterLevel;
-        FilterLevelB = _model.OscillatorB.FilterLevel;
-        HighCutA = _model.OscillatorA.HighCut;
-        HighCutB = _model.OscillatorB.HighCut;
-        LowCutA = _model.OscillatorA.LowCut;
-        LowCutB = _model.OscillatorB.LowCut;
+        FilterCutoffA = _unitA.FilterCutoff;
+        FilterCutoffB = _unitB.FilterCutoff;
+        FilterLevelA = _unitA.FilterLevel;
+        FilterLevelB = _unitB.FilterLevel;
+        HighCutA = _unitA.HighCut;
+        HighCutB = _unitB.HighCut;
+        LowCutA = _unitA.LowCut;
+        LowCutB = _unitB.LowCut;
 
         // SIMD の CPU 効率化のため、if ⊂ for の状態を変えないこと
-        if (_pan == _model.Pan && _stereo == _model.Stereo)
+        if (_pan == _primary.Pan && _stereo == _primary.Stereo)
         {
             for (var i = 0; i < _panBalance.Length; i++)
             {
@@ -166,10 +170,10 @@ internal class OscillatorConfig
         }
         else
         {
-            _pan = _model.Pan;
-            _stereo = _model.Stereo;
-            var basePan = Vector256.Create(_model.Pan);
-            var stereo = Vector256.Create(_model.Stereo / 128f);
+            _pan = _primary.Pan;
+            _stereo = _primary.Stereo;
+            var basePan = Vector256.Create(_primary.Pan);
+            var stereo = Vector256.Create(_primary.Stereo / 128f);
             for (var i = 0; i < _panBalance.Length; i++)
             {
                 var pan = Vector256.MultiplyAddEstimate(_panBalance[i], stereo, basePan);

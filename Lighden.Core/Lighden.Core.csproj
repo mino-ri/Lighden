@@ -12,11 +12,14 @@
     <DebugSymbols>false</DebugSymbols>
   </PropertyGroup>
 
-  <!--
   <ItemGroup>
-    <InternalsVisibleTo Include="Tsumiki.Test" />
+    <InternalsVisibleTo Include="Lighden.Test" />
   </ItemGroup>
-  -->
+
+  <ItemGroup>
+    <PackageReference Include="VpBridge" Version="1.0.0" />
+    <PackageReference Include="VpBridge.ModelGenerator" Version="1.0.0" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+  </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\Lighden.Metadata\Lighden.Metadata.csproj" />

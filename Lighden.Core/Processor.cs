@@ -52,6 +52,7 @@ public class Processor
     [EventTiming]
     public void Recalculate()
     {
+        LighdenLogger.WriteAccess([]);
         _config.Recalculate(_sampleRate);
     }
 
@@ -62,11 +63,11 @@ public class Processor
     }
 
     [EventTiming]
-    public void ProcessMain(int sampleCount, Span<float> leftOutput, Span<float> rightOutput)
+    public void ProcessMain(Span<float> leftOutput, Span<float> rightOutput)
     {
         var masterVolume = _config.Volume;
 
-        for (var sample = 0; sample < sampleCount; sample++)
+        for (var sample = 0; sample < leftOutput.Length; sample++)
         {
             var left = 0f;
             var right = 0f;
