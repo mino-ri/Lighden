@@ -32,6 +32,8 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Lighden.Core\Lighden.Core.csproj" />
+    <ProjectReference Include="..\Lighden.View.Win\Lighden.View.Win.csproj" />
+    <ProjectReference Include="..\Lighden.View\Lighden.View.csproj" />
   </ItemGroup>
   
   <Target Name="RenameNativeBinaryToVst3" AfterTargets="CopyNativeBinary">

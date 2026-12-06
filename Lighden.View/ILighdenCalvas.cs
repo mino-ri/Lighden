@@ -1,0 +1,85 @@
+using VpBridge;
+
+namespace Lighden.View;
+
+public interface ILighdenCanvas : IDisposable
+{
+    /// <summary>描画範囲を変更します。</summary>
+    void Resize(ViewRect rect);
+}
+
+public readonly record struct PointF(float X, float Y)
+{
+    public static PointF operator +(PointF a, PointF b)
+        => new(a.X + b.X, a.Y + b.Y);
+
+    public static PointF operator -(PointF a, PointF b)
+        => new(a.X - b.X, a.Y - b.Y);
+
+    public static PointF operator *(PointF a, float b)
+        => new(a.X * b, a.Y * b);
+}
+
+public readonly record struct SizeF(float Width, float Height)
+{
+    public static SizeF operator +(SizeF a, SizeF b)
+        => new(a.Width + b.Width, a.Height + b.Height);
+
+    public static SizeF operator -(SizeF a, SizeF b)
+        => new(a.Width - b.Width, a.Height - b.Height);
+
+    public static SizeF operator *(SizeF a, float b)
+        => new(a.Width * b, a.Height * b);
+
+    public bool Contains(float x, float y)
+        => 0f <= x && x <= Width && 0f <= y && y <= Height;
+
+    public bool Contains(PointF point)
+        => Contains(point.X, point.Y);
+}
+
+public readonly record struct RectF(float Left, float Top, float Right, float Bottom)
+{
+    public readonly float Width => Right - Left;
+    public readonly float Height => Bottom - Top;
+    public readonly PointF Location => new(Left, Top);
+    public readonly SizeF Size => new(Width, Height);
+
+    public bool Contains(PointF point)
+        => Contains(point.X, point.Y);
+
+    public bool Contains(float x, float y)
+        => x >= Left && x <= Right && y >= Top && y <= Bottom;
+
+    public static RectF operator +(RectF rect, PointF point)
+        => new(rect.Left + point.X, rect.Top + point.Y, rect.Right + point.X, rect.Bottom + point.Y);
+
+    public static RectF operator -(RectF rect, PointF point)
+        => new(rect.Left - point.X, rect.Top - point.Y, rect.Right - point.X, rect.Bottom - point.Y);
+}
+
+public interface IControl : IVisual
+{
+    event Action<IVisual>? RenderRequested;
+
+    bool OnKeyDown(char key, VirtualKeyCode keyCode, KeyModifier modifiers);
+    bool OnKeyUp(char key, VirtualKeyCode keyCode, KeyModifier modifiers);
+    bool OnWheel(float distance);
+    void OnMouseMove(float x, float y);
+    void OnLeftButtonDown(float x, float y);
+    void OnLeftButtonUp(float x, float y);
+    void OnLeftButtonDoubleClick(float x, float y);
+    void OnParameterChanged(uint parameterId);
+    bool TryFindParameter(float x, float y, out uint parameterId);
+}
+
+public interface IVisual
+{
+    void Render(IDrawingContext context);
+}
+
+public interface IDrawingContext
+{
+    void Clear();
+    void DrawImage(in RectF clientRange, in RectF imageRange);
+}
