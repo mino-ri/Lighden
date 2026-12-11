@@ -1,5 +1,6 @@
 using System.Collections.Concurrent;
 using System.Numerics;
+using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using IndirectX;
 using IndirectX.D3D11;
@@ -17,7 +18,23 @@ internal sealed class Renderer : IDisposable, IDrawingContext
         public Vector4 Location;
     }
 
+    [InlineArray(SpectrumValueCount)]
+    private struct SpectrumValues
+    {
+        private float _element;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct SpectrumParameters
+    {
+        public Vector4 EvenBarColor;
+        public Vector4 OddBarColor;
+        public SpectrumValues Values;
+    }
+
     private const int SyncInterval = 2;
+    private const int SpectrumValueCount = 256;
+    private readonly RectF _graphUvRect = new(0f, 1f, 1f, 0f);
     private readonly Color _background = new(0xFF2F3D4C);
     private readonly ConcurrentQueue<IVisual> _visuals = new();
     private readonly HashSet<IVisual> _renderedVisuals = [];
@@ -25,7 +42,9 @@ internal sealed class Renderer : IDisposable, IDrawingContext
     private readonly Graphics _graphics;
     private readonly IVisual _rootVisual;
     private readonly ArrayBuffer<Vertex> _vertexBuffer;
+    private readonly ValueBuffer<SpectrumParameters> _spectrumBuffer;
     private readonly PixelShader _imagePixelShader;
+    private readonly PixelShader _spectrumPixelShader;
     private readonly IResourceTexture _sourceTexture;
     private (int width, int height)? _changedSize;
 
@@ -38,6 +57,7 @@ internal sealed class Renderer : IDisposable, IDrawingContext
             useZBuffer: false);
 
         _imagePixelShader = ShaderSource.LoadImagePixelShader(_graphics.Device);
+        _spectrumPixelShader = ShaderSource.LoadSpectrumPixelShader(_graphics.Device);
         _graphics.SetVertexShader(ShaderSource.LoadVertexShader);
         _graphics.PixelShader = _imagePixelShader;
         _graphics.SetInputLayout(ShaderSource.LoadInputLayout,
@@ -55,6 +75,7 @@ internal sealed class Renderer : IDisposable, IDrawingContext
                 Scale = new Vector4(2f, -2f, 1f, 1f),
                 Location = new Vector4(-1f, 1f, 0f, 0f),
             });
+        _spectrumBuffer = _graphics.RegisterConstantBuffer<SpectrumParameters>(1, ShaderStages.PixelShader);
 
         _sourceTexture = Resources.ImageResource.LoadMain(_graphics);
         _graphics.SetTexture(0, _sourceTexture);
@@ -180,9 +201,21 @@ internal sealed class Renderer : IDisposable, IDrawingContext
         _graphics.Draw(4);
     }
 
+    public void DrawSpectrumGraph(in RectF clientRange, in Vector4 evenBarColor, in Vector4 oddBarColor, float[] values)
+    {
+        _spectrumBuffer.Value.EvenBarColor = evenBarColor;
+        _spectrumBuffer.Value.OddBarColor = oddBarColor;
+        values.CopyTo(_spectrumBuffer.Value.Values);
+        _spectrumBuffer.Flush();
+        _graphics.PixelShader = _spectrumPixelShader;
+        DrawImage(in clientRange, in _graphUvRect);
+        _graphics.PixelShader = _imagePixelShader;
+    }
+    
     public void Dispose()
     {
         _imagePixelShader.Dispose();
+        _spectrumPixelShader.Dispose();
         _sourceTexture.Dispose();
         _graphics.Dispose();
     }

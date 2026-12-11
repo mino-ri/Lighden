@@ -1,3 +1,4 @@
+using System.Numerics;
 using VpBridge;
 
 namespace Lighden.View;
@@ -83,4 +84,5 @@ public interface IDrawingContext
     void Clear();
     void DrawImage(in RectF clientRange, in RectF imageRange);
     void DrawImage(in RectF clientRange, in RectF imageRange, float rotation);
+    void DrawSpectrumGraph(in RectF clientRange, in Vector4 evenBarColor, in Vector4 oddBarColor, float[] values);
 }

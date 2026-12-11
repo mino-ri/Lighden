@@ -49,9 +49,11 @@ internal abstract class DragControl(AudioParameter data, RectF control, RectF te
 
     internal override void OnLeftButtonDoubleClick(PointF point)
     {
-        Data.BeginEdit();
-        Data.PlainValue = Data.NormalizedToPlain(Data.ParameterInfo.DefaultNormalizedValue);
-        Data.EndEdit();
+        using (Data.BeginEdit())
+        {
+            Data.PlainValue = Data.NormalizedToPlain(Data.ParameterInfo.DefaultNormalizedValue);
+        }
+
         RequestRender();
     }
 

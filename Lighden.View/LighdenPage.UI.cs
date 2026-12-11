@@ -1,3 +1,4 @@
+using System.Numerics;
 using Lighden.Core;
 
 namespace Lighden.View;
@@ -5,14 +6,24 @@ namespace Lighden.View;
 public partial class LighdenPage
 {
     private static RectF KnobTexture => PixelToTexture(1213, 1663, 90, 90);
+    private static readonly Vector4 AEvenColor = new(245f / 255f, 156f / 255f, 11f / 255f, 1f);
+    private static readonly Vector4 AOddColor = new(219f / 255f, 135f / 255f, 8f / 255f, 1f);
+    private static readonly Vector4 BEvenColor = new(124f / 255f, 199f / 255f, 55f / 255f, 1f);
+    private static readonly Vector4 BOddColor = new(105f / 255f, 168f / 255f, 47f / 255f, 1f);
 
     public static LighdenPage Create(LighdenModel model)
     {
-        var spectrumPanel = new TabPanel(PixelToControl(256, 40, 1760, 480))
+        var spectrumTabPanel = new TabPanel(PixelToControl(256, 40, 1760, 480))
         {
             new TabPage(PixelToControl(0, 0, 1760, 480)),
-            new TabPage(PixelToControl(0, 0, 1760, 480)),
-            new TabPage(PixelToControl(0, 0, 1760, 480)),
+            new TabPage(PixelToControl(0, 0, 1760, 480))
+            {
+                new SpectrumControl(model, model.OscillatorSpectrumA.AllLevelParameters, PixelToControl(0, 0, 1536, 480), AEvenColor, AOddColor),
+            },
+            new TabPage(PixelToControl(0, 0, 1760, 480))
+            {
+                new SpectrumControl(model, model.OscillatorSpectrumB.AllLevelParameters, PixelToControl(0, 0, 1536, 480), BEvenColor, BOddColor),
+            },
             new TabPage(PixelToControl(0, 0, 1760, 480)),
         };
         var envelopePanel = new TabPanel(PixelToControl(256, 640, 1536, 360))
@@ -24,8 +35,8 @@ public partial class LighdenPage
 
         return
         [
-            spectrumPanel,
-            new TabSwitcher(spectrumPanel, PixelToControl(32, 40, 224, 480), PixelToTexture(4, 1284, 224, 480), PixelToTexture(244, 1284, 224, 480)),
+            spectrumTabPanel,
+            new TabSwitcher(spectrumTabPanel, PixelToControl(32, 40, 224, 480), PixelToTexture(4, 1284, 224, 480), PixelToTexture(244, 1284, 224, 480)),
 
             // 下部ノブ群
             new KnobControl(model.Primary.GlideParameter, PixelToControl(307, 1105, 90, 90), KnobTexture),
