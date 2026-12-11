@@ -141,6 +141,45 @@ internal sealed class Renderer : IDisposable, IDrawingContext
         _graphics.Draw(4);
     }
 
+    public void DrawImage(in RectF clientRange, in RectF imageRange, float rotation)
+    {
+        if (rotation == 0f)
+        {
+            DrawImage(in clientRange, in imageRange);
+            return;
+        }
+
+        var dx = imageRange.Width / 2f;
+        var dy = imageRange.Height / 2f;
+        var centerX = imageRange.Left + dx;
+        var centerY = imageRange.Top + dy;
+        var sin = MathF.Sin(-rotation);
+        var cos = MathF.Cos(-rotation);
+        var sinX = dx * sin;
+        var cosX = dx * cos;
+        var sinY = dy * sin;
+        var cosY = dy * cos;
+
+        _vertexBuffer.Buffer[0].Vector.X = clientRange.Left;
+        _vertexBuffer.Buffer[0].Vector.Y = clientRange.Top;
+        _vertexBuffer.Buffer[0].Texture.X = centerX - cosX + sinY;
+        _vertexBuffer.Buffer[0].Texture.Y = centerY - sinX - cosY;
+        _vertexBuffer.Buffer[1].Vector.X = clientRange.Right;
+        _vertexBuffer.Buffer[1].Vector.Y = clientRange.Top;
+        _vertexBuffer.Buffer[1].Texture.X = centerX + cosX + sinY;
+        _vertexBuffer.Buffer[1].Texture.Y = centerY + sinX - cosY;
+        _vertexBuffer.Buffer[2].Vector.X = clientRange.Left;
+        _vertexBuffer.Buffer[2].Vector.Y = clientRange.Bottom;
+        _vertexBuffer.Buffer[2].Texture.X = centerX - cosX - sinY;
+        _vertexBuffer.Buffer[2].Texture.Y = centerY - sinX + cosY;
+        _vertexBuffer.Buffer[3].Vector.X = clientRange.Right;
+        _vertexBuffer.Buffer[3].Vector.Y = clientRange.Bottom;
+        _vertexBuffer.Buffer[3].Texture.X = centerX + cosX - sinY;
+        _vertexBuffer.Buffer[3].Texture.Y = centerY + sinX + cosY;
+        _vertexBuffer.Flush();
+        _graphics.Draw(4);
+    }
+
     public void Dispose()
     {
         _imagePixelShader.Dispose();

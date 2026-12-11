@@ -52,7 +52,16 @@ public partial class LighdenPage() : PanelBase<Control>(new RectF(0f, 0f, 1f, 1f
     public void OnMouseMove(float x, float y)
     {
         var point = new PointF(x, y);
+        var oldHovered = _hovered;
         _hovered = FindControl(point);
+
+        if (oldHovered != _hovered)
+        {
+            oldHovered?.OnMouseLeave();
+            _hovered?.OnMouseEnter();
+        }
+        
+        _hovered?.OnMouseHover(point - _hovered.GlobalRect.Location);
         _mouseCaptured?.OnMouseDrag(point - _mouseCaptured.GlobalRect.Location, _mouseDownPoint - _mouseCaptured.GlobalRect.Location);
     }
 

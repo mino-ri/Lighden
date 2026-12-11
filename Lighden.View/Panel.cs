@@ -11,13 +11,14 @@ public abstract class PanelBase(RectF rect) : Control(rect)
     internal virtual void Unfocus(Control control) => Parent?.Unfocus(control);
 }
 
-public class PanelBase<T>(RectF rect) : PanelBase(rect), IEnumerable<T>
+public abstract class PanelBase<T>(RectF rect) : PanelBase(rect), IReadOnlyCollection<T>
     where T : Control
 {
     private readonly List<T> _controls = [];
 
     public T[] Children => field ??= [.. _controls];
 
+    public int Count => _controls.Count;
 
     internal override Control? FindControl(PointF point)
     {

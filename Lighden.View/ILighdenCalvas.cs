@@ -82,4 +82,5 @@ public interface IDrawingContext
 {
     void Clear();
     void DrawImage(in RectF clientRange, in RectF imageRange);
+    void DrawImage(in RectF clientRange, in RectF imageRange, float rotation);
 }

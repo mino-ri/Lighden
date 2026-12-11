@@ -38,6 +38,8 @@ public abstract class Control(RectF rect) : IVisual
 
     internal virtual void OnMouseLeave() { }
 
+    internal virtual void OnMouseHover(PointF point) { }
+
     internal virtual void OnLostFocus()
     {
         IsFocused = false;
