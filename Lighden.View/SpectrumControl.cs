@@ -18,11 +18,25 @@ internal class SpectrumControl(
     readonly Vector4 _evenBarColor = evenBarColor;
     readonly Vector4 _oddBarColor = oddBarColor;
 
+    private const double RangeDb = 77.5;
+
+    // 単純に dB 表記にし、下端を切る表示
+    // private static double GraphToValue(double s) => Math.Clamp(Math.Pow(10.0, -RangeDb * (1.0 - s) / 20.0), 0.0, 1.0);
+    // private static double ValueToGraph(double g) => Math.Clamp(1.0 + 20.0 * Math.Log10(g) / RangeDb, 0.0, 1.0);
+
+    // 上端付近で dB、下端付近で線形に近い表示
+    private static double GraphToValue(double s) => Math.Clamp(Math.Pow(10, -RangeDb * (1 - s) / 20), 0.0, 1.0);
+    private static double ValueToGraph(double g) => Math.Clamp(1.0 + 20.0 * Math.Log10(g) / RangeDb, 0.0, 1.0);
+
+    // 線形
+    // private static double GraphToValue(double s) => s;
+    // private static double ValueToGraph(double g) => g;
+
     internal override void RenderCore(IDrawingContext context)
     {
         for (var i = 0; i < _parameters.Length; i++)
         {
-            _parameterValues[i] = (float)((IAudioParameter)_parameters[i]).NormalizedValue;
+            _parameterValues[i] = (float)ValueToGraph(((IAudioParameter)_parameters[i]).NormalizedValue);
         }
 
         context.DrawSpectrumGraph(in GlobalRect, in _evenBarColor, in _oddBarColor, _parameterValues);
@@ -48,7 +62,7 @@ internal class SpectrumControl(
 
         var parameter = _parameters[index];
         using var _ = parameter.BeginEdit();
-        parameter.PlainValue = parameter.NormalizedToPlain(Math.Clamp(1.0 - point.Y / Rect.Height, 0.0, 1.0));
+        parameter.PlainValue = parameter.NormalizedToPlain(GraphToValue(1.0 - point.Y / Rect.Height));
     }
 
     internal override void OnLeftButtonDoubleClick(PointF point)
