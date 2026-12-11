@@ -40,6 +40,7 @@ public partial class LighdenPage
             // エンベロープパネル
             envelopePanel,
             new TabSwitcher(envelopePanel, PixelToControl(32, 640, 224, 360), PixelToTexture(484, 1284, 224, 360), PixelToTexture(724, 1284, 224, 360)),
+            new Switcher(model.Envelope.EnvelopLoopTypeParameter, PixelToControl(1819, 640, 180, 360), PixelToTexture(964, 1284, 180, 360), PixelToTexture(1144, 1284, 180, 360)),
         ];
     }
 }

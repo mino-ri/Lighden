@@ -1,0 +1,27 @@
+using VpBridge;
+
+namespace Lighden.View;
+
+internal class Switcher(StringListAudioParameter data, RectF control, RectF hoveredTexture, RectF activeTexture)
+    : SwitcherBase<StringListAudioParameter>(data, data.List.Length, control, hoveredTexture, activeTexture)
+{
+    protected override int ActiveIndex
+    {
+        get => (int)Data.PlainValue;
+        set => Data.PlainValue = value;
+    }
+
+    public override void OnParameterChanged(uint parameterId)
+    {
+        if (Data.ParameterId == parameterId)
+        {
+            RequestRender();
+        }
+    }
+
+    internal override bool TryFindParameter(PointF point, out uint parameterId)
+    {
+        parameterId = Data.ParameterId;
+        return true;
+    }
+}
