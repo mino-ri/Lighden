@@ -36,7 +36,7 @@ public partial class LighdenPage
         return
         [
             spectrumTabPanel,
-            new TabSwitcher(spectrumTabPanel, PixelToControl(32, 40, 224, 480), PixelToTexture(4, 1284, 224, 480), PixelToTexture(244, 1284, 224, 480)),
+            new TabSwitcher(spectrumTabPanel, PixelToControl(32, 40, 216, 480), PixelToTexture(4, 1284, 216, 480), PixelToTexture(244, 1284, 216, 480)),
 
             // 下部ノブ群
             new KnobControl(model.Primary.GlideParameter, PixelToControl(307, 1105, 90, 90), KnobTexture),
@@ -50,7 +50,7 @@ public partial class LighdenPage
 
             // エンベロープパネル
             envelopePanel,
-            new TabSwitcher(envelopePanel, PixelToControl(32, 640, 224, 360), PixelToTexture(484, 1284, 224, 360), PixelToTexture(724, 1284, 224, 360)),
+            new TabSwitcher(envelopePanel, PixelToControl(32, 640, 216, 360), PixelToTexture(484, 1284, 216, 360), PixelToTexture(724, 1284, 216, 360)),
             new Switcher(model.Envelope.EnvelopLoopTypeParameter, PixelToControl(1819, 640, 180, 360), PixelToTexture(964, 1284, 180, 360), PixelToTexture(1144, 1284, 180, 360)),
         ];
     }

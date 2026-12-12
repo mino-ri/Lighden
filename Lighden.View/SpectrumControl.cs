@@ -18,15 +18,15 @@ internal class SpectrumControl(
     readonly Vector4 _evenBarColor = evenBarColor;
     readonly Vector4 _oddBarColor = oddBarColor;
 
-    private const double RangeDb = 77.5;
+    private const double RangeLevel = 1000.0;
 
     // 単純に dB 表記にし、下端を切る表示
-    // private static double GraphToValue(double s) => Math.Clamp(Math.Pow(10.0, -RangeDb * (1.0 - s) / 20.0), 0.0, 1.0);
-    // private static double ValueToGraph(double g) => Math.Clamp(1.0 + 20.0 * Math.Log10(g) / RangeDb, 0.0, 1.0);
+    // private static double GraphToValue(double s) => Math.Clamp(Math.Pow(RangeDb, s - 1.0), 0.0, 1.0);
+    // private static double ValueToGraph(double g) => Math.Clamp(Math.Log(g, RangeDb) + 1.0, 0.0, 1.0);
 
     // 上端付近で dB、下端付近で線形に近い表示
-    private static double GraphToValue(double s) => Math.Clamp(Math.Pow(10, -RangeDb * (1 - s) / 20), 0.0, 1.0);
-    private static double ValueToGraph(double g) => Math.Clamp(1.0 + 20.0 * Math.Log10(g) / RangeDb, 0.0, 1.0);
+    private static double GraphToValue(double s) => Math.Clamp((Math.Pow(RangeLevel, s) - 1.0) / (RangeLevel - 1.0), 0.0, 1.0);
+    private static double ValueToGraph(double g) => Math.Clamp(Math.Log(1 + g * (RangeLevel - 1.0), RangeLevel), 0.0, 1.0);
 
     // 線形
     // private static double GraphToValue(double s) => s;
@@ -86,12 +86,15 @@ internal class SpectrumControl(
         SetParameterValue(point);
     }
 
+    internal override void OnMouseDrag(PointF point, PointF mouseDownPoint)
+    {
+        SetParameterValue(point);
+    }
+
     internal override void OnLeftButtonUp(PointF point)
     {
         model.EndGroupEdit();
     }
-
-    internal override void OnMouseDrag(PointF point, PointF mouseDownPoint) => SetParameterValue(point);
 
     internal override bool TryFindParameter(PointF point, out uint parameterId)
     {

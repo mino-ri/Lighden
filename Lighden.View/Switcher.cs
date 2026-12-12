@@ -8,7 +8,11 @@ internal class Switcher(StringListAudioParameter data, RectF control, RectF hove
     protected override int ActiveIndex
     {
         get => (int)Data.PlainValue;
-        set => Data.PlainValue = value;
+        set
+        {
+            using var _ = Data.BeginEdit();
+            Data.PlainValue = value;
+        }
     }
 
     public override void OnParameterChanged(uint parameterId)
