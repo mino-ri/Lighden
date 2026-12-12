@@ -7,10 +7,12 @@ namespace Lighden.View;
 public partial class LighdenPage
 {
     private static RectF KnobTexture => PixelToTexture(1213, 1663, 90, 90);
-    private static readonly Vector4 AEvenColor = new(245f / 255f, 156f / 255f, 11f / 255f, 1f);
-    private static readonly Vector4 AOddColor = new(219f / 255f, 135f / 255f, 8f / 255f, 1f);
-    private static readonly Vector4 BEvenColor = new(124f / 255f, 199f / 255f, 55f / 255f, 1f);
-    private static readonly Vector4 BOddColor = new(105f / 255f, 168f / 255f, 47f / 255f, 1f);
+    private static readonly Vector4 OEvenColor = new(48f / 255f, 158f / 255f, 178f / 255f, 1f);
+    private static readonly Vector4 OOddColor = new(54f / 255f, 177f / 255f, 202f / 255f, 1f);
+    private static readonly Vector4 AEvenColor = new(219f / 255f, 135f / 255f, 8f / 255f, 1f);
+    private static readonly Vector4 AOddColor = new(245f / 255f, 156f / 255f, 11f / 255f, 1f);
+    private static readonly Vector4 BEvenColor = new(105f / 255f, 168f / 255f, 47f / 255f, 1f);
+    private static readonly Vector4 BOddColor = new(124f / 255f, 199f / 255f, 55f / 255f, 1f);
 
     public static LighdenPage Create(LighdenModel model)
     {
@@ -23,7 +25,7 @@ public partial class LighdenPage
         {
             new TabPage(PixelToControl(0, 0, 1760, 480))
             {
-                new LogSpectrumPanel(model.OscillatorSpectrumA.AllLevelParameters, PixelToControl(0, 0, 1536, 480), AEvenColor, AOddColor),
+                new LogSpectrumPanel(model.OscillatorSpectrumA.AllLevelParameters, PixelToControl(0, 0, 1536, 480), OEvenColor, OOddColor),
             },
             new TabPage(PixelToControl(0, 0, 1760, 480))
             {
@@ -35,20 +37,20 @@ public partial class LighdenPage
             },
             new TabPage(PixelToControl(0, 0, 1760, 480)),
         };
-        var envelopeTimeSlider = new ChainedHorizontalSlider(envelopeTimeParameters, PixelToControl(280, 1010, 403, 60), 24f / PixelControlWidth, PixelToTexture(1864, 1284, 60, 60));
+        var envelopeTimeSlider = new ChainedHorizontalSlider(envelopeTimeParameters, PixelToControl(280, 1010, 403, 60), 24f / PixelControlWidth, PixelToTexture(1324, 1284, 60, 60));
         var envelopePanel = new TabPanel(PixelToControl(256, 640, 1536, 360))
         {
             new TabPage(PixelToControl(0, 0, 1536, 360))
             {
-                new SyncedVerticalSliderList(envelopeTimeSlider, envelopeLevelParameters, PixelToControl(24, 0, 1512, 360), PixelToTexture(1804, 1284, 60, 60)),
+                new SyncedVerticalSliderList(envelopeTimeSlider, envelopeLevelParameters, PixelToControl(24, 0, 1512, 360), PixelToTexture(1324, 1344, 60, 60)),
             },
             new TabPage(PixelToControl(0, 0, 1536, 360))
             {
-                new SyncedVerticalSliderList(envelopeTimeSlider, elvelopeBalanceParameters, PixelToControl(24, 0, 1512, 360), PixelToTexture(1804, 1284, 60, 60), model.Envelope.InitialBalanceParameter),
+                new SyncedVerticalSliderList(envelopeTimeSlider, elvelopeBalanceParameters, PixelToControl(24, 0, 1512, 360), PixelToTexture(1324, 1404, 60, 60), model.Envelope.InitialBalanceParameter),
             },
             new TabPage(PixelToControl(0, 0, 1536, 360))
             {
-                new SyncedVerticalSliderList(envelopeTimeSlider, elvelopePitchParameters, PixelToControl(24, 0, 1512, 360), PixelToTexture(1804, 1284, 60, 60), model.Envelope.InitialPitchParameter),
+                new SyncedVerticalSliderList(envelopeTimeSlider, elvelopePitchParameters, PixelToControl(24, 0, 1512, 360), PixelToTexture(1324, 1464, 60, 60), model.Envelope.InitialPitchParameter),
             },
         };
 
