@@ -47,6 +47,19 @@ internal class ChainedHorizontalSlider : Control
         return new RectF(firstSliderRect.Left, firstSliderRect.Top, lastSliderLeft + firstSliderRect.Width, firstSliderRect.Bottom);
     }
 
+    /// <summary>スライダーの数。</summary>
+    internal int SliderCount => _parameters.Length;
+
+    /// <summary>指定したパラメーターが、このコントロールで操作されるものかどうかを判定します。</summary>
+    internal bool ContainsParameter(uint parameterId) => _parameterIds.Contains(parameterId);
+
+    /// <summary>現在のパラメーター値に基づく、指定したツマミの左端をこのコントロール内の座標で取得します。</summary>
+    internal float GetKnobLeft(int index)
+    {
+        RecalculatePositions();
+        return _knobLefts[index];
+    }
+
     /// <summary>各ツマミの左端を、コントロール内の座標で再計算します。</summary>
     private void RecalculatePositions()
     {

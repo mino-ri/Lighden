@@ -8,7 +8,7 @@ internal class VerticalSlider : DragControl
     private readonly float _motionHeight;
     private readonly double _yDragFactor;
 
-    public VerticalSlider(AudioParameter data, RectF control, RectF texture, bool isHitAllArea = true, double yDragFactor = -8.0)
+    public VerticalSlider(AudioParameter data, RectF control, RectF texture, bool isHitAllArea = true, double yDragFactor = -3.0)
          : base(data, control, texture, isHitAllArea)
     {
         _foregroundSize = TextureToControl(texture.Size);
@@ -18,7 +18,7 @@ internal class VerticalSlider : DragControl
 
     protected override void RecalculateRect(double value, ref RectF controlRect, ref RectF textureRect, ref float rotation)
     {
-        var foregroundTop = (float)(value * _motionHeight);
+        var foregroundTop = (float)((1.0 - value) * _motionHeight);
         controlRect = new RectF(
             GlobalRect.Left,
             GlobalRect.Top + foregroundTop,

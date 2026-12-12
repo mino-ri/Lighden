@@ -15,6 +15,9 @@ public partial class LighdenPage
     public static LighdenPage Create(LighdenModel model)
     {
         AudioParameter[] envelopeTimeParameters = [model.Envelope.AttackTimeParameter, model.Envelope.DecayTimeParameter, model.Envelope.LoopTimeParameter, model.Envelope.ReleaseTimeParameter];
+        AudioParameter[] envelopeLevelParameters = [model.Envelope.AttackLevelParameter, model.Envelope.SustainLevelParameter, model.Envelope.LoopLevelParameter];
+        AudioParameter[] elvelopeBalanceParameters = [model.Envelope.AttackBalanceParameter, model.Envelope.SustainBalanceParameter, model.Envelope.LoopBalanceParameter, model.Envelope.ReleaseBalanceParameter];
+        AudioParameter[] elvelopePitchParameters = [model.Envelope.AttackPitchParameter, model.Envelope.SustainPitchParameter, model.Envelope.LoopPitchParameter, model.Envelope.ReleasePitchParameter];
 
         var spectrumTabPanel = new TabPanel(PixelToControl(256, 40, 1760, 480))
         {
@@ -29,11 +32,23 @@ public partial class LighdenPage
             },
             new TabPage(PixelToControl(0, 0, 1760, 480)),
         };
+        var envelopeTimeSlider = new ChainedHorizontalSlider(envelopeTimeParameters, PixelToControl(280, 1010, 403, 60), 24f / PixelControlWidth, PixelToTexture(1864, 1284, 60, 60));
         var envelopePanel = new TabPanel(PixelToControl(256, 640, 1536, 360))
         {
-            new TabPage(PixelToControl(0, 0, 1536, 360)),
-            new TabPage(PixelToControl(0, 0, 1536, 360)),
-            new TabPage(PixelToControl(0, 0, 1536, 360)),
+            new TabPage(PixelToControl(0, 0, 1536, 360))
+            {
+                new SyncedVerticalSliderList(envelopeTimeSlider, envelopeLevelParameters, PixelToControl(24, 0, 1512, 360), PixelToTexture(1804, 1284, 60, 60)),
+            },
+            new TabPage(PixelToControl(0, 0, 1536, 360))
+            {
+                new SyncedVerticalSliderList(envelopeTimeSlider, elvelopeBalanceParameters, PixelToControl(24, 0, 1512, 360), PixelToTexture(1804, 1284, 60, 60)),
+                new VerticalSlider(model.Envelope.InitialBalanceParameter, PixelToControl(0, 0, 60, 360), PixelToTexture(1804, 1284, 60, 60)),
+            },
+            new TabPage(PixelToControl(0, 0, 1536, 360))
+            {
+                new SyncedVerticalSliderList(envelopeTimeSlider, elvelopePitchParameters, PixelToControl(24, 0, 1512, 360), PixelToTexture(1804, 1284, 60, 60)),
+                new VerticalSlider(model.Envelope.InitialPitchParameter, PixelToControl(0, 0, 60, 360), PixelToTexture(1804, 1284, 60, 60)),
+            },
         };
 
         return
@@ -53,7 +68,7 @@ public partial class LighdenPage
 
             // エンベロープパネル
             envelopePanel,
-            new ChainedHorizontalSlider(envelopeTimeParameters, PixelToControl(256, 1010, 411, 60), 24f / PixelControlWidth, PixelToTexture(1864, 1284, 60, 60)),
+            envelopeTimeSlider,
             new TabSwitcher(envelopePanel, PixelToControl(32, 640, 216, 360), PixelToTexture(484, 1284, 216, 360), PixelToTexture(724, 1284, 216, 360)),
             new Switcher(model.Envelope.EnvelopLoopTypeParameter, PixelToControl(1819, 640, 180, 360), PixelToTexture(964, 1284, 180, 360), PixelToTexture(1144, 1284, 180, 360)),
         ];
