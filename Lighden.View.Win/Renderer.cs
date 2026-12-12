@@ -32,8 +32,25 @@ internal sealed class Renderer : IDisposable, IDrawingContext
         public SpectrumValues Values;
     }
 
+    [InlineArray(MaxPolylinePointCount)]
+    private struct PolylinePoints
+    {
+        private Vector2 _element;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct ShapeParameters
+    {
+        public Vector4 Color;
+        public Vector2 ViewSize;
+        public float LineThickness;
+        public uint PolylinePointCount;
+        public PolylinePoints Points;
+    }
+
     private const int SyncInterval = 2;
     private const int SpectrumValueCount = 256;
+    private const int MaxPolylinePointCount = 16;
     private readonly RectF _graphUvRect = new(0f, 1f, 1f, 0f);
     private readonly Color _background = new(0xFF2F3D4C);
     private readonly ConcurrentQueue<IVisual> _visuals = new();
@@ -46,8 +63,12 @@ internal sealed class Renderer : IDisposable, IDrawingContext
     private readonly PixelShader _imagePixelShader;
     private readonly PixelShader _spectrumPixelShader;
     private readonly PixelShader _logSpectrumPixelShader;
+    private readonly ValueBuffer<ShapeParameters> _shapeBuffer;
+    private readonly PixelShader _solidPixelShader;
+    private readonly PixelShader _polylinePixelShader;
     private readonly IResourceTexture _sourceTexture;
     private (int width, int height)? _changedSize;
+    private Vector2 _viewSize;
 
     public Renderer(nint hwnd, int width, int height, IVisual rootVisual)
     {
@@ -60,6 +81,9 @@ internal sealed class Renderer : IDisposable, IDrawingContext
         _imagePixelShader = ShaderSource.LoadImagePixelShader(_graphics.Device);
         _spectrumPixelShader = ShaderSource.LoadSpectrumPixelShader(_graphics.Device);
         _logSpectrumPixelShader = ShaderSource.LoadLogSpectrumPixelShader(_graphics.Device);
+        _solidPixelShader = ShaderSource.LoadSolidPixelShader(_graphics.Device);
+        _polylinePixelShader = ShaderSource.LoadPolylinePixelShader(_graphics.Device);
+        _viewSize = new Vector2(width, height);
         _graphics.SetVertexShader(ShaderSource.LoadVertexShader);
         _graphics.PixelShader = _imagePixelShader;
         _graphics.SetInputLayout(ShaderSource.LoadInputLayout,
@@ -78,6 +102,7 @@ internal sealed class Renderer : IDisposable, IDrawingContext
                 Location = new Vector4(-1f, 1f, 0f, 0f),
             });
         _spectrumBuffer = _graphics.RegisterConstantBuffer<SpectrumParameters>(1, ShaderStages.PixelShader);
+        _shapeBuffer = _graphics.RegisterConstantBuffer<ShapeParameters>(2, ShaderStages.PixelShader);
 
         _sourceTexture = Resources.ImageResource.LoadMain(_graphics);
         _graphics.SetTexture(0, _sourceTexture);
@@ -99,6 +124,7 @@ internal sealed class Renderer : IDisposable, IDrawingContext
                 var (width, height) = _changedSize.Value;
                 _changedSize = null;
                 _graphics.Resize(width, height);
+                _viewSize = new Vector2(width, height);
                 _visuals.Clear();
                 _visuals.Enqueue(_rootVisual);
                 Clear();
@@ -224,11 +250,63 @@ internal sealed class Renderer : IDisposable, IDrawingContext
         _graphics.PixelShader = _imagePixelShader;
     }
 
+    public void FillRectangle(in RectF clientRange, in Vector4 color)
+    {
+        _shapeBuffer.Value.Color = color;
+        _shapeBuffer.Flush();
+        _graphics.PixelShader = _solidPixelShader;
+        DrawImage(in clientRange, in clientRange);
+        _graphics.PixelShader = _imagePixelShader;
+    }
+
+    public void DrawPolyline(ReadOnlySpan<PointF> points, in Vector4 color, float thickness)
+    {
+        if (points.Length < 2) return;
+        if (points.Length > MaxPolylinePointCount)
+        {
+            throw new ArgumentException($"The number of points must not exceed {MaxPolylinePointCount}.", nameof(points));
+        }
+
+        ref var parameters = ref _shapeBuffer.Value;
+        parameters.Color = color;
+        parameters.ViewSize = _viewSize;
+        parameters.LineThickness = thickness;
+        parameters.PolylinePointCount = (uint)points.Length;
+
+        var left = float.MaxValue;
+        var top = float.MaxValue;
+        var right = float.MinValue;
+        var bottom = float.MinValue;
+        for (var i = 0; i < points.Length; i++)
+        {
+            var point = points[i];
+            parameters.Points[i] = new Vector2(point.X, point.Y);
+            left = MathF.Min(left, point.X);
+            top = MathF.Min(top, point.Y);
+            right = MathF.Max(right, point.X);
+            bottom = MathF.Max(bottom, point.Y);
+        }
+
+        _shapeBuffer.Flush();
+
+        // 塗りつぶし範囲を、線の太さの半分とアンチエイリアス用の 1 ピクセルだけ頂点の外接矩形から広げる
+        var marginPixels = thickness * _viewSize.Y / 2f + 1f;
+        var marginX = marginPixels / _viewSize.X;
+        var marginY = marginPixels / _viewSize.Y;
+        var clientRange = new RectF(left - marginX, top - marginY, right + marginX, bottom + marginY);
+
+        _graphics.PixelShader = _polylinePixelShader;
+        DrawImage(in clientRange, in clientRange);
+        _graphics.PixelShader = _imagePixelShader;
+    }
+
     public void Dispose()
     {
         _imagePixelShader.Dispose();
         _spectrumPixelShader.Dispose();
         _logSpectrumPixelShader.Dispose();
+        _solidPixelShader.Dispose();
+        _polylinePixelShader.Dispose();
         _sourceTexture.Dispose();
         _graphics.Dispose();
     }

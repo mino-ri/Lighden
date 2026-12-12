@@ -14,6 +14,20 @@ cbuffer cbSpectrum : register(b1)
     float4 SpectrumValues[SPECTRUM_VALUE_COUNT / 4];
 };
 
+#define MAX_POLYLINE_POINT_COUNT 16
+
+cbuffer cbShape : register(b2)
+{
+    float4 ShapeColor;
+    // 描画領域全体のピクセル単位のサイズ
+    float2 ViewSize;
+    // 描画領域全体の高さを 1 とする単位での線の太さ
+    float LineThickness;
+    uint PolylinePointCount;
+    // float2[16] では各要素が16バイト境界に配置されるため、float4 に 2 点ずつ詰める
+    float4 PolylinePoints[MAX_POLYLINE_POINT_COUNT / 2];
+};
+
 struct VS_INPUT
 {
     float4 Pos : POSITION;
@@ -77,6 +91,40 @@ float4 PixelLogSpectrum(PS_INPUT input) : SV_TARGET
     float coverage = saturate((value - y) / abs(ddy(y)) + 0.5);
 
     float4 color = index % 2 == 0 ? SpectrumEvenBarColor : SpectrumOddBarColor;
+    color.a *= coverage;
+    return color;
+}
+
+float4 PixelSolid(PS_INPUT input) : SV_TARGET
+{
+    return ShapeColor;
+}
+
+float2 GetPolylinePoint(uint index)
+{
+    float4 pair = PolylinePoints[index / 2];
+    return index % 2 == 0 ? pair.xy : pair.zw;
+}
+
+// テクスチャ座標をクライアント座標として受け取り、折れ線を描画する。
+// 線分ごとに描画すると半透明時に接続部が二重に塗られるため、全線分への最短距離から被覆率を求める
+float4 PixelPolyline(PS_INPUT input) : SV_TARGET
+{
+    float2 position = input.Tex * ViewSize;
+    float distance = 1e30;
+    float2 start = GetPolylinePoint(0) * ViewSize;
+    for (uint i = 1; i < PolylinePointCount; i++)
+    {
+        float2 end = GetPolylinePoint(i) * ViewSize;
+        float2 segment = end - start;
+        float2 relative = position - start;
+        float t = saturate(dot(relative, segment) / max(dot(segment, segment), 1e-6));
+        distance = min(distance, length(relative - segment * t));
+        start = end;
+    }
+
+    float coverage = saturate(LineThickness * ViewSize.y * 0.5 - distance + 0.5);
+    float4 color = ShapeColor;
     color.a *= coverage;
     return color;
 }

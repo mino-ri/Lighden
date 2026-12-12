@@ -31,6 +31,20 @@
       "Profile": "ps_5_0"
     },
     {
+      "MethodName": "LoadSolidPixelShader",
+      "ShaderName": "PixelShader",
+      "SourceFile": "shader.hlsl",
+      "EntryPoint": "PixelSolid",
+      "Profile": "ps_5_0"
+    },
+    {
+      "MethodName": "LoadPolylinePixelShader",
+      "ShaderName": "PixelShader",
+      "SourceFile": "shader.hlsl",
+      "EntryPoint": "PixelPolyline",
+      "Profile": "ps_5_0"
+    },
+    {
       "MethodName": "LoadInputLayout",
       "ShaderName": "InputLayout",
       "SourceFile": "shader.hlsl",

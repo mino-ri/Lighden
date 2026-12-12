@@ -95,4 +95,10 @@ public interface IDrawingContext
     void DrawSpectrumGraph(in RectF clientRange, in Vector4 evenBarColor, in Vector4 oddBarColor, float[] values);
     /// <summary>横軸を対数軸としてスペクトルを描画します。<paramref name="values"/> の 0 番目は描画されません。</summary>
     void DrawLogSpectrumGraph(in RectF clientRange, in Vector4 evenBarColor, in Vector4 oddBarColor, float[] values);
+    /// <summary>指定範囲を単色で塗りつぶします。</summary>
+    void FillRectangle(in RectF clientRange, in Vector4 color);
+    /// <summary>折れ線を描画します。</summary>
+    /// <param name="points">描画領域全体を基準とした座標で表した頂点。</param>
+    /// <param name="thickness">描画領域全体の高さを 1 とする単位での線の太さ。</param>
+    void DrawPolyline(ReadOnlySpan<PointF> points, in Vector4 color, float thickness);
 }
