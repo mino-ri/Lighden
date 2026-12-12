@@ -89,7 +89,7 @@ public abstract class Control(RectF rect) : IVisual
 
     protected static SizeF TextureToControl(in SizeF textureSize)
     {
-        return new(textureSize.Width / 0.625f, textureSize.Height);
+        return new(textureSize.Width * PixelTextureWidth / PixelControlWidth, textureSize.Height * PixelTextureHeight / PixelControlHeight);
     }
 
     protected const float PixelControlWidth = 2048f;
