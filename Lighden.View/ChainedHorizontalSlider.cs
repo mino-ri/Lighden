@@ -50,6 +50,9 @@ internal class ChainedHorizontalSlider : Control
     /// <summary>スライダーの数。</summary>
     internal int SliderCount => _parameters.Length;
 
+    /// <summary>左隣のスライダーのツマミの左端から、スライダーの左端までの距離。</summary>
+    internal float XOffset => _xOffset;
+
     /// <summary>指定したパラメーターが、このコントロールで操作されるものかどうかを判定します。</summary>
     internal bool ContainsParameter(uint parameterId) => _parameterIds.Contains(parameterId);
 

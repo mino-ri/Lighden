@@ -6,10 +6,17 @@ namespace Lighden.View;
 /// 横に連なった複数の垂直スライダー。
 /// 各スライダーの横位置は、指定した <see cref="ChainedHorizontalSlider"/> の同じインデックスのツマミの、
 /// そのコントロール内での横位置と同期します。
+/// 先頭パラメーターを指定した場合、0 番目のスライダーの <see cref="ChainedHorizontalSlider.XOffset"/> だけ左に、
+/// 位置が固定された「-1 番目」のスライダーが追加され、コントロールの範囲もその分だけ左に広がります。
 /// </summary>
 internal class SyncedVerticalSliderList : Control
 {
     private readonly ChainedHorizontalSlider _horizontalSlider;
+    /// <summary>「-1 番目」のスライダーがあれば 1、なければ 0。</summary>
+    private readonly int _leadingSliderCount;
+    /// <summary>左端から <see cref="ChainedHorizontalSlider"/> の座標系の原点までの距離。</summary>
+    private readonly float _horizontalOriginX;
+    /// <summary>「-1 番目」のスライダーを含む、左から順に並ぶスライダーのパラメーター。</summary>
     private readonly AudioParameter[] _parameters;
     private readonly HashSet<uint> _parameterIds;
     private readonly int[] _stepCounts;
@@ -23,11 +30,12 @@ internal class SyncedVerticalSliderList : Control
 
     /// <param name="horizontalSlider">横位置を同期する対象。</param>
     /// <param name="parameters">左から順に並ぶスライダーのパラメーター。<paramref name="horizontalSlider"/> のスライダー数以下である必要がある。</param>
-    /// <param name="rect">親コントロール内での位置。全スライダーの高さはこれと同じになる。</param>
+    /// <param name="rect">「-1 番目」のスライダーを除いたスライダー群の、親コントロール内での位置。全スライダーの高さはこれと同じになる。</param>
     /// <param name="knobTexture">ツマミの画像の切り取り範囲。</param>
+    /// <param name="leadingParameter">「-1 番目」のスライダーのパラメーター。null なら「-1 番目」のスライダーは置かない。</param>
     /// <param name="yDragFactor">マウスの縦方向の移動量に対する、正規化された値の変化量の比。</param>
-    public SyncedVerticalSliderList(ChainedHorizontalSlider horizontalSlider, AudioParameter[] parameters, RectF rect, RectF knobTexture, double yDragFactor = -3.5)
-        : base(rect)
+    public SyncedVerticalSliderList(ChainedHorizontalSlider horizontalSlider, AudioParameter[] parameters, RectF rect, RectF knobTexture, AudioParameter? leadingParameter = null, double yDragFactor = -3.5)
+        : base(CalculateWholeRect(rect, leadingParameter is null ? 0f : horizontalSlider.XOffset))
     {
         if (parameters.Length > horizontalSlider.SliderCount)
         {
@@ -35,21 +43,29 @@ internal class SyncedVerticalSliderList : Control
         }
 
         _horizontalSlider = horizontalSlider;
-        _parameters = parameters;
-        _parameterIds = [.. parameters.Select(p => p.ParameterId)];
-        _stepCounts = [.. parameters.Select(p => p.ParameterInfo.StepCount == 0 ? 128 : p.ParameterInfo.StepCount)];
+        _leadingSliderCount = leadingParameter is null ? 0 : 1;
+        _horizontalOriginX = leadingParameter is null ? 0f : horizontalSlider.XOffset;
+        _parameters = leadingParameter is null ? parameters : [leadingParameter, .. parameters];
+        _parameterIds = [.. _parameters.Select(p => p.ParameterId)];
+        _stepCounts = [.. _parameters.Select(p => p.ParameterInfo.StepCount == 0 ? 128 : p.ParameterInfo.StepCount)];
         _knobTexture = knobTexture;
         _knobSize = TextureToControl(knobTexture.Size);
         _motionHeight = rect.Height - _knobSize.Height;
         _yDragFactor = yDragFactor;
-        _knobLefts = new float[parameters.Length];
+        _knobLefts = new float[_parameters.Length];
+    }
+
+    private static RectF CalculateWholeRect(in RectF rect, float leadingWidth)
+    {
+        return new RectF(rect.Left - leadingWidth, rect.Top, rect.Right, rect.Bottom);
     }
 
     private void RecalculatePositions()
     {
         for (var i = 0; i < _parameters.Length; i++)
         {
-            _knobLefts[i] = _horizontalSlider.GetKnobLeft(i);
+            var horizontalIndex = i - _leadingSliderCount;
+            _knobLefts[i] = horizontalIndex < 0 ? 0f : _horizontalOriginX + _horizontalSlider.GetKnobLeft(horizontalIndex);
         }
     }
 

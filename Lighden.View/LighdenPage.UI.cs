@@ -41,13 +41,11 @@ public partial class LighdenPage
             },
             new TabPage(PixelToControl(0, 0, 1536, 360))
             {
-                new SyncedVerticalSliderList(envelopeTimeSlider, elvelopeBalanceParameters, PixelToControl(24, 0, 1512, 360), PixelToTexture(1804, 1284, 60, 60)),
-                new VerticalSlider(model.Envelope.InitialBalanceParameter, PixelToControl(0, 0, 60, 360), PixelToTexture(1804, 1284, 60, 60)),
+                new SyncedVerticalSliderList(envelopeTimeSlider, elvelopeBalanceParameters, PixelToControl(24, 0, 1512, 360), PixelToTexture(1804, 1284, 60, 60), model.Envelope.InitialBalanceParameter),
             },
             new TabPage(PixelToControl(0, 0, 1536, 360))
             {
-                new SyncedVerticalSliderList(envelopeTimeSlider, elvelopePitchParameters, PixelToControl(24, 0, 1512, 360), PixelToTexture(1804, 1284, 60, 60)),
-                new VerticalSlider(model.Envelope.InitialPitchParameter, PixelToControl(0, 0, 60, 360), PixelToTexture(1804, 1284, 60, 60)),
+                new SyncedVerticalSliderList(envelopeTimeSlider, elvelopePitchParameters, PixelToControl(24, 0, 1512, 360), PixelToTexture(1804, 1284, 60, 60), model.Envelope.InitialPitchParameter),
             },
         };
 
