@@ -71,6 +71,14 @@ public interface IControl : IVisual
     void OnLeftButtonUp(float x, float y);
     void OnLeftButtonDoubleClick(float x, float y);
     void OnParameterChanged(uint parameterId);
+    /// <summary>テキストを含むデータが指定位置へドラッグされたときに呼ばれます。</summary>
+    /// <returns>指定位置でテキストのドロップを受け入れる場合は <see langword="true"/>。</returns>
+    bool OnDragOver(float x, float y);
+    /// <summary>ドラッグ中のデータが描画範囲外へ出たか、ドラッグが取り消されたときに呼ばれます。</summary>
+    void OnDragLeave();
+    /// <summary>テキストを含むデータが指定位置へドロップされたときに呼ばれます。</summary>
+    /// <returns>テキストを受け入れた場合は <see langword="true"/>。</returns>
+    bool OnDropText(float x, float y, string text);
     bool TryFindParameter(float x, float y, out uint parameterId);
 }
 

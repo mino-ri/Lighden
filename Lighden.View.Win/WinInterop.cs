@@ -76,6 +76,24 @@ internal static unsafe partial class WinInterop
     [LibraryImport("user32.dll")]
     private static partial nint SetWindowPos(nint hwnd, nint hWndInsertAfter, int x, int y, int cx, int cy, uint uFlags);
 
+    public static (int x, int y) ScreenToClient(nint hwnd, int screenX, int screenY)
+    {
+        var point = new Point { X = screenX, Y = screenY };
+        ScreenToClient(hwnd, ref point);
+        return (point.X, point.Y);
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct Point
+    {
+        public int X;
+        public int Y;
+    }
+
+    [LibraryImport("user32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static partial bool ScreenToClient(nint hwnd, ref Point point);
+
     public static void DisposeWindow(nint hwnd)
     {
         DestroyWindow(hwnd);

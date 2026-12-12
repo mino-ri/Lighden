@@ -20,6 +20,9 @@ public abstract class Control(RectF rect) : IVisual
 
     internal bool IsFocused { get; private set; } = false;
 
+    /// <summary>テキストのドロップを受け入れるかどうか。</summary>
+    internal virtual bool CanAcceptTextDrop => false;
+
     internal virtual bool OnKeyDown(char key, VirtualKeyCode keyCode, KeyModifier modifiers) => false;
 
     internal virtual bool OnKeyUp(char key, VirtualKeyCode keyCode, KeyModifier modifiers) => false;
@@ -39,6 +42,12 @@ public abstract class Control(RectF rect) : IVisual
     internal virtual void OnMouseLeave() { }
 
     internal virtual void OnMouseHover(PointF point) { }
+
+    internal virtual void OnDragEnter() { }
+
+    internal virtual void OnDragLeave() { }
+
+    internal virtual void OnDropText(string text) { }
 
     internal virtual void OnLostFocus()
     {

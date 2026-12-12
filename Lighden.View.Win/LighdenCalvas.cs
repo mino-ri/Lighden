@@ -9,6 +9,7 @@ public sealed partial class LighdenCanvas : ILighdenCanvas
     private readonly Renderer _renderer;
     private readonly RenderLoop _renderLoop;
     private readonly IControl _control;
+    private readonly DropTargetRegistration? _dropTargetRegistration;
     private int _width;
     private int _height;
 
@@ -29,6 +30,7 @@ public sealed partial class LighdenCanvas : ILighdenCanvas
         _control = page;
         _control.RenderRequested += _renderer.RegisterVisual;
         WinInterop.AddCanvas(hwnd, this);
+        _dropTargetRegistration = DropTargetRegistration.Register(hwnd, this);
     }
 
     public void Resize(ViewRect rect)
@@ -76,6 +78,23 @@ public sealed partial class LighdenCanvas : ILighdenCanvas
         _control.OnLeftButtonDoubleClick((float)x / _width, (float)y / _height);
     }
 
+    internal bool OnDragOver(int screenX, int screenY)
+    {
+        var (x, y) = WinInterop.ScreenToClient(_hwnd, screenX, screenY);
+        return _control.OnDragOver((float)x / _width, (float)y / _height);
+    }
+
+    internal void OnDragLeave()
+    {
+        _control.OnDragLeave();
+    }
+
+    internal bool OnDropText(int screenX, int screenY, string text)
+    {
+        var (x, y) = WinInterop.ScreenToClient(_hwnd, screenX, screenY);
+        return _control.OnDropText((float)x / _width, (float)y / _height, text);
+    }
+
     private bool _isDisposed;
     private bool Dispose(bool disposing)
     {
@@ -87,6 +106,7 @@ public sealed partial class LighdenCanvas : ILighdenCanvas
                 _control.RenderRequested -= _renderer.RegisterVisual;
             }
 
+            _dropTargetRegistration?.Dispose();
             _renderLoop.Stop();
             _renderer.Dispose();
             WinInterop.RemoveCanvas(_hwnd);

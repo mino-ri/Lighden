@@ -8,6 +8,7 @@ public partial class LighdenPage() : PanelBase<Control>(new RectF(0f, 0f, 1f, 1f
     private Control? _hovered;
     private Control? _mouseCaptured;
     private Control? _focused;
+    private Control? _dragOvered;
 
     public event Action<IVisual>? RenderRequested;
 
@@ -68,6 +69,34 @@ public partial class LighdenPage() : PanelBase<Control>(new RectF(0f, 0f, 1f, 1f
     public new bool OnWheel(float distance)
     {
         return (_mouseCaptured ?? _hovered)?.OnWheel(distance) ?? false;
+    }
+
+    public bool OnDragOver(float x, float y)
+    {
+        var target = FindControl(new PointF(x, y)) is { CanAcceptTextDrop: true } control ? control : null;
+        if (target != _dragOvered)
+        {
+            _dragOvered?.OnDragLeave();
+            _dragOvered = target;
+            _dragOvered?.OnDragEnter();
+        }
+
+        return target is not null;
+    }
+
+    public new void OnDragLeave()
+    {
+        _dragOvered?.OnDragLeave();
+        _dragOvered = null;
+    }
+
+    public bool OnDropText(float x, float y, string text)
+    {
+        OnDragOver(x, y);
+        var target = _dragOvered;
+        OnDragLeave();
+        target?.OnDropText(text);
+        return target is not null;
     }
 
     internal override void Focus(Control control)
