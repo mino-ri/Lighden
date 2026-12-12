@@ -81,12 +81,13 @@ float4 PixelSpectrum(PS_INPUT input) : SV_TARGET
     return color;
 }
 
-// 横軸を対数軸とし、index 番目の値を対数軸上の [index, index + 1) の範囲に描画する。描画範囲は [1, SPECTRUM_VALUE_COUNT)
+// 横軸を対数軸とし、index 番目の値を対数軸上の [index + 1, index + 2) の範囲に描画する。描画範囲は [1, SPECTRUM_VALUE_COUNT)
 float4 PixelLogSpectrum(PS_INPUT input) : SV_TARGET
 {
     float y = input.Tex.y;
     float position = exp2(saturate(input.Tex.x) * log2((float)SPECTRUM_VALUE_COUNT));
-    uint index = clamp((uint)position, 1, SPECTRUM_VALUE_COUNT - 1);
+    // position は [1, SPECTRUM_VALUE_COUNT] の範囲にあるため、1 を引いても負にならない
+    uint index = min((uint)position - 1, SPECTRUM_VALUE_COUNT - 2);
     float value = SpectrumValues[index / 4][index % 4];
     float coverage = saturate((value - y) / abs(ddy(y)) + 0.5);
 

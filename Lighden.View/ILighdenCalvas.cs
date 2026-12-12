@@ -93,7 +93,7 @@ public interface IDrawingContext
     void DrawImage(in RectF clientRange, in RectF imageRange);
     void DrawImage(in RectF clientRange, in RectF imageRange, float rotation);
     void DrawSpectrumGraph(in RectF clientRange, in Vector4 evenBarColor, in Vector4 oddBarColor, float[] values);
-    /// <summary>横軸を対数軸としてスペクトルを描画します。<paramref name="values"/> の 0 番目は描画されません。</summary>
+    /// <summary>横軸を対数軸としてスペクトルを描画します。<paramref name="values"/> の最後の要素は描画されません。</summary>
     void DrawLogSpectrumGraph(in RectF clientRange, in Vector4 evenBarColor, in Vector4 oddBarColor, float[] values);
     /// <summary>指定範囲を単色で塗りつぶします。</summary>
     void FillRectangle(in RectF clientRange, in Vector4 color);
