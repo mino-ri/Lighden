@@ -21,7 +21,10 @@ public partial class LighdenPage
 
         var spectrumTabPanel = new TabPanel(PixelToControl(256, 40, 1760, 480))
         {
-            new TabPage(PixelToControl(0, 0, 1760, 480)),
+            new TabPage(PixelToControl(0, 0, 1760, 480))
+            {
+                new LogSpectrumPanel(model.OscillatorSpectrumA.AllLevelParameters, PixelToControl(0, 0, 1536, 480), AEvenColor, AOddColor),
+            },
             new TabPage(PixelToControl(0, 0, 1760, 480))
             {
                 new SpectrumControl(model, model.OscillatorSpectrumA.AllLevelParameters, PixelToControl(0, 0, 1536, 480), AEvenColor, AOddColor),

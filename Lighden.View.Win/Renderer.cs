@@ -45,6 +45,7 @@ internal sealed class Renderer : IDisposable, IDrawingContext
     private readonly ValueBuffer<SpectrumParameters> _spectrumBuffer;
     private readonly PixelShader _imagePixelShader;
     private readonly PixelShader _spectrumPixelShader;
+    private readonly PixelShader _logSpectrumPixelShader;
     private readonly IResourceTexture _sourceTexture;
     private (int width, int height)? _changedSize;
 
@@ -58,6 +59,7 @@ internal sealed class Renderer : IDisposable, IDrawingContext
 
         _imagePixelShader = ShaderSource.LoadImagePixelShader(_graphics.Device);
         _spectrumPixelShader = ShaderSource.LoadSpectrumPixelShader(_graphics.Device);
+        _logSpectrumPixelShader = ShaderSource.LoadLogSpectrumPixelShader(_graphics.Device);
         _graphics.SetVertexShader(ShaderSource.LoadVertexShader);
         _graphics.PixelShader = _imagePixelShader;
         _graphics.SetInputLayout(ShaderSource.LoadInputLayout,
@@ -203,19 +205,30 @@ internal sealed class Renderer : IDisposable, IDrawingContext
 
     public void DrawSpectrumGraph(in RectF clientRange, in Vector4 evenBarColor, in Vector4 oddBarColor, float[] values)
     {
+        DrawSpectrumGraphCore(_spectrumPixelShader, in clientRange, in evenBarColor, in oddBarColor, values);
+    }
+
+    public void DrawLogSpectrumGraph(in RectF clientRange, in Vector4 evenBarColor, in Vector4 oddBarColor, float[] values)
+    {
+        DrawSpectrumGraphCore(_logSpectrumPixelShader, in clientRange, in evenBarColor, in oddBarColor, values);
+    }
+
+    private void DrawSpectrumGraphCore(PixelShader pixelShader, in RectF clientRange, in Vector4 evenBarColor, in Vector4 oddBarColor, float[] values)
+    {
         _spectrumBuffer.Value.EvenBarColor = evenBarColor;
         _spectrumBuffer.Value.OddBarColor = oddBarColor;
         values.CopyTo(_spectrumBuffer.Value.Values);
         _spectrumBuffer.Flush();
-        _graphics.PixelShader = _spectrumPixelShader;
+        _graphics.PixelShader = pixelShader;
         DrawImage(in clientRange, in _graphUvRect);
         _graphics.PixelShader = _imagePixelShader;
     }
-    
+
     public void Dispose()
     {
         _imagePixelShader.Dispose();
         _spectrumPixelShader.Dispose();
+        _logSpectrumPixelShader.Dispose();
         _sourceTexture.Dispose();
         _graphics.Dispose();
     }

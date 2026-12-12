@@ -26,7 +26,7 @@ internal class SpectrumControl(
 
     // 上端付近で dB、下端付近で線形に近い表示
     private static double GraphToValue(double s) => Math.Clamp((Math.Pow(RangeLevel, s) - 1.0) / (RangeLevel - 1.0), 0.0, 1.0);
-    private static double ValueToGraph(double g) => Math.Clamp(Math.Log(1 + g * (RangeLevel - 1.0), RangeLevel), 0.0, 1.0);
+    internal static double ValueToGraph(double g) => Math.Clamp(Math.Log(1 + g * (RangeLevel - 1.0), RangeLevel), 0.0, 1.0);
 
     // 線形
     // private static double GraphToValue(double s) => s;
