@@ -1,0 +1,30 @@
+using VpBridge;
+
+namespace Lighden.View;
+
+internal class VerticalSlider : DragControl
+{
+    private readonly SizeF _foregroundSize;
+    private readonly float _motionHeight;
+    private readonly double _yDragFactor;
+
+    public VerticalSlider(AudioParameter data, RectF control, RectF texture, bool isHitAllArea = true, double yDragFactor = -8.0)
+         : base(data, control, texture, isHitAllArea)
+    {
+        _foregroundSize = TextureToControl(texture.Size);
+        _motionHeight = control.Height - _foregroundSize.Height;
+        _yDragFactor = yDragFactor;
+    }
+
+    protected override void RecalculateRect(double value, ref RectF controlRect, ref RectF textureRect, ref float rotation)
+    {
+        var foregroundTop = (float)(value * _motionHeight);
+        controlRect = new RectF(
+            GlobalRect.Left,
+            GlobalRect.Top + foregroundTop,
+            GlobalRect.Left + _foregroundSize.Width,
+            GlobalRect.Top + _foregroundSize.Height + foregroundTop);
+    }
+
+    protected override double GetDragDelta(PointF pointDelta) => pointDelta.Y * _yDragFactor;
+}

@@ -25,7 +25,7 @@ internal class ChainedHorizontalSlider : Control
     /// <param name="xOffset">左隣のスライダーのツマミの左端から、スライダーの左端までの距離。</param>
     /// <param name="knobTexture">ツマミの画像の切り取り範囲。</param>
     /// <param name="xDragFactor">マウスの横方向の移動量に対する、正規化された値の変化量の比。</param>
-    public ChainedHorizontalSlider(AudioParameter[] parameters, RectF firstSliderRect, float xOffset, RectF knobTexture, double xDragFactor = 6.0)
+    public ChainedHorizontalSlider(AudioParameter[] parameters, RectF firstSliderRect, float xOffset, RectF knobTexture, double xDragFactor = 5.0)
         : base(CalculateWholeRect(parameters.Length, firstSliderRect, xOffset, TextureToControl(knobTexture.Size).Width))
     {
         _parameters = parameters;
