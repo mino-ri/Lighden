@@ -67,6 +67,8 @@ public interface IControl : IVisual
     bool OnKeyUp(char key, VirtualKeyCode keyCode, KeyModifier modifiers);
     bool OnWheel(float distance);
     void OnMouseMove(float x, float y);
+    /// <summary>マウスカーソルが描画範囲外へ出たときに呼ばれます。</summary>
+    void OnMouseLeave();
     void OnLeftButtonDown(float x, float y);
     void OnLeftButtonUp(float x, float y);
     void OnLeftButtonDoubleClick(float x, float y);

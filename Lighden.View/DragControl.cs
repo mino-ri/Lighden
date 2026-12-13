@@ -12,6 +12,7 @@ internal abstract class DragControl(AudioParameter data, RectF control, RectF te
     private RectF _textureRect = texture;
     private RectF _controlRect = control;
     private float _rotation = 0f;
+    private WheelAccumulator _wheelAccumulator;
 
     protected abstract void RecalculateRect(double value, ref RectF controlRect, ref RectF textureRect, ref float rotation);
 
@@ -45,6 +46,16 @@ internal abstract class DragControl(AudioParameter data, RectF control, RectF te
 
         Data.PlainValue = Data.NormalizedToPlain(newValue);
         RequestRender();
+    }
+
+    internal override bool OnWheel(PointF point, float distance)
+    {
+        if (_wheelAccumulator.Apply(Data, distance))
+        {
+            RequestRender();
+        }
+
+        return true;
     }
 
     internal override void OnLeftButtonDoubleClick(PointF point)

@@ -13,6 +13,9 @@ public sealed partial class LighdenCanvas : ILighdenCanvas
     private int _width;
     private int _height;
 
+    /// <summary>ウィンドウ外へのマウスカーソルの移動を監視しているかどうか。</summary>
+    internal bool IsTrackingMouseLeave { get; set; }
+
     public unsafe static ILighdenCanvas? Create(nint parentHandle, ViewRect rect, IControl control)
     {
         WinInterop.RegisterClass();
@@ -61,6 +64,11 @@ public sealed partial class LighdenCanvas : ILighdenCanvas
     internal void OnMouseMove(short x, short y)
     {
         _control.OnMouseMove((float)x / _width, (float)y / _height);
+    }
+
+    internal void OnMouseLeave()
+    {
+        _control.OnMouseLeave();
     }
 
     internal void OnLeftButtonDown(short x, short y)

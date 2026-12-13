@@ -5,6 +5,7 @@ namespace Lighden.View;
 public partial class LighdenPage() : PanelBase<Control>(new RectF(0f, 0f, 1f, 1f)), IControl
 {
     private PointF _mouseDownPoint;
+    private PointF _mousePoint;
     private Control? _hovered;
     private Control? _mouseCaptured;
     private Control? _focused;
@@ -53,6 +54,7 @@ public partial class LighdenPage() : PanelBase<Control>(new RectF(0f, 0f, 1f, 1f
     public void OnMouseMove(float x, float y)
     {
         var point = new PointF(x, y);
+        _mousePoint = point;
         var oldHovered = _hovered;
         _hovered = FindControl(point);
 
@@ -66,9 +68,18 @@ public partial class LighdenPage() : PanelBase<Control>(new RectF(0f, 0f, 1f, 1f
         _mouseCaptured?.OnMouseDrag(point - _mouseCaptured.GlobalRect.Location, _mouseDownPoint - _mouseCaptured.GlobalRect.Location);
     }
 
-    public new bool OnWheel(float distance)
+    public new void OnMouseLeave()
     {
-        return (_mouseCaptured ?? _hovered)?.OnWheel(distance) ?? false;
+        _hovered?.OnMouseLeave();
+        _hovered = null;
+    }
+
+    public bool OnWheel(float distance)
+    {
+        // ドラッグ中はドラッグ開始時の値を基準に値を決めているため、ホイールによる変更は受け付けない
+        if (_mouseCaptured is not null || _hovered is null) return false;
+
+        return _hovered.OnWheel(_mousePoint - _hovered.GlobalRect.Location, distance);
     }
 
     public bool OnDragOver(float x, float y)

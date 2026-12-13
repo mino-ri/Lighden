@@ -27,6 +27,7 @@ internal class SyncedVerticalSliderList : Control
     private readonly float[] _knobLefts;
     private int _dragIndex = -1;
     private double _dragStartValue;
+    private WheelAccumulator _wheelAccumulator;
 
     /// <param name="horizontalSlider">横位置を同期する対象。</param>
     /// <param name="parameters">左から順に並ぶスライダーのパラメーター。<paramref name="horizontalSlider"/> のスライダー数以下である必要がある。</param>
@@ -122,6 +123,19 @@ internal class SyncedVerticalSliderList : Control
 
         parameter.PlainValue = parameter.NormalizedToPlain(newValue);
         RequestRender();
+    }
+
+    internal override bool OnWheel(PointF point, float distance)
+    {
+        var index = FindSliderIndex(point);
+        if (index < 0) return false;
+
+        if (_wheelAccumulator.Apply(_parameters[index], distance))
+        {
+            RequestRender();
+        }
+
+        return true;
     }
 
     internal override void OnLeftButtonDoubleClick(PointF point)

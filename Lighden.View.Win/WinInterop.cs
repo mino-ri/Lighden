@@ -136,6 +136,32 @@ internal static unsafe partial class WinInterop
     [return: MarshalAs(UnmanagedType.Bool)]
     private static partial bool ReleaseCapture();
 
+    private static void TrackMouseLeave(nint hwnd)
+    {
+        var trackMouseEvent = new TrackMouseEventInfo
+        {
+            Size = (uint)sizeof(TrackMouseEventInfo),
+            Flags = TmeLeave,
+            TrackWindow = hwnd,
+        };
+        TrackMouseEvent(ref trackMouseEvent);
+    }
+
+    const uint TmeLeave = 0x00000002;
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct TrackMouseEventInfo
+    {
+        public uint Size;
+        public uint Flags;
+        public nint TrackWindow;
+        public uint HoverTime;
+    }
+
+    [LibraryImport("user32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static partial bool TrackMouseEvent(ref TrackMouseEventInfo eventTrack);
+
     private static (short x, short y) GetCoordinates(nint lParam)
     {
         var x = (short)(ushort)((uint)lParam & 0xffffu);
@@ -154,8 +180,23 @@ internal static unsafe partial class WinInterop
             case WindowMessage.MouseMove:
                 if (ActiveCanvases.TryGetValue(hWnd, out canvas))
                 {
+                    // WM_MOUSELEAVE を受け取るたびに監視が解除されるため、再び入ってきたときに監視し直す
+                    if (!canvas.IsTrackingMouseLeave)
+                    {
+                        TrackMouseLeave(hWnd);
+                        canvas.IsTrackingMouseLeave = true;
+                    }
+
                     var (x, y) = GetCoordinates(lParam);
                     canvas.OnMouseMove(x, y);
+                }
+                return DefWindowProcW(hWnd, message, wParam, lParam);
+
+            case WindowMessage.MouseLeave:
+                if (ActiveCanvases.TryGetValue(hWnd, out canvas))
+                {
+                    canvas.IsTrackingMouseLeave = false;
+                    canvas.OnMouseLeave();
                 }
                 return DefWindowProcW(hWnd, message, wParam, lParam);
 
@@ -198,5 +239,6 @@ public enum WindowMessage : uint
     LeftButtonDown = 0x0201,
     LeftButtonUp = 0x0202,
     LeftButtonDoubleClick = 0x0203,
+    MouseLeave = 0x02A3,
     Mask = 0xFFFF,
 }

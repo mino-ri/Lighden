@@ -35,7 +35,11 @@ public abstract class Control(RectF rect) : IVisual
 
     internal virtual void OnMouseDrag(PointF point, PointF mouseDownPoint) { }
 
-    internal virtual bool OnWheel(float distance) => false;
+    /// <summary>マウスホイールが回転したときに呼ばれます。</summary>
+    /// <param name="point">マウスカーソルの、このコントロール内での位置。</param>
+    /// <param name="distance">ホイールの回転量。</param>
+    /// <returns>ホイール操作を処理した場合は <see langword="true"/>。</returns>
+    internal virtual bool OnWheel(PointF point, float distance) => false;
 
     internal virtual void OnMouseEnter() { }
 

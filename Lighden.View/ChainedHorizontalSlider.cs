@@ -19,6 +19,7 @@ internal class ChainedHorizontalSlider : Control
     private readonly float[] _knobLefts;
     private int _dragIndex = -1;
     private double _dragStartValue;
+    private WheelAccumulator _wheelAccumulator;
 
     /// <param name="parameters">左から順に並ぶスライダーのパラメーター。</param>
     /// <param name="firstSliderRect">最も左のスライダーの、親コントロール内での位置。全スライダーの横幅・高さはこれと同じになる。</param>
@@ -127,6 +128,19 @@ internal class ChainedHorizontalSlider : Control
 
         parameter.PlainValue = parameter.NormalizedToPlain(newValue);
         RequestRender();
+    }
+
+    internal override bool OnWheel(PointF point, float distance)
+    {
+        var index = FindKnobIndex(point);
+        if (index < 0) return false;
+
+        if (_wheelAccumulator.Apply(_parameters[index], distance))
+        {
+            RequestRender();
+        }
+
+        return true;
     }
 
     internal override void OnLeftButtonDoubleClick(PointF point)
