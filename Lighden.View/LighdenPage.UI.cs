@@ -46,7 +46,7 @@ public partial class LighdenPage
             {
                 new SpectrumControl(model, levelParameters, PixelToControl(0, 0, 1536, 480), evenColor, oddColor, isEditable: false),
                 // 仮の画像。デザインは後で調整する
-                new TemplateSelector(editor, PixelToControl(308, 100, 920, 100), PixelToControlSize(200, 100), 240f / PixelControlWidth, TemplateNormalTexture, TemplateHoveredTexture, TemplateActiveTexture),
+                new TemplateSelector(editor, PixelToControl(308, 40, 920, 220), PixelToControlSize(200, 100), PixelToControlSize(240, 120), 4,TemplateNormalTexture, TemplateHoveredTexture, TemplateActiveTexture),
                 new TemplateKnobControl(templateSettings.Ratio, editor, PixelToControl(531, 280, 90, 90), KnobTexture),
                 new TemplateKnobControl(templateSettings.Balance, editor, PixelToControl(723, 280, 90, 90), KnobTexture),
                 new TemplateKnobControl(templateSettings.Color, editor, PixelToControl(915, 280, 90, 90), KnobTexture),

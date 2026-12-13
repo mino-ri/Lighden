@@ -151,6 +151,137 @@ public static class PartialTemplateCalculatorTest
         Assert.Equal(plain[4] * 5.0, colored[4], FmTolerance);
     }
 
+    [Theory]
+    [InlineData(1)]
+    [InlineData(3)]
+    [InlineData(16)]
+    public static void Calculate_PulseでBalanceがプラス1ならRatioの倍数の倍音が厳密に0になる(int ratio)
+    {
+        var levels = Calculate(PartialTemplateKind.Pulse, ratio, 1.0, 0.0);
+
+        for (var i = ratio - 1; i < PartialCount; i += ratio)
+        {
+            Assert.Equal(0.0, levels[i]);
+        }
+    }
+
+    [Theory]
+    [InlineData(2, 1.0)]
+    [InlineData(1, 0.0)]
+    public static void Calculate_Pulseでデューティー比が2分の1なら矩形波になる(int ratio, double balance)
+    {
+        var levels = Calculate(PartialTemplateKind.Pulse, ratio, balance, 0.0);
+
+        for (var i = 0; i < PartialCount; i++)
+        {
+            var n = i + 1;
+            Assert.Equal(n % 2 == 1 ? 1.0 / n : 0.0, levels[i], Tolerance);
+        }
+    }
+
+    [Theory]
+    [InlineData(3, -1.0)]
+    [InlineData(1, 1.0)]
+    public static void Calculate_Pulseでデューティー比が0か1なら全倍音が0になる(int ratio, double balance)
+    {
+        var levels = Calculate(PartialTemplateKind.Pulse, ratio, balance, 0.0);
+
+        Assert.All(levels, level => Assert.Equal(0.0, level));
+    }
+
+    [Fact]
+    public static void Calculate_OctavesでBalanceがプラス1ならRatioの累乗の倍音だけが鳴る()
+    {
+        var levels = Calculate(PartialTemplateKind.Octaves, 3, 1.0, 0.0);
+
+        for (var i = 0; i < PartialCount; i++)
+        {
+            var n = i + 1;
+            var isPower = n is 1 or 3 or 9 or 27 or 81 or 243;
+            Assert.Equal(isPower ? 1.0 / n : 0.0, levels[i], Tolerance);
+        }
+    }
+
+    [Fact]
+    public static void Calculate_OctavesでBalanceがマイナス1ならRatioの累乗以外の倍音だけが鳴る()
+    {
+        var levels = Calculate(PartialTemplateKind.Octaves, 2, -1.0, 0.0);
+
+        for (var i = 0; i < PartialCount; i++)
+        {
+            var n = i + 1;
+            var isPower = (n & (n - 1)) == 0;
+            Assert.Equal(isPower ? 0.0 : 3.0 / n, levels[i], Tolerance);
+        }
+    }
+
+    [Fact]
+    public static void Calculate_OctavesでBalanceが0ならのこぎり波になる()
+    {
+        var levels = Calculate(PartialTemplateKind.Octaves, 2, 0.0, 0.0);
+
+        for (var i = 0; i < PartialCount; i++)
+        {
+            Assert.Equal(1.0 / (i + 1), levels[i], Tolerance);
+        }
+    }
+
+    [Fact]
+    public static void Calculate_OctavesでRatioが1なら累乗列は基音だけになる()
+    {
+        var levels = Calculate(PartialTemplateKind.Octaves, 1, 1.0, 0.0);
+
+        Assert.Equal(1.0, levels[0]);
+        for (var i = 1; i < PartialCount; i++)
+        {
+            Assert.Equal(0.0, levels[i]);
+        }
+    }
+
+    [Fact]
+    public static void Calculate_RandomでBalanceがマイナス1ならのこぎり波になる()
+    {
+        var levels = Calculate(PartialTemplateKind.Random, 5, -1.0, 0.0);
+
+        for (var i = 0; i < PartialCount; i++)
+        {
+            Assert.Equal(1.0 / (i + 1), levels[i], Tolerance);
+        }
+    }
+
+    [Fact]
+    public static void Calculate_Randomは同じRatioなら同じ値になりRatioが違えば違う値になる()
+    {
+        var first = Calculate(PartialTemplateKind.Random, 4, 1.0, 0.0);
+        var second = Calculate(PartialTemplateKind.Random, 4, 1.0, 0.0);
+        var other = Calculate(PartialTemplateKind.Random, 5, 1.0, 0.0);
+
+        Assert.Equal(first, second);
+        Assert.NotEqual(first, other);
+    }
+
+    [Theory]
+    [InlineData(1)]
+    [InlineData(16)]
+    public static void GetRandomUnit_0以上1未満の値を返す(int ratio)
+    {
+        for (var n = 1; n <= PartialCount; n++)
+        {
+            Assert.InRange(PartialTemplateCalculator.GetRandomUnit(ratio, n), 0.0, Math.BitDecrement(1.0));
+        }
+    }
+
+    [Theory]
+    [InlineData((int)PartialTemplateKind.Pulse, 3, -1.0)]
+    [InlineData((int)PartialTemplateKind.Pulse, 1, 1.0)]
+    [InlineData((int)PartialTemplateKind.Harmonics, 1, -1.0)]
+    public static void Calculate_全ての倍音が0でもNaNにならない(int kind, int ratio, double balance)
+    {
+        var levels = Calculate((PartialTemplateKind)kind, ratio, balance, 0.0);
+
+        Assert.All(levels, level => Assert.False(double.IsNaN(level)));
+    }
+
     [Fact]
     public static void Calculate_全ての倍音が0なら0のままにする()
     {

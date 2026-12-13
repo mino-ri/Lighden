@@ -1,16 +1,19 @@
 namespace Lighden.View;
 
 /// <summary>
-/// 横一列に並んだテンプレートのアイコン。
+/// 行ごとに中央ぞろえで並んだテンプレートのアイコン。
 /// アイコンを押すとそのテンプレートを partial に反映し、選択中のアイコンを強調表示します。
 /// </summary>
+/// <param name="rect">幅は 1 行目 (アイコンが <paramref name="columnCount"/> 個並んだ行) の幅に合わせる。</param>
 /// <param name="iconSize">各アイコンの大きさ。</param>
-/// <param name="iconSpacing">隣り合うアイコンの左端どうしの距離。</param>
+/// <param name="iconSpacing">横に隣り合うアイコンの左端どうしの距離と、縦に隣り合うアイコンの上端どうしの距離。</param>
+/// <param name="columnCount">1 行に並べるアイコンの最大数。</param>
 internal sealed class TemplateSelector(
     PartialTemplateEditor editor,
     RectF rect,
     SizeF iconSize,
-    float iconSpacing,
+    SizeF iconSpacing,
+    int columnCount,
     RectF normalTexture,
     RectF hoveredTexture,
     RectF selectedTexture)
@@ -20,7 +23,8 @@ internal sealed class TemplateSelector(
 
     private readonly PartialTemplateEditor _editor = editor;
     private readonly SizeF _iconSize = iconSize;
-    private readonly float _iconSpacing = iconSpacing;
+    private readonly SizeF _iconSpacing = iconSpacing;
+    private readonly int _columnCount = columnCount;
     private readonly RectF _normalTexture = normalTexture;
     private readonly RectF _hoveredTexture = hoveredTexture;
     private readonly RectF _selectedTexture = selectedTexture;
@@ -28,8 +32,13 @@ internal sealed class TemplateSelector(
 
     private RectF GetIconRect(int index)
     {
-        var left = index * _iconSpacing;
-        return new RectF(left, 0f, left + _iconSize.Width, _iconSize.Height);
+        var row = index / _columnCount;
+        var column = index % _columnCount;
+        var iconCountInRow = Math.Min(_columnCount, Kinds.Length - row * _columnCount);
+        var rowOffset = (_columnCount - iconCountInRow) * _iconSpacing.Width / 2f;
+        var left = rowOffset + column * _iconSpacing.Width;
+        var top = row * _iconSpacing.Height;
+        return new RectF(left, top, left + _iconSize.Width, top + _iconSize.Height);
     }
 
     /// <summary>指定した点を含むアイコンのインデックスを求めます。見つからなければ -1 を返します。</summary>

@@ -6,6 +6,9 @@ internal enum PartialTemplateKind
     Primes,
     DuoSaw,
     Fm,
+    Pulse,
+    Octaves,
+    Random,
 }
 
 /// <summary>
@@ -39,6 +42,15 @@ internal sealed class PartialTemplateCalculator
                 break;
             case PartialTemplateKind.Fm:
                 CalculateFm(ratio, balance, color, levels);
+                break;
+            case PartialTemplateKind.Pulse:
+                CalculatePulse(ratio, balance, color, levels);
+                break;
+            case PartialTemplateKind.Octaves:
+                CalculateOctaves(ratio, balance, color, levels);
+                break;
+            case PartialTemplateKind.Random:
+                CalculateRandom(ratio, balance, color, levels);
                 break;
             default:
                 throw new ArgumentOutOfRangeException(nameof(kind));
@@ -101,6 +113,56 @@ internal sealed class PartialTemplateCalculator
             var amplitude = 2.0 * Math.Sqrt(_real[n] * _real[n] + _imaginary[n] * _imaginary[n]) / FmSampleCount;
             levels[i] = amplitude < FmNoiseAmplitude ? 0.0 : amplitude * Math.Pow(n, color);
         }
+    }
+
+    private static void CalculatePulse(int ratio, double balance, double color, Span<double> levels)
+    {
+        var duty = (1.0 + balance) / (2.0 * ratio);
+        for (var i = 0; i < levels.Length; i++)
+        {
+            var n = i + 1;
+            var x = n * duty;
+            // sin(π·x) をそのまま計算すると x が整数のときに 1e-16 程度残り、正規化で平らなスペクトルになってしまうため、最も近い整数を引いて厳密に 0 にする
+            levels[i] = Math.Abs(Math.Sin(Math.PI * (x - Math.Round(x)))) * Math.Pow(n, -1.0 + color);
+        }
+    }
+
+    private static void CalculateOctaves(int ratio, double balance, double color, Span<double> levels)
+    {
+        var (otherWeight, powerWeight) = GetBalanceWeights(balance);
+        for (var i = 0; i < levels.Length; i++)
+        {
+            levels[i] = otherWeight * Math.Pow(i + 1, -1.0 + color);
+        }
+
+        // Ratio が 1 なら累乗列は基音だけであり、Ratio を掛け続けるループが終わらなくなるため、1 回で抜けるようにする
+        var step = ratio == 1 ? levels.Length + 1 : ratio;
+        for (var power = 1; power <= levels.Length; power *= step)
+        {
+            levels[power - 1] = powerWeight * Math.Pow(power, -1.0 + color);
+        }
+    }
+
+    private static void CalculateRandom(int ratio, double balance, double color, Span<double> levels)
+    {
+        var randomness = (1.0 + balance) / 2.0;
+        for (var i = 0; i < levels.Length; i++)
+        {
+            var n = i + 1;
+            levels[i] = (1.0 - randomness + randomness * GetRandomUnit(ratio, n)) * Math.Pow(n, -1.0 + color);
+        }
+    }
+
+    /// <summary>(ratio, n) から 0 以上 1 未満の決まった値を求めます。</summary>
+    /// <remarks>System.Random はバージョン間で同じ列を保証しないため、SplitMix64 で計算します。</remarks>
+    internal static double GetRandomUnit(int ratio, int n)
+    {
+        var state = ((ulong)(uint)ratio << 32) | (uint)n;
+        state += 0x9E3779B97F4A7C15UL;
+        state = (state ^ (state >> 30)) * 0xBF58476D1CE4E5B9UL;
+        state = (state ^ (state >> 27)) * 0x94D049BB133111EBUL;
+        state ^= state >> 31;
+        return (state >> 11) * (1.0 / (1UL << 53));
     }
 
     private static void Normalize(Span<double> levels)
