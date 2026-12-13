@@ -65,7 +65,7 @@ try
     form.Shown += (_, _) =>
     {
         var model = new LighdenModel();
-        page = LighdenPage.Create(model, new SpectrumMonitor(model, Stopwatch.GetTimestamp()));
+        page = LighdenPage.Create(model, new SpectrumMonitor(model, Stopwatch.GetTimestamp()), new TemplateSettings(), new TemplateSettings());
         model.ParameterValueChanged += parameters =>
         {
             foreach (var parameter in parameters)

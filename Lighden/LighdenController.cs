@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using Lighden.Core;
+using Lighden.View;
 using VpBridge;
 
 namespace Lighden;
@@ -20,6 +21,9 @@ public class LighdenController : ModelEditController<LighdenModel>, IPluginClass
 
     private readonly Dictionary<ControllerNumber, uint> _controllerAssignments;
     private readonly SpectrumMonitor _spectrumMonitor;
+    // テンプレートの共通パラメーターはプリセットに保存しないが、エディターを開き直しても保持する
+    private readonly TemplateSettings _templateSettingsA = new();
+    private readonly TemplateSettings _templateSettingsB = new();
     private LighdenPluginView? _view;
 
     public LighdenController() : base()
@@ -47,7 +51,7 @@ public class LighdenController : ModelEditController<LighdenModel>, IPluginClass
         if (name != EditorViewName) return null;
 
         // ネイティブ側の参照が切れたビューは再利用できない可能性があるため、毎回新しく作成する
-        return _view = new LighdenPluginView(Model, _spectrumMonitor);
+        return _view = new LighdenPluginView(Model, _spectrumMonitor, _templateSettingsA, _templateSettingsB);
     }
 
     protected override bool OnReceiveMessage(IMessage message)

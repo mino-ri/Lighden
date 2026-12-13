@@ -4,12 +4,14 @@ using VpBridge;
 
 namespace Lighden.View;
 
+/// <param name="isEditable">false なら表示だけを行い、操作を受け付けない。</param>
 internal class SpectrumControl(
     LighdenModel model,
     AudioParameter[] parameters,
     RectF rect,
     Vector4 evenBarColor,
-    Vector4 oddBarColor)
+    Vector4 oddBarColor,
+    bool isEditable = true)
     : Control(rect)
 {
     readonly AudioParameter[] _parameters = parameters;
@@ -17,6 +19,7 @@ internal class SpectrumControl(
     readonly float[] _parameterValues = new float[parameters.Length];
     readonly Vector4 _evenBarColor = evenBarColor;
     readonly Vector4 _oddBarColor = oddBarColor;
+    readonly bool _isEditable = isEditable;
 
     private const double RangeLevel = 1000.0;
 
@@ -25,7 +28,7 @@ internal class SpectrumControl(
     // private static double ValueToGraph(double g) => Math.Clamp(Math.Log(g, RangeDb) + 1.0, 0.0, 1.0);
 
     // 上端付近で dB、下端付近で線形に近い表示
-    private static double GraphToValue(double s) => Math.Clamp((Math.Pow(RangeLevel, s) - 1.0) / (RangeLevel - 1.0), 0.0, 1.0);
+    internal static double GraphToValue(double s) => Math.Clamp((Math.Pow(RangeLevel, s) - 1.0) / (RangeLevel - 1.0), 0.0, 1.0);
     internal static double ValueToGraph(double g) => Math.Clamp(Math.Log(1 + g * (RangeLevel - 1.0), RangeLevel), 0.0, 1.0);
 
     // 線形
@@ -96,9 +99,11 @@ internal class SpectrumControl(
         model.EndGroupEdit();
     }
 
+    internal override Control? FindControl(PointF point) => _isEditable ? base.FindControl(point) : null;
+
     internal override bool TryFindParameter(PointF point, out uint parameterId)
     {
-        if (GetIndex(point, out var index))
+        if (_isEditable && GetIndex(point, out var index))
         {
             parameterId = _parameters[index].ParameterId;
             return true;

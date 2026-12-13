@@ -1,0 +1,176 @@
+namespace Lighden.View;
+
+internal enum PartialTemplateKind
+{
+    Harmonics,
+    Primes,
+    DuoSaw,
+    Fm,
+}
+
+/// <summary>
+/// テンプレートから各倍音の音量を計算します。
+/// 計算結果は、最も大きい倍音が 1 になるようにそろえます。
+/// </summary>
+internal sealed class PartialTemplateCalculator
+{
+    /// <summary>FM の波形を合成する 1 周期あたりの点数。256 倍音を十分に上回るナイキスト周波数を確保する。</summary>
+    private const int FmSampleCount = 4096;
+    /// <summary>これより小さい FM の倍音の振幅は、FFT の丸め誤差とみなして 0 にする。</summary>
+    private const double FmNoiseAmplitude = 1e-12;
+
+    private readonly double[] _real = new double[FmSampleCount];
+    private readonly double[] _imaginary = new double[FmSampleCount];
+
+    /// <param name="levels">各倍音の音量の書き込み先。i 番目の要素が i + 1 番目の倍音に対応する。</param>
+    public void Calculate(PartialTemplateKind kind, int ratio, double balance, double color, Span<double> levels)
+    {
+        levels.Clear();
+        switch (kind)
+        {
+            case PartialTemplateKind.Harmonics:
+                CalculateGrouped(ratio, balance, color, levels, static (n, ratio) => n % ratio == 0);
+                break;
+            case PartialTemplateKind.Primes:
+                CalculateGrouped(ratio, balance, color, levels, static (n, ratio) => n % ratio == 0 && IsPrime(n / ratio));
+                break;
+            case PartialTemplateKind.DuoSaw:
+                CalculateDuoSaw(ratio, balance, color, levels);
+                break;
+            case PartialTemplateKind.Fm:
+                CalculateFm(ratio, balance, color, levels);
+                break;
+            default:
+                throw new ArgumentOutOfRangeException(nameof(kind));
+        }
+
+        Normalize(levels);
+    }
+
+    /// <summary>
+    /// Balance から 2 つのグループの重みを求めます。
+    /// -1 で 1 つ目のグループのみ、+1 で 2 つ目のグループのみ、0 で両方が同じ重みになります。
+    /// </summary>
+    internal static (double First, double Second) GetBalanceWeights(double balance)
+    {
+        return balance < 0.0 ? (1.0, Attenuate(-balance)) : (Attenuate(balance), 1.0);
+    }
+
+    // 減衰量をスペクトル表示の縦軸上で線形に変化させるため、表示と同じ変換を使う
+    private static double Attenuate(double amount) => SpectrumControl.GraphToValue(1.0 - amount);
+
+    private static void CalculateGrouped(int ratio, double balance, double color, Span<double> levels, Func<int, int, bool> isInSecondGroup)
+    {
+        var (otherWeight, selectedWeight) = GetBalanceWeights(balance);
+        for (var i = 0; i < levels.Length; i++)
+        {
+            var n = i + 1;
+            levels[i] = (isInSecondGroup(n, ratio) ? selectedWeight : otherWeight) * Math.Pow(n, -1.0 + color);
+        }
+    }
+
+    private static void CalculateDuoSaw(int ratio, double balance, double color, Span<double> levels)
+    {
+        var (firstWeight, secondWeight) = GetBalanceWeights(balance);
+        for (var k = 1; k <= levels.Length; k++)
+        {
+            levels[k - 1] += firstWeight * Math.Pow(k, -1.0 + color);
+        }
+
+        for (var k = 1; k * ratio <= levels.Length; k++)
+        {
+            levels[k * ratio - 1] += secondWeight * Math.Pow(k, -1.0 + color);
+        }
+    }
+
+    private void CalculateFm(int ratio, double balance, double color, Span<double> levels)
+    {
+        var modulationIndex = 2.0 * Math.PI * balance;
+        for (var j = 0; j < FmSampleCount; j++)
+        {
+            var theta = 2.0 * Math.PI * j / FmSampleCount;
+            _real[j] = Math.Sin(theta + modulationIndex * Math.Sin(ratio * theta));
+            _imaginary[j] = 0.0;
+        }
+
+        Fft(_real, _imaginary);
+
+        for (var i = 0; i < levels.Length; i++)
+        {
+            var n = i + 1;
+            var amplitude = 2.0 * Math.Sqrt(_real[n] * _real[n] + _imaginary[n] * _imaginary[n]) / FmSampleCount;
+            levels[i] = amplitude < FmNoiseAmplitude ? 0.0 : amplitude * Math.Pow(n, color);
+        }
+    }
+
+    private static void Normalize(Span<double> levels)
+    {
+        var max = 0.0;
+        foreach (var level in levels)
+        {
+            max = Math.Max(max, level);
+        }
+
+        if (max <= 0.0) return;
+
+        for (var i = 0; i < levels.Length; i++)
+        {
+            levels[i] /= max;
+        }
+    }
+
+    internal static bool IsPrime(int value)
+    {
+        if (value < 2) return false;
+
+        for (var divisor = 2; divisor * divisor <= value; divisor++)
+        {
+            if (value % divisor == 0) return false;
+        }
+
+        return true;
+    }
+
+    /// <summary>長さが 2 のべき乗の複素数列に、その場で離散フーリエ変換を施します。</summary>
+    internal static void Fft(Span<double> real, Span<double> imaginary)
+    {
+        var length = real.Length;
+
+        for (int i = 1, j = 0; i < length; i++)
+        {
+            var bit = length >> 1;
+            for (; (j & bit) != 0; bit >>= 1)
+            {
+                j ^= bit;
+            }
+
+            j ^= bit;
+            if (i < j)
+            {
+                (real[i], real[j]) = (real[j], real[i]);
+                (imaginary[i], imaginary[j]) = (imaginary[j], imaginary[i]);
+            }
+        }
+
+        for (var size = 2; size <= length; size <<= 1)
+        {
+            var angle = -2.0 * Math.PI / size;
+            var half = size / 2;
+            for (var start = 0; start < length; start += size)
+            {
+                for (var k = 0; k < half; k++)
+                {
+                    var (sin, cos) = Math.SinCos(angle * k);
+                    var even = start + k;
+                    var odd = even + half;
+                    var oddReal = real[odd] * cos - imaginary[odd] * sin;
+                    var oddImaginary = real[odd] * sin + imaginary[odd] * cos;
+                    real[odd] = real[even] - oddReal;
+                    imaginary[odd] = imaginary[even] - oddImaginary;
+                    real[even] += oddReal;
+                    imaginary[even] += oddImaginary;
+                }
+            }
+        }
+    }
+}

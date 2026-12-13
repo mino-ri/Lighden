@@ -14,6 +14,9 @@ public partial class LighdenPage
     private static RectF TuningUnconfiguredTexture => PixelToTexture(988, 1660, 200, 100);
     private static RectF TuningConfiguredTexture => PixelToTexture(506, 1660, 200, 100);
     private static RectF TuningDragOverTexture => PixelToTexture(746, 1660, 200, 100);
+    private static RectF TemplateNormalTexture => PixelToTexture(988, 1660, 200, 100);
+    private static RectF TemplateHoveredTexture => PixelToTexture(746, 1660, 200, 100);
+    private static RectF TemplateActiveTexture => PixelToTexture(506, 1660, 200, 100);
     private static readonly Vector4 OEvenColor = new(48f / 255f, 158f / 255f, 178f / 255f, 1f);
     private static readonly Vector4 OOddColor = new(54f / 255f, 177f / 255f, 202f / 255f, 1f);
     private static readonly Vector4 AEvenColor = new(219f / 255f, 135f / 255f, 8f / 255f, 1f);
@@ -29,7 +32,35 @@ public partial class LighdenPage
 
     private static EnvelopeGraphLine ToSubLine(EnvelopeGraphLine line) => line with { Color = line.Color with { W = SubLineAlpha } };
 
-    public static LighdenPage Create(LighdenModel model, SpectrumMonitor spectrumMonitor)
+    /// <summary>partial の編集画面と、template ボタンで切り替えるテンプレート選択画面を作成します。</summary>
+    private static OverlayPanel CreatePartialPanel(LighdenModel model, AudioParameter[] levelParameters, TemplateSettings templateSettings, Vector4 evenColor, Vector4 oddColor)
+    {
+        var editor = new PartialTemplateEditor(model, levelParameters, templateSettings);
+        var partialTabPanel = new TabPanel(PixelToControl(0, 0, 1536, 480))
+        {
+            new TabPage(PixelToControl(0, 0, 1536, 480))
+            {
+                new SpectrumControl(model, levelParameters, PixelToControl(0, 0, 1536, 480), evenColor, oddColor),
+            },
+            new TabPage(PixelToControl(0, 0, 1536, 480))
+            {
+                new SpectrumControl(model, levelParameters, PixelToControl(0, 0, 1536, 480), evenColor, oddColor, isEditable: false),
+                // 仮の画像。デザインは後で調整する
+                new TemplateSelector(editor, PixelToControl(308, 100, 920, 100), PixelToControlSize(200, 100), 240f / PixelControlWidth, TemplateNormalTexture, TemplateHoveredTexture, TemplateActiveTexture),
+                new TemplateKnobControl(templateSettings.Ratio, editor, PixelToControl(531, 280, 90, 90), KnobTexture),
+                new TemplateKnobControl(templateSettings.Balance, editor, PixelToControl(723, 280, 90, 90), KnobTexture),
+                new TemplateKnobControl(templateSettings.Color, editor, PixelToControl(915, 280, 90, 90), KnobTexture),
+            },
+        };
+
+        return new OverlayPanel(PixelToControl(0, 0, 1536, 480))
+        {
+            partialTabPanel,
+            new TabToggleButton(partialTabPanel, editor.ClearSelection, PixelToControl(1320, 16, 200, 100), TemplateNormalTexture, TemplateHoveredTexture, TemplateActiveTexture),
+        };
+    }
+
+    public static LighdenPage Create(LighdenModel model, SpectrumMonitor spectrumMonitor, TemplateSettings templateSettingsA, TemplateSettings templateSettingsB)
     {
         AudioParameter[] envelopeTimeParameters = [model.Envelope.AttackTimeParameter, model.Envelope.DecayTimeParameter, model.Envelope.LoopTimeParameter, model.Envelope.ReleaseTimeParameter];
         AudioParameter[] envelopeLevelParameters = [model.Envelope.AttackLevelParameter, model.Envelope.SustainLevelParameter, model.Envelope.LoopLevelParameter];
@@ -58,7 +89,7 @@ public partial class LighdenPage
         {
             new TabPage(PixelToControl(0, 0, 1536, 480))
             {
-                new SpectrumControl(model, model.OscillatorSpectrumA.AllLevelParameters, PixelToControl(0, 0, 1536, 480), AEvenColor, AOddColor),
+                CreatePartialPanel(model, model.OscillatorSpectrumA.AllLevelParameters, templateSettingsA, AEvenColor, AOddColor),
             },
             new TabPage(PixelToControl(0, 0, 1536, 480))
             {
@@ -69,7 +100,7 @@ public partial class LighdenPage
         {
             new TabPage(PixelToControl(0, 0, 1536, 480))
             {
-                new SpectrumControl(model, model.OscillatorSpectrumB.AllLevelParameters, PixelToControl(0, 0, 1536, 480), BEvenColor, BOddColor),
+                CreatePartialPanel(model, model.OscillatorSpectrumB.AllLevelParameters, templateSettingsB, BEvenColor, BOddColor),
             },
             new TabPage(PixelToControl(0, 0, 1536, 480))
             {

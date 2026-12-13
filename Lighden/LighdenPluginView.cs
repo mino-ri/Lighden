@@ -5,7 +5,7 @@ using VpBridge;
 
 namespace Lighden;
 
-public class LighdenPluginView(Core.LighdenModel model, Core.SpectrumMonitor spectrumMonitor) : IPlugView, IPlugViewContentScaleSupport, IParameterFinder
+public class LighdenPluginView(Core.LighdenModel model, Core.SpectrumMonitor spectrumMonitor, TemplateSettings templateSettingsA, TemplateSettings templateSettingsB) : IPlugView, IPlugViewContentScaleSupport, IParameterFinder
 {
     private const string HwndPlatformType = "HWND";
     // 描画領域の縦横比は 8:5 に固定される
@@ -43,7 +43,7 @@ public class LighdenPluginView(Core.LighdenModel model, Core.SpectrumMonitor spe
         {
             // ホストがスケールを通知しない場合は、親ウィンドウの DPI をスケールとして扱う
             var isSizeChanged = !_isContentScaleSetByHost && UpdateContentScale(LighdenCanvas.GetContentScale(parent));
-            _canvas = LighdenCanvas.Create(parent, _size, _page ??= LighdenPage.Create(model, spectrumMonitor));
+            _canvas = LighdenCanvas.Create(parent, _size, _page ??= LighdenPage.Create(model, spectrumMonitor, templateSettingsA, templateSettingsB));
             if (_canvas is null)
             {
                 return HResult.False;
