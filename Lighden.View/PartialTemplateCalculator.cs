@@ -4,7 +4,6 @@ internal enum PartialTemplateKind
 {
     Harmonics,
     Primes,
-    DuoSaw,
     Fm,
     Pulse,
     Octaves,
@@ -36,9 +35,6 @@ internal sealed class PartialTemplateCalculator
                 break;
             case PartialTemplateKind.Primes:
                 CalculateGrouped(ratio, balance, color, levels, static (n, ratio) => n % ratio == 0 && IsPrime(n / ratio));
-                break;
-            case PartialTemplateKind.DuoSaw:
-                CalculateDuoSaw(ratio, balance, color, levels);
                 break;
             case PartialTemplateKind.Fm:
                 CalculateFm(ratio, balance, color, levels);
@@ -78,20 +74,6 @@ internal sealed class PartialTemplateCalculator
         {
             var n = i + 1;
             levels[i] = (isInSecondGroup(n, ratio) ? selectedWeight : otherWeight) * Math.Pow(n, -1.0 + color);
-        }
-    }
-
-    private static void CalculateDuoSaw(int ratio, double balance, double color, Span<double> levels)
-    {
-        var (firstWeight, secondWeight) = GetBalanceWeights(balance);
-        for (var k = 1; k <= levels.Length; k++)
-        {
-            levels[k - 1] += firstWeight * Math.Pow(k, -1.0 + color);
-        }
-
-        for (var k = 1; k * ratio <= levels.Length; k++)
-        {
-            levels[k * ratio - 1] += secondWeight * Math.Pow(k, -1.0 + color);
         }
     }
 

@@ -87,30 +87,6 @@ public static class PartialTemplateCalculatorTest
     }
 
     [Fact]
-    public static void Calculate_DuoSawでBalanceが0なら重なる倍音の振幅を足す()
-    {
-        var levels = Calculate(PartialTemplateKind.DuoSaw, 2, 0.0, 0.0);
-
-        // 1 倍音は 1 つ目の波のみ (1)、2 倍音は 1/2 + 1 = 1.5 で最大になる
-        Assert.Equal(1.0 / 1.5, levels[0], Tolerance);
-        Assert.Equal(1.0, levels[1], Tolerance);
-        Assert.Equal(1.0 / 3.0 / 1.5, levels[2], Tolerance);
-        Assert.Equal((1.0 / 4.0 + 1.0 / 2.0) / 1.5, levels[3], Tolerance);
-    }
-
-    [Fact]
-    public static void Calculate_DuoSawでBalanceがプラス1ならRatio倍ののこぎり波だけになる()
-    {
-        var levels = Calculate(PartialTemplateKind.DuoSaw, 3, 1.0, 0.0);
-
-        for (var i = 0; i < PartialCount; i++)
-        {
-            var n = i + 1;
-            Assert.Equal(n % 3 == 0 ? 3.0 / n : 0.0, levels[i], Tolerance);
-        }
-    }
-
-    [Fact]
     public static void Calculate_FmでBalanceが0なら基音だけが鳴る()
     {
         var levels = Calculate(PartialTemplateKind.Fm, 3, 0.0, 0.0);
