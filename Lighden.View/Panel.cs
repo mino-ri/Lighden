@@ -15,8 +15,9 @@ public abstract class PanelBase<T>(RectF rect) : PanelBase(rect), IReadOnlyColle
     where T : Control
 {
     private readonly List<T> _controls = [];
+    private T[]? _children;
 
-    public T[] Children => field ??= [.. _controls];
+    public T[] Children => _children ??= [.. _controls];
 
     public int Count => _controls.Count;
 
@@ -78,6 +79,7 @@ public abstract class PanelBase<T>(RectF rect) : PanelBase(rect), IReadOnlyColle
     {
         control.SetParent(this);
         _controls.Add(control);
+        _children = null;
     }
 
     IEnumerator<T> IEnumerable<T>.GetEnumerator() => ((IEnumerable<T>)_controls).GetEnumerator();
