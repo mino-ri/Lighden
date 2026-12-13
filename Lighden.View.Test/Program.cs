@@ -61,6 +61,13 @@ try
         page?.OnKeyDown(e.KeyChar, (VirtualKeyCode)e.KeyChar, KeyModifier.None);
     };
 
+    // キャンバスの子ウィンドウが処理しなかった WM_MOUSEWHEEL は親であるフォームへ転送されるため、
+    // プラグインのホストと同様にフォームで受け取ってページへ渡す
+    form.MouseWheel += (_, e) =>
+    {
+        page?.OnWheel((float)e.Delta / SystemInformation.MouseWheelScrollDelta);
+    };
+
     Application.Run(form);
 }
 finally
