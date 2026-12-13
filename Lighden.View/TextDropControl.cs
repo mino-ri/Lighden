@@ -29,9 +29,12 @@ internal abstract class TextDropControl(RectF rect, RectF normalTexture, RectF d
 
     internal abstract override void OnDropText(string text);
 
+    /// <summary>ドラッグされていないときに描画するテクスチャの範囲。</summary>
+    protected virtual RectF NormalTexture => _normalTexture;
+
     internal override void RenderCore(IDrawingContext context)
     {
-        var texture = _isDragOver ? _dragOverTexture : _normalTexture;
+        var texture = _isDragOver ? _dragOverTexture : NormalTexture;
         context.DrawImage(in GlobalRect, in texture);
     }
 

@@ -10,6 +10,10 @@ public partial class LighdenPage
     private static RectF EnableOffTexture => PixelToTexture(1324, 1524, 60, 40);
     private static RectF BalanceEnableOnTexture => PixelToTexture(1324, 1564, 60, 40);
     private static RectF PitchEnableOnTexture => PixelToTexture(1324, 1604, 60, 40);
+    // 仮の画像。デザインは後で調整する
+    private static RectF TuningUnconfiguredTexture => PixelToTexture(988, 1660, 200, 100);
+    private static RectF TuningConfiguredTexture => PixelToTexture(506, 1660, 200, 100);
+    private static RectF TuningDragOverTexture => PixelToTexture(746, 1660, 200, 100);
     private static readonly Vector4 OEvenColor = new(48f / 255f, 158f / 255f, 178f / 255f, 1f);
     private static readonly Vector4 OOddColor = new(54f / 255f, 177f / 255f, 202f / 255f, 1f);
     private static readonly Vector4 AEvenColor = new(219f / 255f, 135f / 255f, 8f / 255f, 1f);
@@ -35,6 +39,20 @@ public partial class LighdenPage
         BoolAudioParameter[] envelopePitchEnableParameters = [model.Envelope.AttackPitchEnableParameter, model.Envelope.SustainPitchEnableParameter, model.Envelope.LoopPitchEnableParameter, model.Envelope.ReleasePitchEnableParameter];
         BoolAudioParameter?[] envelopeBalanceLineEnableParameters = [null, .. envelopeBalanceEnableParameters];
         BoolAudioParameter?[] envelopePitchLineEnableParameters = [null, .. envelopePitchEnableParameters];
+        ChannelTuningUnitUnit[] tuningChannels =
+        [
+            model.Tuning.Channel1, model.Tuning.Channel2, model.Tuning.Channel3, model.Tuning.Channel4,
+            model.Tuning.Channel5, model.Tuning.Channel6, model.Tuning.Channel7, model.Tuning.Channel8,
+            model.Tuning.Channel9, model.Tuning.Channel10, model.Tuning.Channel11, model.Tuning.Channel12,
+            model.Tuning.Channel13, model.Tuning.Channel14, model.Tuning.Channel15, model.Tuning.Channel16,
+        ];
+        var tuningPage = new TabPage(PixelToControl(0, 0, 1776, 480));
+        for (var channel = 0; channel < tuningChannels.Length; channel++)
+        {
+            var column = channel % 8;
+            var row = channel / 8;
+            tuningPage.Add(new TuningFileDropControl(tuningChannels[channel], PixelToControl(8 + column * 192, 56 + row * 192, 176, 176), TuningUnconfiguredTexture, TuningConfiguredTexture, TuningDragOverTexture));
+        }
 
         var spectrumATabPanel = new TabPanel(PixelToControl(0, 0, 1536, 480))
         {
@@ -74,7 +92,7 @@ public partial class LighdenPage
                 spectrumBTabPanel,
                 new TabSwitcher(spectrumBTabPanel, PixelToControl(1544, 0, 226, 240), PixelToTexture(738, 1764, 226, 240), PixelToTexture(978, 1764, 226, 240), PixelToTexture(1218, 1764, 226, 240)),
             },
-            new TabPage(PixelToControl(0, 0, 1776, 480)),
+            tuningPage,
         };
         var envelopeTimeSlider = new ChainedHorizontalSlider(envelopeTimeParameters, PixelToControl(280, 1010, 403, 60), 24f / PixelControlWidth, PixelToTexture(1324, 1284, 60, 60));
         var levelGraphLine = new EnvelopeGraphLine([null, .. envelopeLevelParameters, null], new BoolAudioParameter?[envelopeTimeParameters.Length + 1], LevelLineColor);

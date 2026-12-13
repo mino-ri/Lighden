@@ -6,15 +6,45 @@ namespace Lighden.View;
 /// <summary>
 /// tun ファイル形式のテキストのドロップを受け入れ、1 チャンネル分のチューニングを設定するコントロール。
 /// ダブルクリックすると、全てのピッチを既定値に戻します。
+/// 全てのピッチが既定値かどうかで、チューニング未設定・設定済みの表示を切り替えます。
 /// </summary>
-/// <param name="tuningUnit">ピッチを設定する対象のチャンネル。</param>
-/// <param name="rect">親コントロール内での位置。</param>
-/// <param name="normalTexture">通常時に描画するテクスチャの範囲。</param>
-/// <param name="dragOverTexture">ドロップ可能なデータがドラッグされている間に描画するテクスチャの範囲。</param>
-internal class TuningFileDropControl(ChannelTuningUnitUnit tuningUnit, RectF rect, RectF normalTexture, RectF dragOverTexture)
-    : TextDropControl(rect, normalTexture, dragOverTexture)
+internal class TuningFileDropControl : TextDropControl
 {
-    private readonly AudioParameter[] _pitchParameters = tuningUnit.AllPitchParameters;
+    private readonly AudioParameter[] _pitchParameters;
+    private readonly HashSet<uint> _parameterIds;
+    private readonly RectF _configuredTexture;
+    private bool _isConfigured;
+
+    /// <param name="tuningUnit">ピッチを設定する対象のチャンネル。</param>
+    /// <param name="rect">親コントロール内での位置。</param>
+    /// <param name="unconfiguredTexture">チューニング未設定時に描画するテクスチャの範囲。</param>
+    /// <param name="configuredTexture">チューニング設定済み時に描画するテクスチャの範囲。</param>
+    /// <param name="dragOverTexture">ドロップ可能なデータがドラッグされている間に描画するテクスチャの範囲。</param>
+    public TuningFileDropControl(ChannelTuningUnitUnit tuningUnit, RectF rect, RectF unconfiguredTexture, RectF configuredTexture, RectF dragOverTexture)
+        : base(rect, unconfiguredTexture, dragOverTexture)
+    {
+        _pitchParameters = tuningUnit.AllPitchParameters;
+        _parameterIds = [.. _pitchParameters.Select(p => p.ParameterId)];
+        _configuredTexture = configuredTexture;
+        _isConfigured = CalculateIsConfigured();
+    }
+
+    protected override RectF NormalTexture => _isConfigured ? _configuredTexture : base.NormalTexture;
+
+    private static double GetDefaultPlainValue(AudioParameter parameter)
+    {
+        return parameter.NormalizedToPlain(parameter.ParameterInfo.DefaultNormalizedValue);
+    }
+
+    private bool CalculateIsConfigured()
+    {
+        foreach (var parameter in _pitchParameters)
+        {
+            if (parameter.PlainValue != GetDefaultPlainValue(parameter)) return true;
+        }
+
+        return false;
+    }
 
     internal override void OnDropText(string text)
     {
@@ -38,8 +68,20 @@ internal class TuningFileDropControl(ChannelTuningUnitUnit tuningUnit, RectF rec
         {
             using (parameter.BeginEdit())
             {
-                parameter.PlainValue = parameter.NormalizedToPlain(parameter.ParameterInfo.DefaultNormalizedValue);
+                parameter.PlainValue = GetDefaultPlainValue(parameter);
             }
+        }
+    }
+
+    public override void OnParameterChanged(uint parameterId)
+    {
+        if (!_parameterIds.Contains(parameterId)) return;
+
+        var isConfigured = CalculateIsConfigured();
+        if (isConfigured != _isConfigured)
+        {
+            _isConfigured = isConfigured;
+            RequestRender();
         }
     }
 }
