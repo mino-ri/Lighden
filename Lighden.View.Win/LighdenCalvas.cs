@@ -13,6 +13,8 @@ public sealed partial class LighdenCanvas : ILighdenCanvas
     private int _width;
     private int _height;
 
+    public event Action<float>? ContentScaleChanged;
+
     /// <summary>ウィンドウ外へのマウスカーソルの移動を監視しているかどうか。</summary>
     internal bool IsTrackingMouseLeave { get; set; }
 
@@ -21,6 +23,12 @@ public sealed partial class LighdenCanvas : ILighdenCanvas
         WinInterop.RegisterClass();
         var hwnd = WinInterop.CreateWindow(parentHandle, rect);
         return hwnd == nint.Zero ? null : new LighdenCanvas(hwnd, rect.Width, rect.Height, control);
+    }
+
+    /// <summary>指定したウィンドウの DPI から求めたコンテンツスケールを取得します。</summary>
+    public static float GetContentScale(nint hwnd)
+    {
+        return (float)WinInterop.GetDpi(hwnd) / WinInterop.StandardDpi;
     }
 
     private LighdenCanvas(nint hwnd, int width, int height, IControl page)
@@ -59,6 +67,11 @@ public sealed partial class LighdenCanvas : ILighdenCanvas
         _height = normalized.Height;
         WinInterop.ResizeWindow(_hwnd, normalized);
         _renderer.Resize(normalized.Width, normalized.Height);
+    }
+
+    internal void OnDpiChanged()
+    {
+        ContentScaleChanged?.Invoke(GetContentScale(_hwnd));
     }
 
     internal void OnMouseMove(short x, short y)

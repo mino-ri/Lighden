@@ -7,6 +7,9 @@ public interface ILighdenCanvas : IDisposable
 {
     /// <summary>描画範囲を変更します。</summary>
     void Resize(ViewRect rect);
+
+    /// <summary>OS の表示設定の変更やモニター間の移動によって、描画先のコンテンツスケールが変わったときに発生します。</summary>
+    event Action<float>? ContentScaleChanged;
 }
 
 public readonly record struct PointF(float X, float Y)

@@ -3,21 +3,36 @@ using Lighden.View;
 using Lighden.View.Win;
 using VpBridge;
 
-var rect = new ViewRect
-{
-    Right = 1024,
-    Bottom = 640,
-};
+// コンテンツスケール 1 のときのクライアント領域の大きさ
+const int BaseWidth = 1024;
+const int BaseHeight = 640;
+const float StandardDpi = 96f;
+
+// プラグインのホストと同様に、モニターごとの DPI に応じて物理ピクセル単位で描画する
+Application.SetHighDpiMode(HighDpiMode.PerMonitorV2);
+
 using var form = new Form
 {
     Text = "Lighden",
-    ClientSize = new Size(rect.Width, rect.Height),
     MinimizeBox = false,
     MaximizeBox = false,
     BackColor = Color.FromArgb(47, 61, 76),
 };
-form.MinimumSize = new Size(form.Width, form.Height);
-form.MaximumSize = new Size(form.Width + rect.Width, form.Height + rect.Height);
+
+void ApplyContentScale(Size clientSize, float scale)
+{
+    form.MinimumSize = Size.Empty;
+    form.MaximumSize = Size.Empty;
+    form.ClientSize = clientSize;
+    var nonClientSize = form.Size - form.ClientSize;
+    form.MinimumSize = new Size((int)MathF.Round(BaseWidth * scale), (int)MathF.Round(BaseHeight * scale)) + nonClientSize;
+    form.MaximumSize = new Size((int)MathF.Round(BaseWidth * scale * 2f), (int)MathF.Round(BaseHeight * scale * 2f)) + nonClientSize;
+}
+
+// ハンドル作成前の DeviceDpi は表示先のモニターの DPI を反映しない場合があるため、先にハンドルを作成する
+_ = form.Handle;
+var initialScale = form.DeviceDpi / StandardDpi;
+ApplyContentScale(new Size((int)MathF.Round(BaseWidth * initialScale), (int)MathF.Round(BaseHeight * initialScale)), initialScale);
 
 LighdenPage? page = null;
 ILighdenCanvas? canvas = null;
@@ -34,6 +49,18 @@ try
         canvas?.Resize(newRect);
     };
 
+    // モニター間の移動や表示設定の変更で DPI が変わった場合は、見た目の大きさを保ったままクライアント領域を拡大縮小する
+    form.DpiChanged += (_, e) =>
+    {
+        e.Cancel = true;
+        var ratio = (float)e.DeviceDpiNew / e.DeviceDpiOld;
+        var clientSize = form.ClientSize;
+        form.Location = e.SuggestedRectangle.Location;
+        ApplyContentScale(
+            new Size((int)MathF.Round(clientSize.Width * ratio), (int)MathF.Round(clientSize.Height * ratio)),
+            e.DeviceDpiNew / StandardDpi);
+    };
+
     form.Shown += (_, _) =>
     {
         var model = new LighdenModel();
@@ -45,7 +72,8 @@ try
                 page.OnParameterChanged(parameter.Sender.ParameterId);
             }
         };
-        canvas = LighdenCanvas.Create(form.Handle, rect, page);
+        var clientSize = form.ClientSize;
+        canvas = LighdenCanvas.Create(form.Handle, new ViewRect { Right = clientSize.Width, Bottom = clientSize.Height }, page);
     };
 
     form.KeyDown += (_, e) =>

@@ -94,6 +94,18 @@ internal static unsafe partial class WinInterop
     [return: MarshalAs(UnmanagedType.Bool)]
     private static partial bool ScreenToClient(nint hwnd, ref Point point);
 
+    public const uint StandardDpi = 96;
+
+    /// <summary>ウィンドウの DPI を取得します。取得できない場合は <see cref="StandardDpi"/> を返します。</summary>
+    public static uint GetDpi(nint hwnd)
+    {
+        var dpi = GetDpiForWindow(hwnd);
+        return dpi == 0 ? StandardDpi : dpi;
+    }
+
+    [LibraryImport("user32.dll")]
+    private static partial uint GetDpiForWindow(nint hwnd);
+
     public static void DisposeWindow(nint hwnd)
     {
         DestroyWindow(hwnd);
@@ -226,6 +238,14 @@ internal static unsafe partial class WinInterop
                 }
                 return DefWindowProcW(hWnd, message, wParam, lParam);
 
+            // 子ウィンドウには WM_DPICHANGED が届かず、親ウィンドウの DPI 変更後にこのメッセージが届く
+            case WindowMessage.DpiChangedAfterParent:
+                if (ActiveCanvases.TryGetValue(hWnd, out canvas))
+                {
+                    canvas.OnDpiChanged();
+                }
+                return DefWindowProcW(hWnd, message, wParam, lParam);
+
             default:
                 return DefWindowProcW(hWnd, message, wParam, lParam);
         }
@@ -240,5 +260,6 @@ public enum WindowMessage : uint
     LeftButtonUp = 0x0202,
     LeftButtonDoubleClick = 0x0203,
     MouseLeave = 0x02A3,
+    DpiChangedAfterParent = 0x02E3,
     Mask = 0xFFFF,
 }
