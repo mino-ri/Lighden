@@ -29,19 +29,7 @@ internal struct Oscillator(OscillatorConfig config)
             _highCut = highCut;
             _filterCutoff = filterCutoff;
             _filteredLevel = filteredLevel;
-
-            var cutoff = Vector256.Create(filterCutoff);
-            var lowFactor = Vector256.Create(-4f * lowCut * lowCut);
-            var highFactor = Vector256.Create(4f * highCut * highCut);
-            var filteredFactor = Vector256.Create(filteredLevel);
-            var dryFactor = Vector256.Create(MathF.Min(1f, 1f - filteredLevel));
-
-            for (var i = 0; i < Sequence.Length; i++)
-            {
-                var acm = PartialPitches[i] - cutoff;
-                acm = Vector256.Max(acm * lowFactor, acm * highFactor);
-                _filterFactors[i] = dryFactor + filteredFactor * Vector256.Exp(-acm * acm);
-            }
+            CalculateFilterFactors(lowCut, highCut, filterCutoff, filteredLevel, _filterFactors);
         }
 
         _phase += delta;
@@ -65,6 +53,26 @@ internal struct Oscillator(OscillatorConfig config)
 
         return (Vector256.Sum(aLeft) * aBalance + Vector256.Sum(bLeft) * bBalance,
             Vector256.Sum(aRight) * aBalance + Vector256.Sum(bRight) * bBalance);
+    }
+
+    /// <summary>A/B バランスを反映した後のフィルター設定から、各倍音に掛けるフィルター係数を求めます。</summary>
+    /// <param name="filterCutoff">オクターブ単位のカットオフ周波数。</param>
+    /// <param name="result">倍音を 8 本ずつ格納する、<see cref="MathT.CreateSequence"/> と同じ長さの配列。</param>
+    [AudioTiming]
+    public static void CalculateFilterFactors(float lowCut, float highCut, float filterCutoff, float filteredLevel, Span<Vector256<float>> result)
+    {
+        var cutoff = Vector256.Create(filterCutoff);
+        var lowFactor = Vector256.Create(-4f * lowCut * lowCut);
+        var highFactor = Vector256.Create(4f * highCut * highCut);
+        var filteredFactor = Vector256.Create(filteredLevel);
+        var dryFactor = Vector256.Create(MathF.Min(1f, 1f - filteredLevel));
+
+        for (var i = 0; i < PartialPitches.Length; i++)
+        {
+            var acm = PartialPitches[i] - cutoff;
+            acm = Vector256.Max(acm * lowFactor, acm * highFactor);
+            result[i] = dryFactor + filteredFactor * Vector256.Exp(-acm * acm);
+        }
     }
 
     [EventTiming]

@@ -53,14 +53,35 @@ internal class LighdenProcessor : ModelProcessor<LighdenModel>, IPluginClassInfo
             {
                 case EventType.NoteOnEvent:
                     ref readonly var noteOn = ref audioEvent.Content.NoteOn;
-                    _processor.ReserveNote(new(new MidiNote(noteOn.Channel, noteOn.Pitch, noteOn.Velocity), audioEvent.SampleOffset));
+                    ProcessNote(new MidiNote(noteOn.Channel, noteOn.Pitch, noteOn.Velocity), audioEvent.SampleOffset);
                     break;
 
                 case EventType.NoteOffEvent:
                     ref readonly var noteOff = ref audioEvent.Content.NoteOff;
-                    _processor.ReserveNote(new(new MidiNote(noteOff.Channel, noteOff.Pitch, MidiNote.OffVelocity), audioEvent.SampleOffset));
+                    ProcessNote(new MidiNote(noteOff.Channel, noteOff.Pitch, MidiNote.OffVelocity), audioEvent.SampleOffset);
                     break;
             }
+        }
+    }
+
+    private void ProcessNote(in MidiNote note, int sampleOffset)
+    {
+        _processor.ReserveNote(new(in note, sampleOffset));
+        SendNote(in note);
+    }
+
+    /// <summary>コントローラーがスペクトルを表示するために、ノートオン・ノートオフを伝えます。</summary>
+    private void SendNote(in MidiNote note)
+    {
+        if (Host is not { } host || !ComActivator.CreateInstance<IMessage>(host, out var message))
+        {
+            return;
+        }
+
+        using (message)
+        {
+            NoteMessage.Write(message.Value, in note);
+            SendMessage(message.Value);
         }
     }
 

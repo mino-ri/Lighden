@@ -20,7 +20,7 @@ public partial class LighdenPage
 
     private static EnvelopeGraphLine ToSubLine(EnvelopeGraphLine line) => line with { Color = line.Color with { W = SubLineAlpha } };
 
-    public static LighdenPage Create(LighdenModel model)
+    public static LighdenPage Create(LighdenModel model, SpectrumMonitor spectrumMonitor)
     {
         AudioParameter[] envelopeTimeParameters = [model.Envelope.AttackTimeParameter, model.Envelope.DecayTimeParameter, model.Envelope.LoopTimeParameter, model.Envelope.ReleaseTimeParameter];
         AudioParameter[] envelopeLevelParameters = [model.Envelope.AttackLevelParameter, model.Envelope.SustainLevelParameter, model.Envelope.LoopLevelParameter];
@@ -31,7 +31,7 @@ public partial class LighdenPage
         {
             new TabPage(PixelToControl(0, 0, 1760, 480))
             {
-                new LogSpectrumPanel(model.OscillatorSpectrumA.AllLevelParameters, PixelToControl(0, 0, 1536, 480), OEvenColor, OOddColor),
+                new SpectrumMonitorControl(spectrumMonitor, PixelToControl(0, 0, 1536, 480), OEvenColor, OOddColor),
             },
             new TabPage(PixelToControl(0, 0, 1760, 480))
             {

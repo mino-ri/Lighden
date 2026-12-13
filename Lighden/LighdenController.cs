@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using Lighden.Core;
 using VpBridge;
 
@@ -18,10 +19,12 @@ public class LighdenController : ModelEditController<LighdenModel>, IPluginClass
     private const string EditorViewName = "editor";
 
     private readonly Dictionary<ControllerNumber, uint> _controllerAssignments;
+    private readonly SpectrumMonitor _spectrumMonitor;
     private LighdenPluginView? _view;
 
     public LighdenController() : base()
     {
+        _spectrumMonitor = new SpectrumMonitor(Model, Stopwatch.GetTimestamp());
         _controllerAssignments = new()
         {
             [ControllerNumber.PitchBend] = Model.Primary.PitchBendParameter.ParameterId,
@@ -44,7 +47,19 @@ public class LighdenController : ModelEditController<LighdenModel>, IPluginClass
         if (name != EditorViewName) return null;
 
         // ネイティブ側の参照が切れたビューは再利用できない可能性があるため、毎回新しく作成する
-        return _view = new LighdenPluginView(Model);
+        return _view = new LighdenPluginView(Model, _spectrumMonitor);
+    }
+
+    protected override bool OnReceiveMessage(IMessage message)
+    {
+        // エディターを閉じている間もノートの状態を追い続けるため、ビューの有無に関わらず受け取る
+        if (NoteMessage.TryRead(message, out var note))
+        {
+            _spectrumMonitor.AddNote(in note, Stopwatch.GetTimestamp());
+            return true;
+        }
+
+        return base.OnReceiveMessage(message);
     }
 
     private void OnModelParameterValueChanged(ReadOnlySpan<ParameterValueChange> valueChanges)

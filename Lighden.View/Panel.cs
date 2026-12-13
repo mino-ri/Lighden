@@ -66,6 +66,14 @@ public abstract class PanelBase<T>(RectF rect) : PanelBase(rect), IReadOnlyColle
         }
     }
 
+    public override void UpdateFrame()
+    {
+        foreach (var control in Children)
+        {
+            control.UpdateFrame();
+        }
+    }
+
     internal override void SetParent(PanelBase parent)
     {
         base.SetParent(parent);

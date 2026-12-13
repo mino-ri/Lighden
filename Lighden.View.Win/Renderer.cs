@@ -130,6 +130,8 @@ internal sealed class Renderer : IDisposable, IDrawingContext
                 Clear();
             }
 
+            _rootVisual.UpdateFrame();
+
             while (_prevVisuals.TryDequeue(out var visual))
             {
                 visual.Render(this);

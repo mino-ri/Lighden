@@ -20,11 +20,11 @@ internal struct Voice(ConfigSet config)
                 break;
         }
 
-        if (_synthVoice.LevelEnvelope.State == EnvelopeState.NoteOff)
+        if (_synthVoice.Envelope.Level.State == EnvelopeState.NoteOff)
             return default;
 
-        var (l, r) = _oscillator.TickAndRender(_synthVoice.Delta, (float)_synthVoice.BalanceEnvelope.Value);
-        var level = (float)(_synthVoice.Velocity * _synthVoice.LevelEnvelope.Value);
+        var (l, r) = _oscillator.TickAndRender(_synthVoice.Delta, (float)_synthVoice.Envelope.Balance.Value);
+        var level = (float)(_synthVoice.Velocity * _synthVoice.Envelope.Level.Value);
         return (l * level, r * level);
     }
 

@@ -90,6 +90,9 @@ public interface IControl : IVisual
 public interface IVisual
 {
     void Render(IDrawingContext context);
+
+    /// <summary>描画のフレームごとに、描画する前に呼ばれます。時間とともに変わる表示を更新し、必要に応じて再描画を要求します。</summary>
+    void UpdateFrame();
 }
 
 public interface IDrawingContext

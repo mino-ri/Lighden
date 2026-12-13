@@ -83,6 +83,8 @@ public abstract class Control(RectF rect) : IVisual
         RenderCore(context);
     }
 
+    public virtual void UpdateFrame() { }
+
     internal virtual void SetParent(PanelBase parent)
     {
         _globalRect = Rect + parent.GlobalRect.Location;

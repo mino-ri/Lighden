@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using Lighden.Core;
 using Lighden.View;
 using Lighden.View.Win;
@@ -64,7 +65,7 @@ try
     form.Shown += (_, _) =>
     {
         var model = new LighdenModel();
-        page = LighdenPage.Create(model);
+        page = LighdenPage.Create(model, new SpectrumMonitor(model, Stopwatch.GetTimestamp()));
         model.ParameterValueChanged += parameters =>
         {
             foreach (var parameter in parameters)

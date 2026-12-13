@@ -45,6 +45,12 @@ internal class TabPanel(RectF rect) : PanelBase<TabPage>(rect)
     {
         ActivePage?.RenderCore(context);
     }
+
+    // 表示されていないページの表示は更新しても描画されないため、表示中のページだけを更新する
+    public override void UpdateFrame()
+    {
+        ActivePage?.UpdateFrame();
+    }
 }
 
 internal class TabPage(RectF rect) : Panel(rect)
