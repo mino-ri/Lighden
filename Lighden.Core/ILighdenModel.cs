@@ -150,7 +150,7 @@ public enum EnvelopLoopType
 
 public interface IOscillatorUnit
 {
-    [VstParameter(1, 0, -96, 96)]
+    [VstParameter(1, 0, 0, 96)]
     float FilterCutoff { get; set; }
 
     [VstParameter(2, 0.0, -1.0, 1.0)]

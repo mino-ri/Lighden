@@ -1,9 +1,11 @@
 namespace Lighden.View;
 
-internal abstract class SwitcherBase<T>(T data, int buttonCount, RectF control, RectF hoveredTexture, RectF activeTexture) : Control<T>(data, control)
+internal abstract class SwitcherBase<T>(T data, int buttonCount, RectF control, RectF? baseTexture, RectF hoveredTexture, RectF activeTexture) : Control<T>(data, control)
 {
     private readonly RectF _hoveredTexture = hoveredTexture;
     private readonly RectF _activeTexture = activeTexture;
+    private readonly RectF _baseTexture = baseTexture ?? default;
+    private readonly bool _hasBaseTexture = baseTexture.HasValue;
     private readonly int _buttonCount = buttonCount;
     private int _hoveredIndex = -1;
 
@@ -50,6 +52,11 @@ internal abstract class SwitcherBase<T>(T data, int buttonCount, RectF control, 
     internal override void RenderCore(IDrawingContext context)
     {
         var activeIndex = ActiveIndex;
+
+        if (_hasBaseTexture)
+        {
+            context.DrawImage(in GlobalRect, in _baseTexture);
+        }
 
         if (0 <= _hoveredIndex &&  _hoveredIndex != activeIndex)
         {

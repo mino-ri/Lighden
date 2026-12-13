@@ -2,8 +2,8 @@ using VpBridge;
 
 namespace Lighden.View;
 
-internal class Switcher(StringListAudioParameter data, RectF control, RectF hoveredTexture, RectF activeTexture)
-    : SwitcherBase<StringListAudioParameter>(data, data.List.Length, control, hoveredTexture, activeTexture)
+internal class Switcher(StringListAudioParameter data, RectF control, RectF? baseTexture, RectF hoveredTexture, RectF activeTexture)
+    : SwitcherBase<StringListAudioParameter>(data, data.List.Length, control, baseTexture, hoveredTexture, activeTexture)
 {
     protected override int ActiveIndex
     {
