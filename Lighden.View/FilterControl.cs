@@ -295,7 +295,7 @@ internal sealed class FilterControl : Control
                 var parameter = GetCutParameter(_dragHandle);
                 // ハンドルがマウスにそのまま追従するよう、カットオフハンドルに近づく向きの移動量を値の変化量に換算する
                 var towardCutoff = _dragHandle == Handle.LowCut ? delta.X : -delta.X;
-                var newCut = RoundToStep(parameter, _dragStartCut + towardCutoff / (MaxCutHandleDistance - MinCutHandleDistance));
+                var newCut = RoundToStep(parameter, _dragStartCut + towardCutoff * 8f);
                 parameter.PlainValue = parameter.NormalizedToPlain(newCut);
                 break;
             default:
@@ -378,8 +378,8 @@ internal sealed class FilterControl : Control
         RecalculateHandleCenters();
         RenderCutLine(context);
         RenderHandle(context, Handle.LowCut);
-        RenderHandle(context, Handle.HighCut);
         RenderHandle(context, Handle.Cutoff);
+        RenderHandle(context, Handle.HighCut);
     }
 
     /// <summary>DSP と同じ計算で、各倍音に掛かるフィルター係数を求めます。</summary>
