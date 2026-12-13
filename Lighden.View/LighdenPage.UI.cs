@@ -10,6 +10,8 @@ public partial class LighdenPage
     private static RectF EnableOffTexture => PixelToTexture(1324, 1524, 60, 40);
     private static RectF BalanceEnableOnTexture => PixelToTexture(1324, 1564, 60, 40);
     private static RectF PitchEnableOnTexture => PixelToTexture(1324, 1604, 60, 40);
+    private static RectF AFilterKnobTexture => PixelToTexture(1324, 1404, 60, 60);
+    private static RectF BFilterKnobTexture => PixelToTexture(1324, 1464, 60, 60);
     private static readonly Vector4 OEvenColor = new(48f / 255f, 158f / 255f, 178f / 255f, 1f);
     private static readonly Vector4 OOddColor = new(54f / 255f, 177f / 255f, 202f / 255f, 1f);
     private static readonly Vector4 AEvenColor = new(219f / 255f, 135f / 255f, 8f / 255f, 1f);
@@ -20,6 +22,8 @@ public partial class LighdenPage
     private static readonly Vector4 BalanceLineColor = AOddColor;
     private static readonly Vector4 PitchLineColor = BOddColor;
     private const float SubLineAlpha = 0.35f;
+    private static readonly Vector4 FilterCurveColor = new(47f / 255f, 61f / 255f, 76f / 255f, 1f);
+    private const int FilterCutLinePixelThickness = 6;
 
     private static EnvelopeGraphLine ToSubLine(EnvelopeGraphLine line) => line with { Color = line.Color with { W = SubLineAlpha } };
 
@@ -42,7 +46,7 @@ public partial class LighdenPage
             },
             new TabPage(PixelToControl(0, 0, 1536, 480))
             {
-                // フィルター用ページ
+                new FilterControl(model, model.OscillatorA, model.OscillatorSpectrumA.AllLevelParameters, PixelToControl(0, 0, 1536, 480), AEvenColor, AOddColor, AOddColor with { W = SubLineAlpha }, FilterCurveColor, FilterCurveColor, FilterCutLinePixelThickness, AFilterKnobTexture, AFilterKnobTexture, AFilterKnobTexture),
             },
         };
         var spectrumBTabPanel = new TabPanel(PixelToControl(0, 0, 1536, 480))
@@ -53,7 +57,7 @@ public partial class LighdenPage
             },
             new TabPage(PixelToControl(0, 0, 1536, 480))
             {
-                // フィルター用ページ
+                new FilterControl(model, model.OscillatorB, model.OscillatorSpectrumB.AllLevelParameters, PixelToControl(0, 0, 1536, 480), BEvenColor, BOddColor, BOddColor with { W = SubLineAlpha }, FilterCurveColor, FilterCurveColor, FilterCutLinePixelThickness, BFilterKnobTexture, BFilterKnobTexture, BFilterKnobTexture),
             },
         };
         var spectrumTabPanel = new TabPanel(PixelToControl(256, 40, 1776, 480))

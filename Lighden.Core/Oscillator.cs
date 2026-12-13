@@ -62,16 +62,12 @@ internal struct Oscillator(OscillatorConfig config)
     public static void CalculateFilterFactors(float lowCut, float highCut, float filterCutoff, float filteredLevel, Span<Vector256<float>> result)
     {
         var cutoff = Vector256.Create(filterCutoff);
-        var lowFactor = Vector256.Create(-4f * lowCut * lowCut);
-        var highFactor = Vector256.Create(4f * highCut * highCut);
         var filteredFactor = Vector256.Create(filteredLevel);
-        var dryFactor = Vector256.Create(MathF.Min(1f, 1f - filteredLevel));
+        var dryFactor = Vector256.Create(OscillatorFilter.GetDryLevel(filteredLevel));
 
         for (var i = 0; i < PartialPitches.Length; i++)
         {
-            var acm = PartialPitches[i] - cutoff;
-            acm = Vector256.Max(acm * lowFactor, acm * highFactor);
-            result[i] = dryFactor + filteredFactor * Vector256.Exp(-acm * acm);
+            result[i] = dryFactor + filteredFactor * OscillatorFilter.CalculateBell(PartialPitches[i] - cutoff, lowCut, highCut);
         }
     }
 
