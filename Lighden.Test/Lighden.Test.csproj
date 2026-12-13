@@ -15,9 +15,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\Lighden.Core\Lighden.Core.csproj" />
     <ProjectReference Include="..\Lighden\Lighden.csproj" />
-    <ProjectReference Include="..\Lighden.View\Lighden.View.csproj" />
   </ItemGroup>
 
   <ItemGroup>
