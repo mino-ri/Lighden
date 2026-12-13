@@ -1,6 +1,6 @@
 using System;
 using System.Collections.Generic;
-using System.Text;
+using Lighden.Core;
 using VpBridge;
 
 namespace Lighden;
@@ -15,9 +15,10 @@ public class LighdenController : ModelEditController<LighdenModel>, IPluginClass
         Vendor = "Minori",
     };
 
-    // private LighdenViewModel? _viewModel;
-    // private LighdenPluginView? _view;
-    private Dictionary<ControllerNumber, uint> _controllerAssignments;
+    private const string EditorViewName = "editor";
+
+    private readonly Dictionary<ControllerNumber, uint> _controllerAssignments;
+    private LighdenPluginView? _view;
 
     public LighdenController() : base()
     {
@@ -28,6 +29,8 @@ public class LighdenController : ModelEditController<LighdenModel>, IPluginClass
             [ControllerNumber.CtrlExpression] = Model.Primary.ExpressionParameter.ParameterId,
             [ControllerNumber.CtrlPan] = Model.Primary.PanParameter.ParameterId,
         };
+        // ホストからの変更・UI からの変更・状態の読み込みはすべてこのイベントで通知される
+        Model.ParameterValueChanged += OnModelParameterValueChanged;
     }
 
     protected override bool TryGetMidiControllerAssignment(int busIndex, short channel, ControllerNumber midiControllerNumber, out uint parameterId)
@@ -35,27 +38,22 @@ public class LighdenController : ModelEditController<LighdenModel>, IPluginClass
         return _controllerAssignments.TryGetValue(midiControllerNumber, out parameterId);
     }
 
-    // UI 実装後にコメントアウト解除
-    // protected override IAudioPluginView? CreateView()
-    // {
-    //     _viewModel ??= new LighdenViewModel(Model, this);
-    //     return _view ??= new LighdenPluginView(_viewModel);
-    // }
-    // 
-    // protected override void OnParameterValueChanged(AudioParameter parameter, bool parameterValueChangedFromHost)
-    // {
-    //     base.OnParameterValueChanged(parameter, parameterValueChangedFromHost);
-    //     _view?.OnParameterChanged(parameter.Id.Value);
-    // }
-
-    internal void OnLoaded(Dictionary<ushort, double> valueDictionary)
+    protected override IPlugView? CreateView(string name)
     {
-        // if (_view is { } view)
-        // {
-        //     foreach (var (key, _) in valueDictionary)
-        //     {
-        //         view.OnParameterChanged(key);
-        //     }
-        // }
+        LighdenLogger.WriteAccess([name]);
+        if (name != EditorViewName) return null;
+
+        // ネイティブ側の参照が切れたビューは再利用できない可能性があるため、毎回新しく作成する
+        return _view = new LighdenPluginView(Model);
+    }
+
+    private void OnModelParameterValueChanged(ReadOnlySpan<ParameterValueChange> valueChanges)
+    {
+        if (_view is not { } view) return;
+
+        foreach (var valueChange in valueChanges)
+        {
+            view.OnParameterChanged(valueChange.Sender.ParameterId);
+        }
     }
 }
