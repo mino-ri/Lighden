@@ -7,6 +7,9 @@ namespace Lighden.View;
 public partial class LighdenPage
 {
     private static RectF KnobTexture => PixelToTexture(1213, 1663, 90, 90);
+    private static RectF EnableOffTexture => PixelToTexture(1324, 1524, 60, 40);
+    private static RectF BalanceEnableOnTexture => PixelToTexture(1324, 1564, 60, 40);
+    private static RectF PitchEnableOnTexture => PixelToTexture(1324, 1604, 60, 40);
     private static readonly Vector4 OEvenColor = new(48f / 255f, 158f / 255f, 178f / 255f, 1f);
     private static readonly Vector4 OOddColor = new(54f / 255f, 177f / 255f, 202f / 255f, 1f);
     private static readonly Vector4 AEvenColor = new(219f / 255f, 135f / 255f, 8f / 255f, 1f);
@@ -26,6 +29,10 @@ public partial class LighdenPage
         AudioParameter[] envelopeLevelParameters = [model.Envelope.AttackLevelParameter, model.Envelope.SustainLevelParameter, model.Envelope.LoopLevelParameter];
         AudioParameter[] elvelopeBalanceParameters = [model.Envelope.AttackBalanceParameter, model.Envelope.SustainBalanceParameter, model.Envelope.LoopBalanceParameter, model.Envelope.ReleaseBalanceParameter];
         AudioParameter[] elvelopePitchParameters = [model.Envelope.AttackPitchParameter, model.Envelope.SustainPitchParameter, model.Envelope.LoopPitchParameter, model.Envelope.ReleasePitchParameter];
+        BoolAudioParameter[] envelopeBalanceEnableParameters = [model.Envelope.AttackBalanceEnableParameter, model.Envelope.SustainBalanceEnableParameter, model.Envelope.LoopBalanceEnableParameter, model.Envelope.ReleaseBalanceEnableParameter];
+        BoolAudioParameter[] envelopePitchEnableParameters = [model.Envelope.AttackPitchEnableParameter, model.Envelope.SustainPitchEnableParameter, model.Envelope.LoopPitchEnableParameter, model.Envelope.ReleasePitchEnableParameter];
+        BoolAudioParameter?[] envelopeBalanceLineEnableParameters = [null, .. envelopeBalanceEnableParameters];
+        BoolAudioParameter?[] envelopePitchLineEnableParameters = [null, .. envelopePitchEnableParameters];
 
         var spectrumTabPanel = new TabPanel(PixelToControl(256, 40, 1760, 480))
         {
@@ -44,30 +51,32 @@ public partial class LighdenPage
             new TabPage(PixelToControl(0, 0, 1760, 480)),
         };
         var envelopeTimeSlider = new ChainedHorizontalSlider(envelopeTimeParameters, PixelToControl(280, 1010, 403, 60), 24f / PixelControlWidth, PixelToTexture(1324, 1284, 60, 60));
-        var levelGraphLine = new EnvelopeGraphLine([null, .. envelopeLevelParameters, null], LevelLineColor);
-        var balanceGraphLine = new EnvelopeGraphLine([model.Envelope.InitialBalanceParameter, .. elvelopeBalanceParameters], BalanceLineColor);
-        var pitchGraphLine = new EnvelopeGraphLine([model.Envelope.InitialPitchParameter, .. elvelopePitchParameters], PitchLineColor);
+        var levelGraphLine = new EnvelopeGraphLine([null, .. envelopeLevelParameters, null], new BoolAudioParameter?[envelopeTimeParameters.Length + 1], LevelLineColor);
+        var balanceGraphLine = new EnvelopeGraphLine([model.Envelope.InitialBalanceParameter, .. elvelopeBalanceParameters], envelopeBalanceLineEnableParameters, BalanceLineColor);
+        var pitchGraphLine = new EnvelopeGraphLine([model.Envelope.InitialPitchParameter, .. elvelopePitchParameters], envelopePitchLineEnableParameters, PitchLineColor);
         var envelopePanel = new TabPanel(PixelToControl(256, 640, 1536, 360))
         {
             new TabPage(PixelToControl(0, 0, 1536, 360))
             {
                 new EnvelopeBackgroundPanel(envelopeTimeSlider, PixelToControl(0, 0, 1536, 360), levelGraphLine, ToSubLine(balanceGraphLine), ToSubLine(pitchGraphLine))
                 {
-                    new SyncedVerticalSliderList(envelopeTimeSlider, envelopeLevelParameters, PixelToControl(24, 0, 1512, 360), PixelToTexture(1324, 1344, 60, 60)),
+                    new SyncedVerticalSliderList(envelopeTimeSlider, envelopeLevelParameters, PixelToControl(24, 0, 1512, 320), PixelToTexture(1324, 1344, 60, 60)),
                 },
             },
             new TabPage(PixelToControl(0, 0, 1536, 360))
             {
                 new EnvelopeBackgroundPanel(envelopeTimeSlider, PixelToControl(0, 0, 1536, 360), balanceGraphLine, ToSubLine(levelGraphLine), ToSubLine(pitchGraphLine))
                 {
-                    new SyncedVerticalSliderList(envelopeTimeSlider, elvelopeBalanceParameters, PixelToControl(24, 0, 1512, 360), PixelToTexture(1324, 1404, 60, 60), model.Envelope.InitialBalanceParameter),
+                    new SyncedVerticalSliderList(envelopeTimeSlider, elvelopeBalanceParameters, PixelToControl(24, 0, 1512, 320), PixelToTexture(1324, 1404, 60, 60), model.Envelope.InitialBalanceParameter, envelopeBalanceEnableParameters),
+                    new EnvelopeEnableToggleList(envelopeTimeSlider, envelopeBalanceLineEnableParameters, PixelToControl(24, 320, 1512, 40), EnableOffTexture, BalanceEnableOnTexture),
                 },
             },
             new TabPage(PixelToControl(0, 0, 1536, 360))
             {
                 new EnvelopeBackgroundPanel(envelopeTimeSlider, PixelToControl(0, 0, 1536, 360), pitchGraphLine, ToSubLine(levelGraphLine), ToSubLine(balanceGraphLine))
                 {
-                    new SyncedVerticalSliderList(envelopeTimeSlider, elvelopePitchParameters, PixelToControl(24, 0, 1512, 360), PixelToTexture(1324, 1464, 60, 60), model.Envelope.InitialPitchParameter),
+                    new SyncedVerticalSliderList(envelopeTimeSlider, elvelopePitchParameters, PixelToControl(24, 0, 1512, 320), PixelToTexture(1324, 1464, 60, 60), model.Envelope.InitialPitchParameter, envelopePitchEnableParameters),
+                    new EnvelopeEnableToggleList(envelopeTimeSlider, envelopePitchLineEnableParameters, PixelToControl(24, 320, 1512, 40), EnableOffTexture, PitchEnableOnTexture),
                 },
             },
         };

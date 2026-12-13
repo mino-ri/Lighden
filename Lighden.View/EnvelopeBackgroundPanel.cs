@@ -8,8 +8,12 @@ namespace Lighden.View;
 /// 左の縦線から順に、各縦線上の頂点の高さを表すパラメーター。null の頂点は高さ 0 として扱う。
 /// 要素数は <see cref="ChainedHorizontalSlider.SliderCount"/> + 1 である必要がある。
 /// </param>
+/// <param name="EnableParameters">
+/// 左の縦線から順に、各縦線上の頂点の有効・無効を表すパラメーター。null の頂点は常に有効として扱う。
+/// 無効な頂点の高さは直前の頂点と同じになる。要素数は <paramref name="Parameters"/> と同じである必要がある。
+/// </param>
 /// <param name="Color">線の色。</param>
-internal sealed record EnvelopeGraphLine(AudioParameter?[] Parameters, Vector4 Color);
+internal sealed record EnvelopeGraphLine(AudioParameter?[] Parameters, BoolAudioParameter?[] EnableParameters, Vector4 Color);
 
 /// <summary>
 /// エンベロープの縦線・ループ区間・折れ線を背景として描画するパネル。
@@ -17,6 +21,7 @@ internal sealed record EnvelopeGraphLine(AudioParameter?[] Parameters, Vector4 C
 /// <see cref="ChainedHorizontalSlider.XOffset"/> だけ左のツマミ位置に固定され、
 /// n 本目 (n ≥ 1) の縦線は n - 1 番目のツマミの横位置に同期します。
 /// 子コントロールの再描画要求は、背景を含むこのパネル全体の再描画要求に置き換えられます。
+/// 縦線とループ区間はパネルの下端まで描画し、折れ線は下端の Enable トグルボタン列を除いた領域に描画します。
 /// </summary>
 internal sealed class EnvelopeBackgroundPanel : Panel
 {
@@ -24,6 +29,7 @@ internal sealed class EnvelopeBackgroundPanel : Panel
     private const int VerticalLinePixelOffset = 28;
     private const int VerticalLinePixelWidth = 4;
     private const int GraphLinePixelThickness = 8;
+    private const int EnableToggleAreaPixelHeight = 40;
     private const int LoopStartLineIndex = 2;
     private const int LoopEndLineIndex = 3;
     private static readonly Vector4 VerticalLineColor = new(184f / 255f, 184f / 255f, 184f / 255f, 1f);
@@ -46,13 +52,17 @@ internal sealed class EnvelopeBackgroundPanel : Panel
     {
         var lineCount = horizontalSlider.SliderCount + 1;
         _graphLines = [.. subLines, mainLine];
-        if (_graphLines.Any(line => line.Parameters.Length != lineCount))
+        if (_graphLines.Any(line => line.Parameters.Length != lineCount || line.EnableParameters.Length != lineCount))
         {
             throw new ArgumentException("The number of parameters of each line must be the slider count of the horizontal slider plus one.", nameof(mainLine));
         }
 
         _horizontalSlider = horizontalSlider;
-        _parameterIds = [.. _graphLines.SelectMany(line => line.Parameters).OfType<AudioParameter>().Select(p => p.ParameterId)];
+        _parameterIds =
+        [
+            .. _graphLines.SelectMany(line => line.Parameters).OfType<AudioParameter>().Select(p => p.ParameterId),
+            .. _graphLines.SelectMany(line => line.EnableParameters).OfType<BoolAudioParameter>().Select(p => p.ParameterId),
+        ];
         _lineKnobLefts = new float[lineCount];
         _graphPoints = new PointF[lineCount];
     }
@@ -93,13 +103,18 @@ internal sealed class EnvelopeBackgroundPanel : Panel
 
         var knobCenterX = KnobPixelSize / 2f / PixelControlWidth;
         var knobCenterY = KnobPixelSize / 2f / PixelControlHeight;
-        var motionHeight = GlobalRect.Height - KnobPixelSize / PixelControlHeight;
+        var motionHeight = GlobalRect.Height - (EnableToggleAreaPixelHeight + KnobPixelSize) / PixelControlHeight;
         var thickness = GraphLinePixelThickness / PixelControlHeight;
         foreach (var graphLine in _graphLines)
         {
+            var value = 0f;
             for (var i = 0; i < _graphPoints.Length; i++)
             {
-                var value = graphLine.Parameters[i] is IAudioParameter parameter ? (float)parameter.NormalizedValue : 0f;
+                if (graphLine.EnableParameters[i] is not { Value: false })
+                {
+                    value = graphLine.Parameters[i] is IAudioParameter parameter ? (float)parameter.NormalizedValue : 0f;
+                }
+
                 // 値が大きいほど上に表示する
                 _graphPoints[i] = new PointF(_lineKnobLefts[i] + knobCenterX, top + knobCenterY + (1f - value) * motionHeight);
             }

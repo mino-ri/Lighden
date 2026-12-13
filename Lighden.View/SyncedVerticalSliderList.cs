@@ -8,6 +8,7 @@ namespace Lighden.View;
 /// そのコントロール内での横位置と同期します。
 /// 先頭パラメーターを指定した場合、0 番目のスライダーの <see cref="ChainedHorizontalSlider.XOffset"/> だけ左に、
 /// 位置が固定された「-1 番目」のスライダーが追加され、コントロールの範囲もその分だけ左に広がります。
+/// Enable パラメーターが無効を示すスライダーは表示せず、操作も受け付けません。
 /// </summary>
 internal class SyncedVerticalSliderList : Control
 {
@@ -18,6 +19,8 @@ internal class SyncedVerticalSliderList : Control
     private readonly float _horizontalOriginX;
     /// <summary>「-1 番目」のスライダーを含む、左から順に並ぶスライダーのパラメーター。</summary>
     private readonly AudioParameter[] _parameters;
+    /// <summary><see cref="_parameters"/> の各スライダーの Enable パラメーター。null のスライダーは常に有効。</summary>
+    private readonly BoolAudioParameter?[] _enableParameters;
     private readonly HashSet<uint> _parameterIds;
     private readonly int[] _stepCounts;
     private readonly RectF _knobTexture;
@@ -34,8 +37,12 @@ internal class SyncedVerticalSliderList : Control
     /// <param name="rect">「-1 番目」のスライダーを除いたスライダー群の、親コントロール内での位置。全スライダーの高さはこれと同じになる。</param>
     /// <param name="knobTexture">ツマミの画像の切り取り範囲。</param>
     /// <param name="leadingParameter">「-1 番目」のスライダーのパラメーター。null なら「-1 番目」のスライダーは置かない。</param>
+    /// <param name="enableParameters">
+    /// <paramref name="parameters"/> の各スライダーの Enable パラメーター。null のスライダーは常に有効。
+    /// null を指定すると全スライダーが常に有効になる。要素数は <paramref name="parameters"/> と同じである必要がある。
+    /// </param>
     /// <param name="yDragFactor">マウスの縦方向の移動量に対する、正規化された値の変化量の比。</param>
-    public SyncedVerticalSliderList(ChainedHorizontalSlider horizontalSlider, AudioParameter[] parameters, RectF rect, RectF knobTexture, AudioParameter? leadingParameter = null, double yDragFactor = -3.5)
+    public SyncedVerticalSliderList(ChainedHorizontalSlider horizontalSlider, AudioParameter[] parameters, RectF rect, RectF knobTexture, AudioParameter? leadingParameter = null, BoolAudioParameter?[]? enableParameters = null, double yDragFactor = -3.5)
         : base(CalculateWholeRect(rect, leadingParameter is null ? 0f : horizontalSlider.XOffset))
     {
         if (parameters.Length > horizontalSlider.SliderCount)
@@ -43,11 +50,22 @@ internal class SyncedVerticalSliderList : Control
             throw new ArgumentException("The number of parameters must not exceed the slider count of the horizontal slider.", nameof(parameters));
         }
 
+        enableParameters ??= new BoolAudioParameter?[parameters.Length];
+        if (enableParameters.Length != parameters.Length)
+        {
+            throw new ArgumentException("The number of enable parameters must be the same as the number of parameters.", nameof(enableParameters));
+        }
+
         _horizontalSlider = horizontalSlider;
         _leadingSliderCount = leadingParameter is null ? 0 : 1;
         _horizontalOriginX = leadingParameter is null ? 0f : horizontalSlider.XOffset;
         _parameters = leadingParameter is null ? parameters : [leadingParameter, .. parameters];
-        _parameterIds = [.. _parameters.Select(p => p.ParameterId)];
+        _enableParameters = leadingParameter is null ? enableParameters : [null, .. enableParameters];
+        _parameterIds =
+        [
+            .. _parameters.Select(p => p.ParameterId),
+            .. _enableParameters.OfType<BoolAudioParameter>().Select(p => p.ParameterId),
+        ];
         _stepCounts = [.. _parameters.Select(p => p.ParameterInfo.StepCount == 0 ? 128 : p.ParameterInfo.StepCount)];
         _knobTexture = knobTexture;
         _knobSize = TextureToControl(knobTexture.Size);
@@ -70,7 +88,9 @@ internal class SyncedVerticalSliderList : Control
         }
     }
 
-    /// <summary>指定した点を含むスライダーのインデックスを求めます。見つからなければ -1 を返します。</summary>
+    private bool IsEnabled(int index) => _enableParameters[index] is not { Value: false };
+
+    /// <summary>指定した点を含む有効なスライダーのインデックスを求めます。見つからなければ -1 を返します。</summary>
     private int FindSliderIndex(PointF point)
     {
         RecalculatePositions();
@@ -78,7 +98,8 @@ internal class SyncedVerticalSliderList : Control
         // スライダーが重なる場合は後から描画される右側を優先する
         for (var i = _parameters.Length - 1; i >= 0; i--)
         {
-            if (_knobLefts[i] <= point.X && point.X <= _knobLefts[i] + _knobSize.Width
+            if (IsEnabled(i)
+                && _knobLefts[i] <= point.X && point.X <= _knobLefts[i] + _knobSize.Width
                 && 0f <= point.Y && point.Y <= Rect.Height)
             {
                 return i;
@@ -161,6 +182,8 @@ internal class SyncedVerticalSliderList : Control
 
         for (var i = 0; i < _parameters.Length; i++)
         {
+            if (!IsEnabled(i)) continue;
+
             // 値が大きいほど上に表示する
             var knobTop = (float)(1.0 - ((IAudioParameter)_parameters[i]).NormalizedValue) * _motionHeight;
             var knobRect = new RectF(
