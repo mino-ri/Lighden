@@ -77,19 +77,6 @@ try
         canvas = LighdenCanvas.Create(form.Handle, new ViewRect { Right = clientSize.Width, Bottom = clientSize.Height }, page);
     };
 
-    form.KeyDown += (_, e) =>
-    {
-        if (e.KeyCode == Keys.Back)
-        {
-            page?.OnKeyDown(' ', VirtualKeyCode.Back, KeyModifier.None);
-        }
-    };
-
-    form.KeyPress += (_, e) =>
-    {
-        page?.OnKeyDown(e.KeyChar, (VirtualKeyCode)e.KeyChar, KeyModifier.None);
-    };
-
     // キャンバスの子ウィンドウが処理しなかった WM_MOUSEWHEEL は親であるフォームへ転送されるため、
     // プラグインのホストと同様にフォームで受け取ってページへ渡す
     form.MouseWheel += (_, e) =>

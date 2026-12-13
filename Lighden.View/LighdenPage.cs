@@ -1,5 +1,3 @@
-using VpBridge;
-
 namespace Lighden.View;
 
 public partial class LighdenPage() : PanelBase<Control>(new RectF(0f, 0f, 1f, 1f)), IControl
@@ -8,20 +6,9 @@ public partial class LighdenPage() : PanelBase<Control>(new RectF(0f, 0f, 1f, 1f
     private PointF _mousePoint;
     private Control? _hovered;
     private Control? _mouseCaptured;
-    private Control? _focused;
     private Control? _dragOvered;
 
     public event Action<IVisual>? RenderRequested;
-
-    public new bool OnKeyDown(char key, VirtualKeyCode keyCode, KeyModifier modifiers)
-    {
-        return _focused?.OnKeyDown(key, keyCode, modifiers) ?? false;
-    }
-
-    public new bool OnKeyUp(char key, VirtualKeyCode keyCode, KeyModifier modifiers)
-    {
-        return _focused?.OnKeyUp(key, keyCode, modifiers) ?? false;
-    }
 
     public void OnLeftButtonDoubleClick(float x, float y)
     {
@@ -35,12 +22,6 @@ public partial class LighdenPage() : PanelBase<Control>(new RectF(0f, 0f, 1f, 1f
         var point = new PointF(x, y);
         _mouseDownPoint = point;
         _mouseCaptured = FindControl(point);
-        if (_mouseCaptured != _focused)
-        {
-            _focused?.OnLostFocus();
-            _focused = null;
-        }
-
         _mouseCaptured?.OnLeftButtonDown(point - _mouseCaptured.GlobalRect.Location);
     }
 
@@ -108,24 +89,6 @@ public partial class LighdenPage() : PanelBase<Control>(new RectF(0f, 0f, 1f, 1f
         OnDragLeave();
         target?.OnDropText(text);
         return target is not null;
-    }
-
-    internal override void Focus(Control control)
-    {
-        if (_focused != control)
-        {
-            _focused?.OnLostFocus();
-            _focused = control;
-        }
-    }
-
-    internal override void Unfocus(Control control)
-    {
-        if (_focused == control)
-        {
-            _focused?.OnLostFocus();
-            _focused = null;
-        }
     }
 
     public bool TryFindParameter(float x, float y, out uint parameterId) => TryFindParameter(new PointF(x, y), out parameterId);

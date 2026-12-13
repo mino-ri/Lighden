@@ -1,5 +1,4 @@
 using System.Runtime.CompilerServices;
-using VpBridge;
 
 namespace Lighden.View;
 
@@ -16,16 +15,8 @@ public abstract class Control(RectF rect) : IVisual
     /// <summary>描画領域全体の中での位置</summary>
     public ref readonly RectF GlobalRect => ref _globalRect;
 
-    internal bool CanCaptureKey { get; init; } = false;
-
-    internal bool IsFocused { get; private set; } = false;
-
     /// <summary>テキストのドロップを受け入れるかどうか。</summary>
     internal virtual bool CanAcceptTextDrop => false;
-
-    internal virtual bool OnKeyDown(char key, VirtualKeyCode keyCode, KeyModifier modifiers) => false;
-
-    internal virtual bool OnKeyUp(char key, VirtualKeyCode keyCode, KeyModifier modifiers) => false;
 
     internal virtual void OnLeftButtonDoubleClick(PointF point) { }
 
@@ -53,25 +44,7 @@ public abstract class Control(RectF rect) : IVisual
 
     internal virtual void OnDropText(string text) { }
 
-    internal virtual void OnLostFocus()
-    {
-        IsFocused = false;
-    }
-
     internal void RequestRender() => Parent?.RequestRender(this);
-
-    internal void Unfocus()
-    {
-        if (!IsFocused) return;
-        IsFocused = false;
-        Parent?.Unfocus(this);
-    }
-
-    internal void Focus()
-    {
-        IsFocused = true;
-        Parent?.Focus(this);
-    }
 
     public abstract void OnParameterChanged(uint parameterId);
 

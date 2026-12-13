@@ -5,10 +5,6 @@ namespace Lighden.View;
 public abstract class PanelBase(RectF rect) : Control(rect)
 {
     internal virtual void RequestRender(Control control) => Parent?.RequestRender(control);
-
-    internal virtual void Focus(Control control) => Parent?.Focus(control);
-
-    internal virtual void Unfocus(Control control) => Parent?.Unfocus(control);
 }
 
 public abstract class PanelBase<T>(RectF rect) : PanelBase(rect), IReadOnlyCollection<T>

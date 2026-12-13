@@ -88,15 +88,10 @@ public class LighdenPluginView(Core.LighdenModel model, Core.SpectrumMonitor spe
         return HResult.FromBool(_page?.OnWheel(distance) ?? false);
     }
 
-    HResult IPlugView.OnKeyDown(char key, VirtualKeyCode keyCode, KeyModifier modifiers)
-    {
-        return HResult.FromBool(_page?.OnKeyDown(key, keyCode, modifiers) ?? false);
-    }
+    // キー入力を受けるコントロールは持たないため、キー操作は常に未処理としてホストに委ねる
+    HResult IPlugView.OnKeyDown(char key, VirtualKeyCode keyCode, KeyModifier modifiers) => HResult.False;
 
-    HResult IPlugView.OnKeyUp(char key, VirtualKeyCode keyCode, KeyModifier modifiers)
-    {
-        return HResult.FromBool(_page?.OnKeyUp(key, keyCode, modifiers) ?? false);
-    }
+    HResult IPlugView.OnKeyUp(char key, VirtualKeyCode keyCode, KeyModifier modifiers) => HResult.False;
 
     HResult IPlugView.GetSize(out ViewRect size)
     {
