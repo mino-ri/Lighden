@@ -1,0 +1,48 @@
+namespace Lighden.View.SnapshotTest.Rendering;
+
+/// <summary>1 ピクセルあたり RGBA 各 8 bit (straight alpha) の画像。</summary>
+public sealed class RgbaImage
+{
+    public const int BytesPerPixel = 4;
+
+    public int Width { get; }
+    public int Height { get; }
+
+    /// <summary>左上から行優先で並べた、R, G, B, A の順のピクセルデータ。</summary>
+    public byte[] Pixels { get; }
+
+    public RgbaImage(int width, int height)
+        : this(width, height, new byte[checked(width * height * BytesPerPixel)])
+    {
+    }
+
+    public RgbaImage(int width, int height, byte[] pixels)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(width);
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(height);
+        if (pixels.Length != width * height * BytesPerPixel)
+        {
+            throw new ArgumentException("The length of pixels does not match the image size.", nameof(pixels));
+        }
+
+        Width = width;
+        Height = height;
+        Pixels = pixels;
+    }
+
+    public Span<byte> GetPixel(int x, int y) => Pixels.AsSpan((y * Width + x) * BytesPerPixel, BytesPerPixel);
+
+    public RgbaImage Clone() => new(Width, Height, (byte[])Pixels.Clone());
+
+    /// <summary>アルファ値を全て不透明にした複製を返します。</summary>
+    public RgbaImage ToOpaque()
+    {
+        var clone = Clone();
+        for (var i = BytesPerPixel - 1; i < clone.Pixels.Length; i += BytesPerPixel)
+        {
+            clone.Pixels[i] = byte.MaxValue;
+        }
+
+        return clone;
+    }
+}
