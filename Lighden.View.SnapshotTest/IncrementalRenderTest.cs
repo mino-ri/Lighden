@@ -1,0 +1,56 @@
+namespace Lighden.View.SnapshotTest;
+
+/// <summary>
+/// 操作のたびに、再描画を要求された部分だけを描き直した結果が、全体を描き直した結果と一致することを確認するテスト。
+/// 一致しない場合は、再描画の要求が漏れているか、要求された部分だけでは正しく描き直せない表示があります。
+/// </summary>
+public static class IncrementalRenderTest
+{
+    public static TheoryData<string, Action<LighdenPageFixture>> Operations => new()
+    {
+        { "TabA", fixture => fixture.Click(140f, 220f) },
+        { "TabB", fixture => fixture.Click(140f, 340f) },
+        { "TabTuning", fixture => fixture.Click(140f, 460f) },
+        { "TabHoverAndLeave", fixture => { fixture.MouseMove(140f, 340f); fixture.RenderUntilIdle(); fixture.MouseMove(1000f, 1250f); } },
+        { "EnvelopeBalance", fixture => fixture.Click(140f, 820f) },
+        { "EnvelopePitch", fixture => fixture.Click(140f, 940f) },
+        { "LoopType", fixture => fixture.Click(1909f, 760f) },
+        { "KnobDrag", fixture => fixture.Drag(352f, 1150f, 352f, 1090f) },
+        { "KnobWheel", fixture => fixture.Wheel(352f, 1150f, 3f) },
+        { "KnobDoubleClick", fixture => { fixture.Drag(352f, 1150f, 352f, 1090f); fixture.RenderUntilIdle(); fixture.DoubleClick(352f, 1150f); } },
+        { "EnvelopeTimeSliderDrag", fixture => fixture.Drag(280f + 24f, 1040f, 280f + 124f, 1040f) },
+        { "EnvelopeLevelSliderDrag", fixture => fixture.Drag(480f, 670f, 480f, 900f) },
+        { "TuningDrop", fixture =>
+            {
+                fixture.Click(140f, 460f);
+                fixture.RenderUntilIdle();
+                fixture.DragOver(352f, 184f);
+                fixture.RenderUntilIdle();
+                fixture.DropText(352f, 184f, "[Tuning]\nnote 60 = 6050");
+            }
+        },
+    };
+
+    [Theory]
+    [MemberData(nameof(Operations))]
+    public static void 操作後の差分描画の結果が全体の描画と一致する(string name, Action<LighdenPageFixture> operate)
+    {
+        using var fixture = new LighdenPageFixture();
+
+        operate(fixture);
+
+        fixture.AssertIncrementalRenderMatchesFullRender("Incremental" + name);
+    }
+
+    [Fact]
+    public static void リサイズすると縦横比8対5に収まる大きさで全体を描き直す()
+    {
+        using var fixture = new LighdenPageFixture();
+
+        fixture.Canvas.Resize(new VpBridge.ViewRect { Right = 900, Bottom = 700 });
+
+        fixture.AssertIncrementalRenderMatchesFullRender("IncrementalResize");
+        Assert.Equal(896, fixture.Canvas.Width);
+        Assert.Equal(560, fixture.Canvas.Height);
+    }
+}

@@ -10,6 +10,7 @@
   <Project Path="Lighden.Core/Lighden.Core.csproj" />
   <Project Path="Lighden.Metadata/Lighden.Metadata.csproj" />
   <Project Path="Lighden.Test/Lighden.Test.csproj" Id="b33d9f40-5349-4e5c-9dcb-cb89530a0edd" />
+  <Project Path="Lighden.View.SnapshotTest/Lighden.View.SnapshotTest.csproj" />
   <Project Path="Lighden.View.Test/Lighden.View.Test.csproj" Id="9267644b-858e-480f-9dd3-f42981557c9f" />
   <Project Path="Lighden.View.Win/Lighden.View.Win.csproj" Id="138e7b77-159c-4356-91df-a4a78d87c7f1" />
   <Project Path="Lighden.View/Lighden.View.csproj" Id="53b08c2d-fadd-4603-bb78-804dc480cfdd" />
