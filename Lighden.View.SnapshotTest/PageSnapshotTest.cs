@@ -12,6 +12,11 @@ public static class PageSnapshotTest
     private const float BTabY = 340f;
     private const float TuningTabY = 460f;
 
+    // A, B タブの右側のタブ切り替え (template / partial / filter) の各ボタンの中心
+    private const float OscillatorTabX = 1913f;
+    private const float TemplateTabY = 100f;
+    private const float FilterTabY = 340f;
+
     // 左下のタブ切り替え (level / A/B / pitch) の各ボタンの中心
     private const float EnvelopeTabX = 140f;
     private const float BalanceTabY = 820f;
@@ -42,6 +47,19 @@ public static class PageSnapshotTest
         using var fixture = new LighdenPageFixture();
 
         fixture.Click(SpectrumTabX, tabY);
+
+        fixture.MatchSnapshot(name);
+    }
+
+    [Theory]
+    [InlineData(TemplateTabY, "TabATemplate")]
+    [InlineData(FilterTabY, "TabAFilter")]
+    public static void タブAの中のタブを切り替える(float tabY, string name)
+    {
+        using var fixture = new LighdenPageFixture();
+        fixture.Click(SpectrumTabX, ATabY);
+
+        fixture.Click(OscillatorTabX, tabY);
 
         fixture.MatchSnapshot(name);
     }
