@@ -289,9 +289,8 @@ internal sealed class FilterControl : Control
                 var newCutoff = RoundToStep(_cutoffParameter, _dragStartCutoff + delta.X / GraphWidth);
                 // 下端付近でハンドルが大きく飛ばないよう、FilterLevel は値ではなくグラフ上の位置で段階に丸める
                 var newLevelGraph = RoundToStep(_levelParameter, _dragStartLevelGraph - delta.Y / GraphHeight);
-                var newLevel = _levelParameter.PlainToNormalized(SpectrumControl.GraphToValue(newLevelGraph));
                 _cutoffParameter.PlainValue = _cutoffParameter.NormalizedToPlain(newCutoff);
-                _levelParameter.PlainValue = _levelParameter.NormalizedToPlain(newLevel);
+                _levelParameter.PlainValue = SpectrumControl.GraphToValue(newLevelGraph);
                 break;
             case Handle.LowCut:
             case Handle.HighCut:
@@ -313,7 +312,7 @@ internal sealed class FilterControl : Control
         var handle = FindHandle(point);
         var isChanged = handle switch
         {
-            Handle.Cutoff => _wheelAccumulator.Apply(_levelParameter, distance),
+            Handle.Cutoff => ApplyLevelWheel(distance),
             Handle.LowCut or Handle.HighCut => _wheelAccumulator.Apply(GetCutParameter(handle), distance),
             _ => false,
         };
@@ -324,6 +323,20 @@ internal sealed class FilterControl : Control
         }
 
         return handle != Handle.None;
+    }
+
+    /// <summary>ホイールの回転量に応じて、FilterLevel をドラッグと同じくグラフ上の位置を基準として増減します。</summary>
+    private bool ApplyLevelWheel(float distance)
+    {
+        var currentGraph = SpectrumControl.ValueToGraph(_unit.FilterLevel);
+        if (!_wheelAccumulator.TryStep(currentGraph, _levelParameter.ParameterInfo.StepCount, distance, out var newGraph)) return false;
+
+        using (_levelParameter.BeginEdit())
+        {
+            _levelParameter.PlainValue = SpectrumControl.GraphToValue(newGraph);
+        }
+
+        return true;
     }
 
     internal override void OnLeftButtonDoubleClick(PointF point)
