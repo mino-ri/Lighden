@@ -9,6 +9,8 @@ public static class IncrementalRenderTest
     public static TheoryData<string, Action<LighdenPageFixture>> Operations => new()
     {
         { "TabA", fixture => fixture.Click(140f, 220f) },
+        { "TabATemplate", fixture => { fixture.Click(140f, 220f); fixture.RenderUntilIdle(); fixture.Click(1913f, 100f); } },
+        { "TabAFilter", fixture => { fixture.Click(140f, 220f); fixture.RenderUntilIdle(); fixture.Click(1913f, 340f); } },
         { "TabB", fixture => fixture.Click(140f, 340f) },
         { "TabTuning", fixture => fixture.Click(140f, 460f) },
         { "TabHoverAndLeave", fixture => { fixture.MouseMove(140f, 340f); fixture.RenderUntilIdle(); fixture.MouseMove(1000f, 1250f); } },
