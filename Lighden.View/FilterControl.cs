@@ -287,8 +287,9 @@ internal sealed class FilterControl : Control
             case Handle.Cutoff:
                 // ハンドルがマウスにそのまま追従するよう、グラフの大きさを値の全範囲に対応させる
                 var newCutoff = RoundToStep(_cutoffParameter, _dragStartCutoff + delta.X / GraphWidth);
-                var newLevelValue = SpectrumControl.GraphToValue(_dragStartLevelGraph - delta.Y / GraphHeight);
-                var newLevel = RoundToStep(_levelParameter, _levelParameter.PlainToNormalized(newLevelValue));
+                // 下端付近でハンドルが大きく飛ばないよう、FilterLevel は値ではなくグラフ上の位置で段階に丸める
+                var newLevelGraph = RoundToStep(_levelParameter, _dragStartLevelGraph - delta.Y / GraphHeight);
+                var newLevel = _levelParameter.PlainToNormalized(SpectrumControl.GraphToValue(newLevelGraph));
                 _cutoffParameter.PlainValue = _cutoffParameter.NormalizedToPlain(newCutoff);
                 _levelParameter.PlainValue = _levelParameter.NormalizedToPlain(newLevel);
                 break;
