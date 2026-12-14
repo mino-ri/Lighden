@@ -153,7 +153,7 @@ public interface IOscillatorUnit
     [VstParameter(1, 48, 0, 96)]
     float FilterCutoff { get; set; }
 
-    [VstParameter(2, 1.0, -1.0, 1.0)]
+    [VstParameter(2, 1.0, 0.0, 1.0)]
     float FilterLevel { get; set; }
 
     [VstParameter(3, 0.0, 0.0, 1.0)]

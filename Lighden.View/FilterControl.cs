@@ -10,7 +10,7 @@ namespace Lighden.View;
 /// 背景にオシレーターのスペクトルを横軸を対数軸として描画し、その上にフィルター特性カーブと 3 つのハンドルを描画します。
 /// 背景のスペクトルは、フィルターによる減衰前のレベルを単色で描画し、その上に減衰後のレベルを交互配色で描画します。
 /// 横軸は倍音番号の対数 (左端が 1 倍音、右端が 256 倍音) で、FilterCutoff の範囲 (0 ～ 8 オクターブ) と一致します。
-/// カットオフハンドルの縦位置は中央が 0 で、上端が FilterLevel の +1、下端が -1 です。
+/// カットオフハンドルの縦位置は上端が FilterLevel の 1、下端が 0 で、背景のスペクトルと同じ縦軸の変換で FilterLevel に対応します。
 /// LowCut / HighCut ハンドルはカットオフハンドルと同じ高さで左右に動くスライダーで、
 /// カットオフハンドルとの中心間の距離が 1 オクターブ分で 0、<see cref="MinCutHandlePixelDistance"/> で 1 となるよう線形に対応します。
 /// グラフの横範囲からはみ出す LowCut / HighCut ハンドルは表示せず、操作も受け付けません。
@@ -78,7 +78,8 @@ internal sealed class FilterControl : Control
     private readonly bool[] _isHandleVisible = new bool[HandleCount];
     private Handle _dragHandle = Handle.None;
     private double _dragStartCutoff;
-    private double _dragStartLevel;
+    /// <summary>ドラッグ開始時の FilterLevel の、背景のスペクトルと同じ縦軸の変換を施した値。</summary>
+    private double _dragStartLevelGraph;
     private double _dragStartCut;
     private WheelAccumulator _wheelAccumulator;
 
@@ -187,8 +188,8 @@ internal sealed class FilterControl : Control
     /// <summary>LowCut / HighCut の値から、カットオフハンドルとの中心間の距離を求めます。</summary>
     private float CutToHandleDistance(float cut) => MaxCutHandleDistance - cut * (MaxCutHandleDistance - MinCutHandleDistance);
 
-    /// <summary>中央を 0、上端を +1、下端を -1 とする値を、このコントロール内での縦位置に変換します。</summary>
-    private float SignedValueToY(float level) => GraphTop + (1f - level) / 2f * GraphHeight;
+    /// <summary>上端を 1、下端を 0 とする値を、背景のスペクトルと同じ縦軸の変換で、このコントロール内での縦位置に変換します。</summary>
+    private float LevelToY(float level) => GraphTop + (float)(1.0 - SpectrumControl.ValueToGraph(level)) * GraphHeight;
 
     private static int GetStepCount(AudioParameter parameter) => parameter.ParameterInfo.StepCount == 0 ? ContinuousStepCount : parameter.ParameterInfo.StepCount;
 
@@ -202,7 +203,7 @@ internal sealed class FilterControl : Control
 
     private void RecalculateHandleCenters()
     {
-        var cutoffCenter = new PointF(OctaveToX(CutoffOctave), SignedValueToY(_unit.FilterLevel));
+        var cutoffCenter = new PointF(OctaveToX(CutoffOctave), LevelToY(_unit.FilterLevel));
         var lowCutX = cutoffCenter.X - CutToHandleDistance(_unit.LowCut);
         var highCutX = cutoffCenter.X + CutToHandleDistance(_unit.HighCut);
 
@@ -246,7 +247,7 @@ internal sealed class FilterControl : Control
         {
             case Handle.Cutoff:
                 _dragStartCutoff = ((IAudioParameter)_cutoffParameter).NormalizedValue;
-                _dragStartLevel = ((IAudioParameter)_levelParameter).NormalizedValue;
+                _dragStartLevelGraph = SpectrumControl.ValueToGraph(_unit.FilterLevel);
                 _model.BeginGroupEdit();
                 _cutoffParameter.BeginEdit();
                 _levelParameter.BeginEdit();
@@ -286,7 +287,8 @@ internal sealed class FilterControl : Control
             case Handle.Cutoff:
                 // ハンドルがマウスにそのまま追従するよう、グラフの大きさを値の全範囲に対応させる
                 var newCutoff = RoundToStep(_cutoffParameter, _dragStartCutoff + delta.X / GraphWidth);
-                var newLevel = RoundToStep(_levelParameter, _dragStartLevel - delta.Y / GraphHeight);
+                var newLevelValue = SpectrumControl.GraphToValue(_dragStartLevelGraph - delta.Y / GraphHeight);
+                var newLevel = RoundToStep(_levelParameter, _levelParameter.PlainToNormalized(newLevelValue));
                 _cutoffParameter.PlainValue = _cutoffParameter.NormalizedToPlain(newCutoff);
                 _levelParameter.PlainValue = _levelParameter.NormalizedToPlain(newLevel);
                 break;
