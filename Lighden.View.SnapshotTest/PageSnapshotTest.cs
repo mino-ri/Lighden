@@ -146,4 +146,33 @@ public static class PageSnapshotTest
 
         fixture.MatchSnapshot("MonitorNoteOn");
     }
+    [Theory]
+    [InlineData(EnvelopLoopType.Straight, 1500, null, "EnvelopeArrowDecay")]
+    [InlineData(EnvelopLoopType.Straight, 4000, 3500, "EnvelopeArrowRelease")]
+    // Sin のループ区間では矢印が正弦波状に動き、区間の 1/4 の時点ではまだ始点寄りにある
+    [InlineData(EnvelopLoopType.Sin, 2250, null, "EnvelopeArrowSinQuarter")]
+    [InlineData(EnvelopLoopType.Sin, 2500, null, "EnvelopeArrowSinHalf")]
+    public static void ノートを受け取るとエンベロープの再生位置に矢印を表示する(EnvelopLoopType loopType, int elapsedMilliseconds, int? noteOffMilliseconds, string name)
+    {
+        // 各区間の長さを 1 秒 (10^(60/20-3)) にする
+        const int OneSecondEnvelopeTime = 60;
+        using var fixture = new LighdenPageFixture();
+        fixture.Model.Envelope.AttackTime = OneSecondEnvelopeTime;
+        fixture.Model.Envelope.DecayTime = OneSecondEnvelopeTime;
+        fixture.Model.Envelope.LoopTime = OneSecondEnvelopeTime;
+        fixture.Model.Envelope.ReleaseTime = OneSecondEnvelopeTime;
+        fixture.Model.Envelope.EnvelopLoopType = loopType;
+        var origin = fixture.TimeProvider.GetTimestamp();
+        var frequency = fixture.TimeProvider.TimestampFrequency;
+
+        fixture.SpectrumMonitor.AddNote(new MidiNote(0, 60, 1f), origin);
+        if (noteOffMilliseconds is { } noteOff)
+        {
+            fixture.SpectrumMonitor.AddNote(new MidiNote(0, 60, MidiNote.OffVelocity), origin + frequency * noteOff / 1000);
+        }
+
+        fixture.TimeProvider.Advance(TimeSpan.FromMilliseconds(elapsedMilliseconds));
+
+        fixture.MatchSnapshot(name);
+    }
 }

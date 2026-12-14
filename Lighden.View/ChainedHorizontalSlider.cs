@@ -64,6 +64,17 @@ internal class ChainedHorizontalSlider : Control
         return _knobLefts[index];
     }
 
+    /// <summary>
+    /// エンベロープのハンドル位置を、描画領域全体の中でのツマミの左端として取得します。
+    /// 0 番目のハンドルは 0 番目のスライダーの左端から <see cref="XOffset"/> だけ左に固定され、
+    /// n 番目 (n ≥ 1) のハンドルは n - 1 番目のツマミの位置になります。
+    /// </summary>
+    /// <param name="index">0 以上 <see cref="SliderCount"/> 以下のハンドルのインデックス。</param>
+    internal float GetGlobalHandleLeft(int index)
+    {
+        return index == 0 ? GlobalRect.Left - _xOffset : GlobalRect.Left + GetKnobLeft(index - 1);
+    }
+
     /// <summary>各ツマミの左端を、コントロール内の座標で再計算します。</summary>
     private void RecalculatePositions()
     {

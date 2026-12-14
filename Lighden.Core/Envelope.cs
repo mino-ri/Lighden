@@ -26,6 +26,12 @@ internal struct Envelope(EnvelopeConfig config, EnvelopePointConfig pointConfig)
     public double Value;
     public EnvelopeState State = EnvelopeState.NoteOff;
 
+    /// <summary>現在の状態の区間内での進行度。0 以上 1 以下。</summary>
+    public readonly double Phase => _phase;
+
+    /// <summary>ループ区間で値の補間に使う進行度。Sin のループでは <see cref="Phase"/> を正弦波状に変換した値になる。</summary>
+    public readonly double LoopValuePhase => _config.LoopType == EnvelopLoopType.Sin ? MathT.TriToSin((float)(_phase * 2.0 - 1.0)) * 0.5 + 0.5 : _phase;
+
     [AudioTiming]
     public VoiceEvent Tick(bool noteOn)
     {
@@ -182,8 +188,7 @@ internal struct Envelope(EnvelopeConfig config, EnvelopePointConfig pointConfig)
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private void TickInLoop()
     {
-        var phase = _config.LoopType == EnvelopLoopType.Sin ? MathT.TriToSin((float)(_phase * 2.0 - 1.0)) * 0.5 + 0.5 : _phase;
-        Value = _envValue.Render(phase);
+        Value = _envValue.Render(LoopValuePhase);
     }
 }
 

@@ -111,6 +111,32 @@ public class SpectrumMonitor
         }
     }
 
+    /// <summary>
+    /// 指定した時刻の、最新1ノートのレベルエンベロープの進行位置を求めます。
+    /// 整数部はエンベロープの区間 (0: Attack, 1: Decay, 2: Loop, 3: Release) を、小数部は区間内の進行度を表します。
+    /// Sin のループ区間では、進行度はエンベロープの値と同様に正弦波状に変化します。
+    /// </summary>
+    /// <param name="timestamp">算出する時刻を表す、<see cref="Stopwatch.GetTimestamp"/> で得たタイムスタンプ。</param>
+    /// <returns>0 以上 4 以下の進行位置。音が鳴っていない場合は <see langword="null"/>。</returns>
+    [EventTiming]
+    public double? GetEnvelopePosition(long timestamp)
+    {
+        lock (_lock)
+        {
+            AdvanceTo(timestamp);
+
+            ref readonly var level = ref _envelopes[_glideConfig.Polyphony ? _container.Selector.LatestIndex : 0].Level;
+            return level.State switch
+            {
+                EnvelopeState.Attack or EnvelopeState.Reattack => level.Phase,
+                EnvelopeState.Decay => 1.0 + level.Phase,
+                EnvelopeState.Loop or EnvelopeState.LoopBack => 2.0 + level.LoopValuePhase,
+                EnvelopeState.Release => 3.0 + level.Phase,
+                _ => null,
+            };
+        }
+    }
+
     [EventTiming]
     private void AdvanceTo(long timestamp)
     {
