@@ -41,8 +41,10 @@ internal sealed class FilterControl : Control
     /// <summary><see cref="IDrawingContext.DrawPolyline"/> 1 回で描画できる頂点数の上限。</summary>
     private const int PolylineChunkPointCount = 16;
     private const int CurvePixelThickness = 6;
-    // 連続値パラメーターのドラッグは、他のスライダーと同じく 128 段階に丸める
-    private const int ContinuousStepCount = 128;
+    // 連続値パラメーターのドラッグは、稼働範囲が広いためコントロールごとに丸め範囲を変える
+    private const int ContinuousStepCountCutoff = 512;
+    private const int ContinuousStepCountLevel = 256;
+    private const int ContinuousStepCountCut = 128;
 
     private readonly LighdenModel _model;
     private readonly AudioParameter _cutoffParameter;
@@ -198,11 +200,11 @@ internal sealed class FilterControl : Control
     /// <summary>FilterLevel を、このコントロール内での縦位置に変換します。</summary>
     private float LevelToY(float level) => GraphTop + (float)(1.0 - LevelToGraph(level)) * GraphHeight;
 
-    private static int GetStepCount(AudioParameter parameter) => parameter.ParameterInfo.StepCount == 0 ? ContinuousStepCount : parameter.ParameterInfo.StepCount;
+    private static int GetStepCount(AudioParameter parameter, int continuousStepCount) => parameter.ParameterInfo.StepCount == 0 ? continuousStepCount : parameter.ParameterInfo.StepCount;
 
-    private static double RoundToStep(AudioParameter parameter, double normalizedValue)
+    private static double RoundToStep(AudioParameter parameter, double normalizedValue, int continuousStepCount)
     {
-        var stepCount = GetStepCount(parameter);
+        var stepCount = GetStepCount(parameter, continuousStepCount);
         return Math.Round(Math.Clamp(normalizedValue, 0.0, 1.0) * stepCount) / stepCount;
     }
 
@@ -293,9 +295,9 @@ internal sealed class FilterControl : Control
         {
             case Handle.Cutoff:
                 // ハンドルがマウスにそのまま追従するよう、グラフの大きさを値の全範囲に対応させる
-                var newCutoff = RoundToStep(_cutoffParameter, _dragStartCutoff + delta.X / GraphWidth);
+                var newCutoff = RoundToStep(_cutoffParameter, _dragStartCutoff + delta.X / GraphWidth, ContinuousStepCountCutoff);
                 // 下端付近でハンドルが大きく飛ばないよう、FilterLevel は値ではなくグラフ上の位置で段階に丸める
-                var newLevelGraph = RoundToStep(_levelParameter, _dragStartLevelGraph - delta.Y / GraphHeight);
+                var newLevelGraph = RoundToStep(_levelParameter, _dragStartLevelGraph - delta.Y / GraphHeight, ContinuousStepCountLevel);
                 _cutoffParameter.PlainValue = _cutoffParameter.NormalizedToPlain(newCutoff);
                 _levelParameter.PlainValue = GraphToLevel(newLevelGraph);
                 break;
@@ -304,7 +306,7 @@ internal sealed class FilterControl : Control
                 var parameter = GetCutParameter(_dragHandle);
                 // ハンドルがマウスにそのまま追従するよう、カットオフハンドルに近づく向きの移動量を値の変化量に換算する
                 var towardCutoff = _dragHandle == Handle.LowCut ? delta.X : -delta.X;
-                var newCut = RoundToStep(parameter, _dragStartCut + towardCutoff * 8f);
+                var newCut = RoundToStep(parameter, _dragStartCut + towardCutoff * 8f, ContinuousStepCountCut);
                 parameter.PlainValue = parameter.NormalizedToPlain(newCut);
                 break;
             default:
