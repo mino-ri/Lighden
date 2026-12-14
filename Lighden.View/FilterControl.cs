@@ -10,7 +10,7 @@ namespace Lighden.View;
 /// 背景にオシレーターのスペクトルを横軸を対数軸として描画し、その上にフィルター特性カーブと 3 つのハンドルを描画します。
 /// 背景のスペクトルは、フィルターによる減衰前のレベルを単色で描画し、その上に減衰後のレベルを交互配色で描画します。
 /// 横軸は倍音番号の対数 (左端が 1 倍音、右端が 256 倍音) で、FilterCutoff の範囲 (0 ～ 8 オクターブ) と一致します。
-/// カットオフハンドルの縦位置は上端が FilterLevel の 1、下端が 0 で、背景のスペクトルと同じ縦軸の変換で FilterLevel に対応します。
+/// カットオフハンドルの縦位置は上端が FilterLevel の 0、下端が 1 で、背景のスペクトルと同じ縦軸の変換を上下反転して FilterLevel に対応します。
 /// LowCut / HighCut ハンドルはカットオフハンドルと同じ高さで左右に動くスライダーで、
 /// カットオフハンドルとの中心間の距離が 1 オクターブ分で 0、<see cref="MinCutHandlePixelDistance"/> で 1 となるよう線形に対応します。
 /// グラフの横範囲からはみ出す LowCut / HighCut ハンドルは表示せず、操作も受け付けません。
@@ -188,8 +188,8 @@ internal sealed class FilterControl : Control
     /// <summary>LowCut / HighCut の値から、カットオフハンドルとの中心間の距離を求めます。</summary>
     private float CutToHandleDistance(float cut) => MaxCutHandleDistance - cut * (MaxCutHandleDistance - MinCutHandleDistance);
 
-    /// <summary>上端を 1、下端を 0 とする値を、背景のスペクトルと同じ縦軸の変換で、このコントロール内での縦位置に変換します。</summary>
-    private float LevelToY(float level) => GraphTop + (float)(1.0 - SpectrumControl.ValueToGraph(level)) * GraphHeight;
+    /// <summary>上端を 0、下端を 1 とする FilterLevel を、背景のスペクトルと同じ縦軸の変換を上下反転して、このコントロール内での縦位置に変換します。</summary>
+    private float LevelToY(float level) => GraphTop + (float)SpectrumControl.ValueToGraph(level) * GraphHeight;
 
     private static int GetStepCount(AudioParameter parameter) => parameter.ParameterInfo.StepCount == 0 ? ContinuousStepCount : parameter.ParameterInfo.StepCount;
 
@@ -288,7 +288,7 @@ internal sealed class FilterControl : Control
                 // ハンドルがマウスにそのまま追従するよう、グラフの大きさを値の全範囲に対応させる
                 var newCutoff = RoundToStep(_cutoffParameter, _dragStartCutoff + delta.X / GraphWidth);
                 // 下端付近でハンドルが大きく飛ばないよう、FilterLevel は値ではなくグラフ上の位置で段階に丸める
-                var newLevelGraph = RoundToStep(_levelParameter, _dragStartLevelGraph - delta.Y / GraphHeight);
+                var newLevelGraph = RoundToStep(_levelParameter, _dragStartLevelGraph + delta.Y / GraphHeight);
                 _cutoffParameter.PlainValue = _cutoffParameter.NormalizedToPlain(newCutoff);
                 _levelParameter.PlainValue = SpectrumControl.GraphToValue(newLevelGraph);
                 break;
@@ -325,11 +325,11 @@ internal sealed class FilterControl : Control
         return handle != Handle.None;
     }
 
-    /// <summary>ホイールの回転量に応じて、FilterLevel をドラッグと同じくグラフ上の位置を基準として増減します。</summary>
+    /// <summary>ホイールの回転量に応じて、FilterLevel をドラッグと同じくグラフ上の位置を基準として増減します。上方向の回転でハンドルが上に動き、FilterLevel は減少します。</summary>
     private bool ApplyLevelWheel(float distance)
     {
         var currentGraph = SpectrumControl.ValueToGraph(_unit.FilterLevel);
-        if (!_wheelAccumulator.TryStep(currentGraph, _levelParameter.ParameterInfo.StepCount, distance, out var newGraph)) return false;
+        if (!_wheelAccumulator.TryStep(currentGraph, _levelParameter.ParameterInfo.StepCount, -distance, out var newGraph)) return false;
 
         using (_levelParameter.BeginEdit())
         {
