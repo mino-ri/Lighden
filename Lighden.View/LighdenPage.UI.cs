@@ -60,7 +60,8 @@ public partial class LighdenPage
         };
     }
 
-    public static LighdenPage Create(LighdenModel model, SpectrumMonitor spectrumMonitor, TemplateSettings templateSettingsA, TemplateSettings templateSettingsB)
+    /// <param name="timeProvider">スペクトルモニターの表示時刻を得るための時刻源。省略した場合は <see cref="TimeProvider.System"/> を使います。</param>
+    public static LighdenPage Create(LighdenModel model, SpectrumMonitor spectrumMonitor, TemplateSettings templateSettingsA, TemplateSettings templateSettingsB, TimeProvider? timeProvider = null)
     {
         AudioParameter[] envelopeTimeParameters = [model.Envelope.AttackTimeParameter, model.Envelope.DecayTimeParameter, model.Envelope.LoopTimeParameter, model.Envelope.ReleaseTimeParameter];
         AudioParameter[] envelopeLevelParameters = [model.Envelope.AttackLevelParameter, model.Envelope.SustainLevelParameter, model.Envelope.LoopLevelParameter];
@@ -111,7 +112,7 @@ public partial class LighdenPage
         {
             new TabPage(PixelToControl(0, 0, 1776, 480))
             {
-                new SpectrumMonitorControl(spectrumMonitor, PixelToControl(0, 0, 1536, 480), OEvenColor, OOddColor),
+                new SpectrumMonitorControl(spectrumMonitor, timeProvider ?? TimeProvider.System, PixelToControl(0, 0, 1536, 480), OEvenColor, OOddColor),
             },
             new TabPage(PixelToControl(0, 0, 1776, 480))
             {
