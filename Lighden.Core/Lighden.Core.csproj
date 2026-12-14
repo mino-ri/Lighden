@@ -13,8 +13,8 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="VpBridge" Version="1.0.0" />
-    <PackageReference Include="VpBridge.ModelGenerator" Version="1.0.0" PrivateAssets="all" />
+    <PackageReference Include="VpBridge" Version="1.0.1" />
+    <PackageReference Include="VpBridge.ModelGenerator" Version="1.0.1" PrivateAssets="all" />
   </ItemGroup>
 
   <ItemGroup>
