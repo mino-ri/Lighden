@@ -11,8 +11,8 @@ public partial class LighdenPage
     private static RectF BalanceEnableOnTexture => PixelToTexture(1924, 1384, 60, 40);
     private static RectF PitchEnableOnTexture => PixelToTexture(1924, 1424, 60, 40);
     private static RectF TuningUnconfiguredTexture => PixelToTexture(1144, 1644, 120, 120);
-    private static RectF TuningConfiguredTexture => PixelToTexture(1144, 1644, 120, 120);
-    private static RectF TuningDragOverTexture => PixelToTexture(1144, 1644, 120, 120);
+    private static RectF TuningConfiguredTexture => PixelToTexture(694, 1884, 120, 120);
+    private static RectF TuningDragOverTexture => PixelToTexture(694, 1764, 120, 120);
     private static readonly Vector4 OEvenColor = new(48f / 255f, 158f / 255f, 178f / 255f, 1f);
     private static readonly Vector4 OOddColor = new(54f / 255f, 177f / 255f, 202f / 255f, 1f);
     private static readonly Vector4 AEvenColor = new(219f / 255f, 135f / 255f, 8f / 255f, 1f);
