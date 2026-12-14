@@ -194,6 +194,20 @@ public static class SpectrumMonitorTest
         Assert.Equal(2.75, monitor.GetEnvelopePosition(Milliseconds(3250))!.Value, EnvelopeTimingTolerance);
     }
 
+    [Theory]
+    // 2 + (sin(π/2 · (2p - 1)) + 1) / 2 (p はループ区間内の経過時間の比)
+    [InlineData(2250, 2.0 + 0.1464466)]
+    [InlineData(2500, 2.5)]
+    [InlineData(3250, 2.0 + 0.8535534)]
+    public static void GetEnvelopePosition_サインのループでは正弦波状に動く(int milliseconds, double expected)
+    {
+        var monitor = new SpectrumMonitor(CreateOneSecondSectionModel(EnvelopLoopType.Sin), 0);
+
+        monitor.AddNote(NoteOn(60), Milliseconds(0));
+
+        Assert.Equal(expected, monitor.GetEnvelopePosition(Milliseconds(milliseconds))!.Value, EnvelopeTimingTolerance);
+    }
+
     [Fact]
     public static void GetEnvelopePosition_ノートオフ後はリリース区間になりリリースが終わるとnullになる()
     {
