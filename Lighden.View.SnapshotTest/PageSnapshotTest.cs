@@ -146,4 +146,29 @@ public static class PageSnapshotTest
 
         fixture.MatchSnapshot("MonitorNoteOn");
     }
+    [Theory]
+    [InlineData(1500, null, "EnvelopeArrowDecay")]
+    [InlineData(4000, 3500, "EnvelopeArrowRelease")]
+    public static void ノートを受け取るとエンベロープの再生位置に矢印を表示する(int elapsedMilliseconds, int? noteOffMilliseconds, string name)
+    {
+        // 各区間の長さを 1 秒 (10^(60/20-3)) にする
+        const int OneSecondEnvelopeTime = 60;
+        using var fixture = new LighdenPageFixture();
+        fixture.Model.Envelope.AttackTime = OneSecondEnvelopeTime;
+        fixture.Model.Envelope.DecayTime = OneSecondEnvelopeTime;
+        fixture.Model.Envelope.LoopTime = OneSecondEnvelopeTime;
+        fixture.Model.Envelope.ReleaseTime = OneSecondEnvelopeTime;
+        var origin = fixture.TimeProvider.GetTimestamp();
+        var frequency = fixture.TimeProvider.TimestampFrequency;
+
+        fixture.SpectrumMonitor.AddNote(new MidiNote(0, 60, 1f), origin);
+        if (noteOffMilliseconds is { } noteOff)
+        {
+            fixture.SpectrumMonitor.AddNote(new MidiNote(0, 60, MidiNote.OffVelocity), origin + frequency * noteOff / 1000);
+        }
+
+        fixture.TimeProvider.Advance(TimeSpan.FromMilliseconds(elapsedMilliseconds));
+
+        fixture.MatchSnapshot(name);
+    }
 }

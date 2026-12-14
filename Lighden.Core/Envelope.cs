@@ -26,6 +26,9 @@ internal struct Envelope(EnvelopeConfig config, EnvelopePointConfig pointConfig)
     public double Value;
     public EnvelopeState State = EnvelopeState.NoteOff;
 
+    /// <summary>現在の状態の区間内での進行度。0 以上 1 以下。</summary>
+    public readonly double Phase => _phase;
+
     [AudioTiming]
     public VoiceEvent Tick(bool noteOn)
     {

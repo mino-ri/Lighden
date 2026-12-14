@@ -127,11 +127,9 @@ internal sealed class EnvelopeBackgroundPanel : Panel
 
     private void RecalculateLineKnobLefts()
     {
-        var sliderLeft = _horizontalSlider.GlobalRect.Left;
-        _lineKnobLefts[0] = sliderLeft - _horizontalSlider.XOffset;
-        for (var i = 1; i < _lineKnobLefts.Length; i++)
+        for (var i = 0; i < _lineKnobLefts.Length; i++)
         {
-            _lineKnobLefts[i] = sliderLeft + _horizontalSlider.GetKnobLeft(i - 1);
+            _lineKnobLefts[i] = _horizontalSlider.GetGlobalHandleLeft(i);
         }
     }
 }

@@ -65,9 +65,10 @@ public partial class LighdenPage
         return partialTabPanel;
     }
 
-    /// <param name="timeProvider">スペクトルモニターの表示時刻を得るための時刻源。省略した場合は <see cref="TimeProvider.System"/> を使います。</param>
+    /// <param name="timeProvider">スペクトルモニターとエンベロープの再生位置の表示時刻を得るための時刻源。省略した場合は <see cref="TimeProvider.System"/> を使います。</param>
     public static LighdenPage Create(LighdenModel model, SpectrumMonitor spectrumMonitor, TemplateSettings templateSettingsA, TemplateSettings templateSettingsB, TimeProvider? timeProvider = null)
     {
+        timeProvider ??= TimeProvider.System;
         AudioParameter[] envelopeTimeParameters = [model.Envelope.AttackTimeParameter, model.Envelope.DecayTimeParameter, model.Envelope.LoopTimeParameter, model.Envelope.ReleaseTimeParameter];
         AudioParameter[] envelopeLevelParameters = [model.Envelope.AttackLevelParameter, model.Envelope.SustainLevelParameter, model.Envelope.LoopLevelParameter];
         AudioParameter[] elvelopeBalanceParameters = [model.Envelope.AttackBalanceParameter, model.Envelope.SustainBalanceParameter, model.Envelope.LoopBalanceParameter, model.Envelope.ReleaseBalanceParameter];
@@ -97,7 +98,7 @@ public partial class LighdenPage
         {
             new TabPage(PixelToControl(0, 0, 1776, 480))
             {
-                new SpectrumMonitorControl(spectrumMonitor, timeProvider ?? TimeProvider.System, PixelToControl(0, 0, 1536, 480), OEvenColor, OOddColor),
+                new SpectrumMonitorControl(spectrumMonitor, timeProvider, PixelToControl(0, 0, 1536, 480), OEvenColor, OOddColor),
             },
             new TabPage(PixelToControl(0, 0, 1776, 480))
             {
@@ -160,6 +161,7 @@ public partial class LighdenPage
             // エンベロープパネル
             envelopePanel,
             envelopeTimeSlider,
+            new EnvelopePositionArrow(spectrumMonitor, timeProvider, envelopeTimeSlider, PixelToControl(256, 600, 1536, 40), PixelToTexture(1984, 1524, 60, 40)),
             new TabSwitcher(envelopePanel, PixelToControl(32, 640, 216, 360), null, PixelToTexture(1124, 1284, 216, 360), PixelToTexture(1342, 1284, 216, 360)),
             new Switcher(model.Envelope.EnvelopLoopTypeParameter, PixelToControl(1819, 640, 180, 360), null, PixelToTexture(1564, 1284, 180, 360), PixelToTexture(1744, 1284, 180, 360)),
         ];
