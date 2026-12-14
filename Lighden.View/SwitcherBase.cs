@@ -1,26 +1,41 @@
 namespace Lighden.View;
 
-internal abstract class SwitcherBase<T>(T data, int buttonCount, RectF control, RectF? baseTexture, RectF hoveredTexture, RectF activeTexture) : Control<T>(data, control)
+internal abstract class SwitcherBase<T>(T data, int buttonCount, RectF control, RectF? baseTexture, RectF hoveredTexture, RectF activeTexture, bool isHorizontal) : Control<T>(data, control)
 {
     private readonly RectF _hoveredTexture = hoveredTexture;
     private readonly RectF _activeTexture = activeTexture;
     private readonly RectF _baseTexture = baseTexture ?? default;
     private readonly bool _hasBaseTexture = baseTexture.HasValue;
     private readonly int _buttonCount = buttonCount;
+    private readonly bool _isHorizontal = isHorizontal;
     private int _hoveredIndex = -1;
 
     protected abstract int ActiveIndex { get; set; }
 
-    private int GetTabIndex(PointF point) => (int)(point.Y / GlobalRect.Height * _buttonCount);
+    private int GetTabIndex(PointF point) => _isHorizontal
+        ? (int)(point.X / GlobalRect.Width * _buttonCount)
+        : (int)(point.Y / GlobalRect.Height * _buttonCount);
 
     private RectF ClipRect(in RectF rect, int index)
     {
-        var height = rect.Height / _buttonCount;
-        return new RectF(
-            rect.Left,
-            rect.Top + height * index,
-            rect.Right,
-            rect.Top + height * (index + 1));
+        if (_isHorizontal)
+        {
+            var width = rect.Width / _buttonCount;
+            return new RectF(
+                rect.Left + width * index,
+                rect.Top,
+                rect.Left + width * (index + 1),
+                rect.Bottom);
+        }
+        else
+        {
+            var height = rect.Height / _buttonCount;
+            return new RectF(
+                rect.Left,
+                rect.Top + height * index,
+                rect.Right,
+                rect.Top + height * (index + 1));
+        }
     }
 
     internal override void OnMouseHover(PointF point)
@@ -65,8 +80,11 @@ internal abstract class SwitcherBase<T>(T data, int buttonCount, RectF control, 
                 ClipRect(in _hoveredTexture, _hoveredIndex));
         }
 
-        context.DrawImage(
-            ClipRect(in GlobalRect, activeIndex),
-            ClipRect(in _activeTexture, activeIndex));
+        if (0 <= activeIndex && activeIndex < _buttonCount)
+        {
+            context.DrawImage(
+                ClipRect(in GlobalRect, activeIndex),
+                ClipRect(in _activeTexture, activeIndex));
+        }
     }
 }

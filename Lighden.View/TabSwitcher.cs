@@ -1,6 +1,7 @@
 namespace Lighden.View;
 
-internal class TabSwitcher(TabPanel tabPanel, RectF control, RectF? baseTexture, RectF hoveredTexture, RectF activeTexture) : SwitcherBase<TabPanel>(tabPanel, tabPanel.Count, control, baseTexture, hoveredTexture, activeTexture)
+internal class TabSwitcher(TabPanel tabPanel, RectF control, RectF? baseTexture, RectF hoveredTexture, RectF activeTexture)
+    : SwitcherBase<TabPanel>(tabPanel, tabPanel.Count, control, baseTexture, hoveredTexture, activeTexture, false)
 {
     protected override int ActiveIndex
     {
