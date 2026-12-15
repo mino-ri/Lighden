@@ -10,7 +10,7 @@ Instead of carving a harmonically rich waveform with a filter, as subtractive sy
 Lighden sums 256 sine waves (partials) at integer multiples of the fundamental frequency.
 The core ideas are:
 
-- There are two spectra, **A** and **B**, and an envelope can move the mix between them over time
+- There are two spectra, **A** and **B**, and an envelope can change the mix ratio of A and B over time
 - Each spectrum has a bell-shaped **filter** that acts on the partial levels
 - A **tuning** (`.tun` file) can be set for each MIDI channel, so microtonal scales are supported
 
@@ -36,7 +36,7 @@ The screen has three parts:
 ![monitor tab](./Lighden.View.SnapshotTest/Snapshots/Guide/Monitor.png)
 
 Shows the spectrum actually sounding for the most recent note.
-It reflects the envelope, the A / B balance and the filters.
+It reflects the envelope, the mix ratio of A and B, and the filters.
 It does not reflect level changes from expression, volume, velocity, pan and stereo, nor pitch changes.
 
 The horizontal axis is logarithmic (octaves), with the fundamental at the left edge.
@@ -111,7 +111,7 @@ The pale bars are the levels before filtering, and the gray line is the filter r
 Using only ◁ acts like a high-pass filter, only ▷ like a low-pass filter, and both like a band-pass filter.
 When both ◁ and ▷ are 0 (the default), the filter does not change the sound.
 
-The filter settings of A and B are interpolated according to the A / B balance.
+The filter settings of A and B are interpolated according to the mix ratio of A and B.
 
 ### tuning Tab
 
@@ -127,7 +127,7 @@ A configured slot changes its look; double-click it to return to 12-tone equal t
 
 ## Middle: Envelope
 
-The envelope shares one time axis and drives three values: level, A / B balance and pitch.
+The envelope shares one time axis and drives three values: level, the mix ratio of A and B, and pitch.
 The value of the selected tab is drawn solid and the others are drawn faintly.
 
 The time axis has four segments:
@@ -156,7 +156,7 @@ The start and end are always 0.
 
 ![A / B tab](./Lighden.View.SnapshotTest/Snapshots/Guide/EnvelopeBalance.png)
 
-The mix between the A and B spectra: only A at the top, only B at the bottom.
+The mix ratio of the A and B spectra: only A at the top, only B at the bottom.
 
 The buttons below the graph enable or disable each point.
 A disabled point takes the value of the previous point. The start point on the left is always enabled.
@@ -183,7 +183,7 @@ From top to bottom:
 
 The loop period is set by the length of the loop segment; for the back-and-forth types, one way takes that length.
 The loop type is shared by level, A / B and pitch.
-For example, separating the sustain and loop points in A / B makes the timbre sway between A and B, and doing the same in pitch gives a trill-like effect.
+For example, separating the sustain and loop points in A / B makes a timbre whose mix ratio of A and B sways back and forth, and doing the same in pitch gives a trill-like effect.
 
 ## Bottom: Global Parameters
 
