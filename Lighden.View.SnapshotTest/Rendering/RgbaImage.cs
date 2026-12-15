@@ -34,6 +34,25 @@ public sealed class RgbaImage
 
     public RgbaImage Clone() => new(Width, Height, (byte[])Pixels.Clone());
 
+    /// <summary>指定した矩形の部分を切り出した画像を返します。</summary>
+    public RgbaImage Crop(int left, int top, int width, int height)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(left);
+        ArgumentOutOfRangeException.ThrowIfNegative(top);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(left + width, Width);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(top + height, Height);
+
+        var result = new RgbaImage(width, height);
+        var rowLength = width * BytesPerPixel;
+        for (var y = 0; y < height; y++)
+        {
+            Pixels.AsSpan(((top + y) * Width + left) * BytesPerPixel, rowLength)
+                .CopyTo(result.Pixels.AsSpan(y * rowLength, rowLength));
+        }
+
+        return result;
+    }
+
     /// <summary>アルファ値を全て不透明にした複製を返します。</summary>
     public RgbaImage ToOpaque()
     {
