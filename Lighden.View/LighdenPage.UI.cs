@@ -10,9 +10,9 @@ public partial class LighdenPage
     private static RectF EnableOffTexture => PixelToTexture(1924, 1344, 60, 40);
     private static RectF BalanceEnableOnTexture => PixelToTexture(1924, 1384, 60, 40);
     private static RectF PitchEnableOnTexture => PixelToTexture(1924, 1424, 60, 40);
-    private static RectF TuningUnconfiguredTexture => PixelToTexture(1144, 1644, 120, 120);
-    private static RectF TuningConfiguredTexture => PixelToTexture(694, 1884, 120, 120);
-    private static RectF TuningDragOverTexture => PixelToTexture(694, 1764, 120, 120);
+    private static RectF TuningTexture => PixelToTexture(1414, 1764, 150, 150);
+    private static RectF TuningDragOverTexture => PixelToTexture(1564, 1764, 150, 150);
+    private static RectF TuningConfiguredTexture => PixelToTexture(1714, 1764, 150, 150);
     private static RectF OscillatorATabTexture => PixelToTexture(6, 1284, 226, 360);
     private static RectF OscillatorATabHoverTexture => PixelToTexture(234, 1284, 226, 360);
     private static RectF OscillatorATabActiveTexture => PixelToTexture(462, 1284, 226, 360);
@@ -114,7 +114,8 @@ public partial class LighdenPage
         {
             var column = channel % 8;
             var row = channel / 8;
-            tuningPage.Add(new TuningFileDropControl(tuningChannels[channel], PixelToControl(8 + column * 192, 56 + row * 192, 176, 176), TuningUnconfiguredTexture, TuningConfiguredTexture, TuningDragOverTexture));
+            tuningPage.Add(new ImageControl(PixelToControl(58 + column * 190, 180 + row * 230, 90, 40), PixelToTexture(364 + channel * 90, 2004, 90, 40)));
+            tuningPage.Add(new TuningFileDropControl(tuningChannels[channel], PixelToControl(28 + column * 190, 30 + row * 230, 150, 150), TuningTexture, TuningConfiguredTexture, TuningDragOverTexture));
         }
 
         var spectrumATabPanel = CreateOscillatorPanel(model, model.OscillatorA, model.OscillatorSpectrumA, templateSettingsA, AEvenColor, AOddColor);
