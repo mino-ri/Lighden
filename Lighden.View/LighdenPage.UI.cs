@@ -175,14 +175,14 @@ public partial class LighdenPage
             new TabSwitcher(spectrumTabPanel, PixelToControl(8, 40, 216, 480), null, SpectrumTabTextureHover, SpectrumTabTextureActive),
 
             // 下部ノブ群
-            new KnobControl(model.Primary.GlideParameter, PixelToControl(307, 1105, 90, 90), KnobTexture),
-            new KnobControl(model.Primary.VibratoWidthParameter, PixelToControl(499, 1105, 90, 90), KnobTexture),
-            new KnobControl(model.Primary.VibratoRateParameter, PixelToControl(691, 1105, 90, 90), KnobTexture),
-            new KnobControl(model.Primary.StereoParameter, PixelToControl(883, 1105, 90, 90), KnobTexture),
-            new KnobControl(model.Primary.OctaveParameter, PixelToControl(1075, 1105, 90, 90), KnobTexture),
-            new KnobControl(model.Primary.PanParameter, PixelToControl(1267, 1105, 90, 90), KnobTexture),
-            new KnobControl(model.Primary.ExpressionParameter, PixelToControl(1459, 1105, 90, 90), KnobTexture),
-            new KnobControl(model.Primary.VolumeParameter, PixelToControl(1651, 1105, 90, 90), KnobTexture),
+            new KnobControl(model.Primary.GlideParameter, PixelToControl(115, 1105, 90, 90), KnobTexture),
+            new KnobControl(model.Primary.VibratoWidthParameter, PixelToControl(307, 1105, 90, 90), KnobTexture),
+            new KnobControl(model.Primary.VibratoRateParameter, PixelToControl(499, 1105, 90, 90), KnobTexture),
+            new KnobControl(model.Primary.StereoParameter, PixelToControl(691, 1105, 90, 90), KnobTexture),
+            new KnobControl(model.Primary.OctaveParameter, PixelToControl(883, 1105, 90, 90), KnobTexture),
+            new KnobControl(model.Primary.PanParameter, PixelToControl(1075, 1105, 90, 90), KnobTexture),
+            new KnobControl(model.Primary.ExpressionParameter, PixelToControl(1267, 1105, 90, 90), KnobTexture),
+            new KnobControl(model.Primary.VolumeParameter, PixelToControl(1459, 1105, 90, 90), KnobTexture),
 
             // エンベロープパネル
             envelopePanel,

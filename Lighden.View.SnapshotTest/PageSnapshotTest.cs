@@ -23,7 +23,7 @@ public static class PageSnapshotTest
     private const float PitchTabY = 940f;
 
     // glide ノブの中心
-    private const float GlideKnobX = 352f;
+    private const float GlideKnobX = 160f;
     private const float GlideKnobY = 1150f;
 
     // tuning タブのチャンネル 1 のドロップ領域の中心
