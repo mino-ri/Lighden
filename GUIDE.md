@@ -57,34 +57,38 @@ The template knob values are not saved in presets; only the generated partial le
 
 ##### Harmonics / Octaves / Primes
 
-These split the partials into two groups, and amount changes the mix between the two groups.
-With amount at the center, both groups have the same weight; turning it one way weakens one of the groups.
-ratio decides how the partials are grouped.
+These split the partials into two groups and change the mix between them.
 
-- **Harmonics**: partials whose number is a multiple of ratio, and the rest
-- **Octaves**: partials at powers of ratio (1, r, r², ...), and the rest
-- **Primes**: partials at ratio × a prime, and the rest
-
-For example, with Harmonics, setting ratio to 2 and turning amount all the way to remove the group of multiples of 2 leaves only the odd harmonics.
+- ratio: decides how the partials are grouped
+  - **Harmonics**: partials whose number is a multiple of ratio, and the rest
+  - **Octaves**: partials at powers of ratio (1, r, r², ...), and the rest
+  - **Primes**: partials at ratio × a prime, and the rest
+- amount: the mix between the two groups
 
 ##### Pulse
 
-Creates the spectrum of a pulse wave. ratio and amount change the duty cycle; the larger ratio is, the narrower the pulse.
-With ratio at 1 and amount at the center, it is a square wave.
+Creates the spectrum of a pulse wave.
+
+- ratio: the pulse width. Larger values give a narrower pulse
+- amount: fine adjustment of the pulse width
 
 ##### FM
 
 Creates the spectrum resulting from FM between two sine waves.
-ratio is the modulator frequency ratio, and amount is the modulation depth.
+
+- ratio: the modulator frequency ratio
+- amount: the modulation depth
 
 ##### Random
 
 Scatters the partial levels randomly.
-ratio is the random seed, so each value gives a different pattern. amount is the amount of scattering.
+
+- ratio: the random seed. Each value gives a different pattern
+- amount: the amount of scattering
 
 ##### color (all templates)
 
-**color** tilts the whole spectrum. At 0 the levels follow 1/n (the slope of a sawtooth wave); positive values are brighter and negative values darker.
+**color** tilts the whole spectrum. It adjusts the brightness of the timbre.
 
 #### partial
 
