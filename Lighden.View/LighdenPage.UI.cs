@@ -13,6 +13,31 @@ public partial class LighdenPage
     private static RectF TuningUnconfiguredTexture => PixelToTexture(1144, 1644, 120, 120);
     private static RectF TuningConfiguredTexture => PixelToTexture(694, 1884, 120, 120);
     private static RectF TuningDragOverTexture => PixelToTexture(694, 1764, 120, 120);
+    private static RectF OscillatorATabTexture => PixelToTexture(6, 1284, 226, 360);
+    private static RectF OscillatorATabHoverTexture => PixelToTexture(234, 1284, 226, 360);
+    private static RectF OscillatorATabActiveTexture => PixelToTexture(462, 1284, 226, 360);
+    private static RectF OscillatorBTabTexture => PixelToTexture(6, 1644, 226, 360);
+    private static RectF OscillatorBTabHoverTexture => PixelToTexture(234, 1644, 226, 360);
+    private static RectF OscillatorBTabActiveTexture => PixelToTexture(462, 1644, 226, 360);
+    private static RectF EnvelopeTimeSliderTexture => PixelToTexture(1924, 1284, 60, 60);
+    private static RectF TemplateSelectorTexture => PixelToTexture(1144, 1644, 720, 120);
+    private static RectF TemplateSelectorHoverTexture => PixelToTexture(694, 1764, 720, 120);
+    private static RectF TemplateSelectorActiveTexture => PixelToTexture(694, 1884, 720, 120);
+    private static RectF FilterCutoffHandleTexture => PixelToTexture(1984, 1464, 60, 60);
+    private static RectF FilterLowCutHandleTexture => PixelToTexture(1924, 1464, 60, 60);
+    private static RectF FilterHighCutHandleTexture => PixelToTexture(1924, 1524, 60, 60);
+    private static RectF EnvelopeLevelSliderTexture => PixelToTexture(1984, 1284, 60, 60);
+    private static RectF EnvelopeBalanceSliderTexture => PixelToTexture(1984, 1344, 60, 60);
+    private static RectF EnvelopePitchSliderTexture => PixelToTexture(1984, 1404, 60, 60);
+    private static RectF SpectrumTabTextureHover => PixelToTexture(688, 1284, 216, 480);
+    private static RectF SpectrumTabTextureActive => PixelToTexture(906, 1284, 216, 480);
+    private static RectF EnvelopePositionTexture => PixelToTexture(1984, 1524, 60, 40);
+    private static RectF EnvelopeTabHoverTexture => PixelToTexture(1124, 1284, 216, 360);
+    private static RectF EnvelopeTabActiveTexture => PixelToTexture(1342, 1284, 216, 360);
+    private static RectF EnvelopeLoopTypeHoverTexture => PixelToTexture(1564, 1284, 180, 360);
+    private static RectF EnvelopeLoopTypeActiveTexture => PixelToTexture(1744, 1284, 180, 360);
+    private static RectF KnobBaseTexture => PixelToTexture(1864, 1664, 100, 100);
+
     private static readonly Vector4 OEvenColor = new(48f / 255f, 158f / 255f, 178f / 255f, 1f);
     private static readonly Vector4 OOddColor = new(54f / 255f, 177f / 255f, 202f / 255f, 1f);
     private static readonly Vector4 AEvenColor = new(219f / 255f, 135f / 255f, 8f / 255f, 1f);
@@ -39,13 +64,13 @@ public partial class LighdenPage
                 new OverlayPanel(PixelToControl(0, 0, 1536, 480))
                 {
                     new SpectrumControl(model, levelParameters, PixelToControl(0, 0, 1536, 480), evenColor, oddColor, isEditable: false),
-                    new TemplateSelector(editor, PixelToControl(816, 0, 720, 120), PixelToTexture(1144, 1644, 720, 120), PixelToTexture(694, 1764, 720, 120), PixelToTexture(694, 1884, 720, 120)),
-                    new ImageControl(PixelToControl(1190, 150, 90, 90), PixelToTexture(1864, 1674, 90, 90)),
-                    new ImageControl(PixelToControl(1310, 150, 90, 90), PixelToTexture(1864, 1674, 90, 90)),
-                    new ImageControl(PixelToControl(1430, 150, 90, 90), PixelToTexture(1864, 1674, 90, 90)),
-                    new ImageControl(PixelToControl(1174, 240, 120, 40), PixelToTexture(4, 2004, 120, 40)),
-                    new ImageControl(PixelToControl(1294, 240, 120, 40), PixelToTexture(124, 2004, 120, 40)),
-                    new ImageControl(PixelToControl(1414, 240, 120, 40), PixelToTexture(244, 2004, 120, 40)),
+                    new TemplateSelector(editor, PixelToControl(816, 0, 720, 120), TemplateSelectorTexture, TemplateSelectorHoverTexture, TemplateSelectorActiveTexture),
+                    new ImageControl(PixelToControl(1190, 150, 100, 100), KnobBaseTexture),
+                    new ImageControl(PixelToControl(1310, 150, 100, 100), KnobBaseTexture),
+                    new ImageControl(PixelToControl(1430, 150, 100, 100), KnobBaseTexture),
+                    new ImageControl(PixelToControl(1174, 250, 120, 40), PixelToTexture(4, 2004, 120, 40)),
+                    new ImageControl(PixelToControl(1294, 250, 120, 40), PixelToTexture(124, 2004, 120, 40)),
+                    new ImageControl(PixelToControl(1414, 250, 120, 40), PixelToTexture(244, 2004, 120, 40)),
                     new TemplateKnobControl(templateSettings.Ratio, editor, PixelToControl(1190, 150, 90, 90), KnobTexture),
                     new TemplateKnobControl(templateSettings.Balance, editor, PixelToControl(1310, 150, 90, 90), KnobTexture),
                     new TemplateKnobControl(templateSettings.Color, editor, PixelToControl(1430, 150, 90, 90), KnobTexture),
@@ -57,7 +82,7 @@ public partial class LighdenPage
             },
             new TabPage(PixelToControl(0, 0, 1536, 480))
             {
-                new FilterControl(model, oscillatorUnit, levelParameters, PixelToControl(0, 0, 1536, 480), evenColor, oddColor, oddColor with { W = SubLineAlpha }, FilterCurveColor, OOddColor, FilterCutLineThickness, PixelToTexture(1984, 1464, 60, 60), PixelToTexture(1924, 1464, 60, 60), PixelToTexture(1924, 1524, 60, 60)),
+                new FilterControl(model, oscillatorUnit, levelParameters, PixelToControl(0, 0, 1536, 480), evenColor, oddColor, oddColor with { W = SubLineAlpha }, FilterCurveColor, OOddColor, FilterCutLineThickness, FilterCutoffHandleTexture, FilterLowCutHandleTexture, FilterHighCutHandleTexture),
             },
         };
         partialTabPanel.ActiveIndex = 1;
@@ -103,16 +128,16 @@ public partial class LighdenPage
             new TabPage(PixelToControl(0, 0, 1776, 480))
             {
                 spectrumATabPanel,
-                new TabSwitcher(spectrumATabPanel, PixelToControl(1544, 0, 226, 360), PixelToTexture(6, 1284, 226, 360), PixelToTexture(234, 1284, 226, 360), PixelToTexture(462, 1284, 226, 360)),
+                new TabSwitcher(spectrumATabPanel, PixelToControl(1544, 0, 226, 360), OscillatorATabTexture, OscillatorATabHoverTexture, OscillatorATabActiveTexture),
             },
             new TabPage(PixelToControl(0, 0, 1776, 480))
             {
                 spectrumBTabPanel,
-                new TabSwitcher(spectrumBTabPanel, PixelToControl(1544, 0, 226, 360), PixelToTexture(6, 1644, 226, 360), PixelToTexture(234, 1644, 226, 360), PixelToTexture(462, 1644, 226, 360)),
+                new TabSwitcher(spectrumBTabPanel, PixelToControl(1544, 0, 226, 360), OscillatorBTabTexture, OscillatorBTabHoverTexture, OscillatorBTabActiveTexture),
             },
             tuningPage,
         };
-        var envelopeTimeSlider = new ChainedHorizontalSlider(envelopeTimeParameters, PixelToControl(280, 1010, 403, 60), 24f / PixelControlWidth, PixelToTexture(1924, 1284, 60, 60));
+        var envelopeTimeSlider = new ChainedHorizontalSlider(envelopeTimeParameters, PixelToControl(280, 1010, 403, 60), 24f / PixelControlWidth, EnvelopeTimeSliderTexture);
         var levelGraphLine = new EnvelopeGraphLine([null, .. envelopeLevelParameters, null], new BoolAudioParameter?[envelopeTimeParameters.Length + 1], LevelLineColor);
         var balanceGraphLine = new EnvelopeGraphLine([model.Envelope.InitialBalanceParameter, .. elvelopeBalanceParameters], envelopeBalanceLineEnableParameters, BalanceLineColor);
         var pitchGraphLine = new EnvelopeGraphLine([model.Envelope.InitialPitchParameter, .. elvelopePitchParameters], envelopePitchLineEnableParameters, PitchLineColor);
@@ -122,14 +147,14 @@ public partial class LighdenPage
             {
                 new EnvelopeBackgroundPanel(envelopeTimeSlider, PixelToControl(0, 0, 1536, 360), levelGraphLine, ToSubLine(balanceGraphLine), ToSubLine(pitchGraphLine))
                 {
-                    new SyncedVerticalSliderList(envelopeTimeSlider, envelopeLevelParameters, PixelToControl(24, 0, 1512, 320), PixelToTexture(1984, 1284, 60, 60)),
+                    new SyncedVerticalSliderList(envelopeTimeSlider, envelopeLevelParameters, PixelToControl(24, 0, 1512, 320), EnvelopeLevelSliderTexture),
                 },
             },
             new TabPage(PixelToControl(0, 0, 1536, 360))
             {
                 new EnvelopeBackgroundPanel(envelopeTimeSlider, PixelToControl(0, 0, 1536, 360), balanceGraphLine, ToSubLine(levelGraphLine), ToSubLine(pitchGraphLine))
                 {
-                    new SyncedVerticalSliderList(envelopeTimeSlider, elvelopeBalanceParameters, PixelToControl(24, 0, 1512, 320), PixelToTexture(1984, 1344, 60, 60), model.Envelope.InitialBalanceParameter, envelopeBalanceEnableParameters),
+                    new SyncedVerticalSliderList(envelopeTimeSlider, elvelopeBalanceParameters, PixelToControl(24, 0, 1512, 320), EnvelopeBalanceSliderTexture, model.Envelope.InitialBalanceParameter, envelopeBalanceEnableParameters),
                     new EnvelopeEnableToggleList(envelopeTimeSlider, envelopeBalanceLineEnableParameters, PixelToControl(24, 320, 1512, 40), EnableOffTexture, BalanceEnableOnTexture),
                 },
             },
@@ -137,7 +162,7 @@ public partial class LighdenPage
             {
                 new EnvelopeBackgroundPanel(envelopeTimeSlider, PixelToControl(0, 0, 1536, 360), pitchGraphLine, ToSubLine(levelGraphLine), ToSubLine(balanceGraphLine))
                 {
-                    new SyncedVerticalSliderList(envelopeTimeSlider, elvelopePitchParameters, PixelToControl(24, 0, 1512, 320), PixelToTexture(1984, 1404, 60, 60), model.Envelope.InitialPitchParameter, envelopePitchEnableParameters),
+                    new SyncedVerticalSliderList(envelopeTimeSlider, elvelopePitchParameters, PixelToControl(24, 0, 1512, 320), EnvelopePitchSliderTexture, model.Envelope.InitialPitchParameter, envelopePitchEnableParameters),
                     new EnvelopeEnableToggleList(envelopeTimeSlider, envelopePitchLineEnableParameters, PixelToControl(24, 320, 1512, 40), EnableOffTexture, PitchEnableOnTexture),
                 },
             },
@@ -146,7 +171,7 @@ public partial class LighdenPage
         return
         [
             spectrumTabPanel,
-            new TabSwitcher(spectrumTabPanel, PixelToControl(32, 40, 216, 480), null, PixelToTexture(688, 1284, 216, 480), PixelToTexture(906, 1284, 216, 480)),
+            new TabSwitcher(spectrumTabPanel, PixelToControl(32, 40, 216, 480), null, SpectrumTabTextureHover, SpectrumTabTextureActive),
 
             // 下部ノブ群
             new KnobControl(model.Primary.GlideParameter, PixelToControl(307, 1105, 90, 90), KnobTexture),
@@ -161,9 +186,9 @@ public partial class LighdenPage
             // エンベロープパネル
             envelopePanel,
             envelopeTimeSlider,
-            new EnvelopePositionArrow(spectrumMonitor, timeProvider, envelopeTimeSlider, PixelToControl(256, 600, 1536, 40), PixelToTexture(1984, 1524, 60, 40)),
-            new TabSwitcher(envelopePanel, PixelToControl(32, 640, 216, 360), null, PixelToTexture(1124, 1284, 216, 360), PixelToTexture(1342, 1284, 216, 360)),
-            new Switcher(model.Envelope.EnvelopLoopTypeParameter, PixelToControl(1819, 640, 180, 360), null, PixelToTexture(1564, 1284, 180, 360), PixelToTexture(1744, 1284, 180, 360)),
+            new EnvelopePositionArrow(spectrumMonitor, timeProvider, envelopeTimeSlider, PixelToControl(256, 600, 1536, 40), EnvelopePositionTexture),
+            new TabSwitcher(envelopePanel, PixelToControl(32, 640, 216, 360), null, EnvelopeTabHoverTexture, EnvelopeTabActiveTexture),
+            new Switcher(model.Envelope.EnvelopLoopTypeParameter, PixelToControl(1819, 640, 180, 360), null, EnvelopeLoopTypeHoverTexture, EnvelopeLoopTypeActiveTexture),
         ];
     }
 }
