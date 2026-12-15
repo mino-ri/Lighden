@@ -55,14 +55,34 @@ While a template is selected, every knob change overwrites the partial levels.
 
 The template knob values are not saved in presets; only the generated partial levels are.
 
-| Template | What it does | ratio | amount |
-|---|---|---|---|
-| Harmonics | Balances partials whose number is a multiple of ratio against the rest | The divisor | -1 removes the multiples, +1 keeps only the multiples (ratio 2, amount -1 gives odd harmonics only) |
-| Octaves | Balances partials at powers of ratio (1, r, r², ...) against the rest | The base | -1 removes the powers, +1 keeps only the powers |
-| Primes | Balances partials at ratio × a prime against the rest | The multiplier of the primes | -1 removes the ratio × prime partials, +1 keeps only them |
-| Pulse | A pulse wave | The denominator of the duty cycle | Changes the duty cycle (ratio 1, amount 0 gives a square wave) |
-| FM | The result of FM between two sine waves | The modulator frequency ratio | The modulation depth |
-| Random | Scatters the levels randomly | The random seed | The amount of scattering (none at -1, maximum at +1) |
+##### Harmonics / Octaves / Primes
+
+These split the partials into two groups, and amount changes the mix between the two groups.
+With amount at the center, both groups have the same weight; turning it one way weakens one of the groups.
+ratio decides how the partials are grouped.
+
+- **Harmonics**: partials whose number is a multiple of ratio, and the rest
+- **Octaves**: partials at powers of ratio (1, r, r², ...), and the rest
+- **Primes**: partials at ratio × a prime, and the rest
+
+For example, with Harmonics, setting ratio to 2 and turning amount all the way to remove the group of multiples of 2 leaves only the odd harmonics.
+
+##### Pulse
+
+Creates the spectrum of a pulse wave. ratio and amount change the duty cycle; the larger ratio is, the narrower the pulse.
+With ratio at 1 and amount at the center, it is a square wave.
+
+##### FM
+
+Creates the spectrum resulting from FM between two sine waves.
+ratio is the modulator frequency ratio, and amount is the modulation depth.
+
+##### Random
+
+Scatters the partial levels randomly.
+ratio is the random seed, so each value gives a different pattern. amount is the amount of scattering.
+
+##### color (all templates)
 
 **color** tilts the whole spectrum. At 0 the levels follow 1/n (the slope of a sawtooth wave); positive values are brighter and negative values darker.
 
