@@ -8,6 +8,10 @@ namespace Lighden.View.SnapshotTest;
 /// 基準画像は Snapshots/Guide に置き、ガイドから直接参照します。
 /// 座標は <see cref="LighdenPageFixture"/> のデザイン上のピクセル座標です。
 /// </summary>
+/// <remarks>
+/// 実機では操作の間にもフレームが描画されるため、複数の操作の間で <see cref="LighdenPageFixture.RenderUntilIdle"/> を呼び出します。
+/// 呼び出さないと、操作中に非表示になったタブのページへの再描画の要求が次のフレームで描画され、表示中のページの上に残ります。
+/// </remarks>
 public static class GuideSnapshotTest
 {
     // 部分の画像はテクスチャと同じ解像度で撮影し、拡大せずに読めるようにする
@@ -76,8 +80,11 @@ public static class GuideSnapshotTest
     {
         using var fixture = new LighdenPageFixture(DesignWidth, DesignHeight);
         fixture.Click(SpectrumTabX, ATabY);
+        fixture.RenderUntilIdle();
         fixture.Click(OscillatorTabX, TemplateTabY);
+        fixture.RenderUntilIdle();
         fixture.Click(PrimesTemplateX, TemplateButtonY);
+        fixture.RenderUntilIdle();
         fixture.Drag(TemplateAmountKnobX, TemplateAmountKnobY, TemplateAmountKnobX, TemplateAmountKnobY - 60f);
 
         MatchArea(fixture, SpectrumArea, "Template");
@@ -88,8 +95,11 @@ public static class GuideSnapshotTest
     {
         using var fixture = new LighdenPageFixture(DesignWidth, DesignHeight);
         fixture.Click(SpectrumTabX, ATabY);
+        fixture.RenderUntilIdle();
         fixture.Click(OscillatorTabX, TemplateTabY);
+        fixture.RenderUntilIdle();
         fixture.Click(PulseTemplateX, TemplateButtonY);
+        fixture.RenderUntilIdle();
         fixture.Click(OscillatorTabX, PartialTabY);
 
         MatchArea(fixture, SpectrumArea, "Partial");
@@ -104,6 +114,7 @@ public static class GuideSnapshotTest
         fixture.Model.OscillatorA.LowCut = 0.25f;
         fixture.Model.OscillatorA.HighCut = 0.4f;
         fixture.Click(SpectrumTabX, ATabY);
+        fixture.RenderUntilIdle();
         fixture.Click(OscillatorTabX, FilterTabY);
 
         MatchArea(fixture, SpectrumArea, "Filter");
@@ -114,6 +125,7 @@ public static class GuideSnapshotTest
     {
         using var fixture = new LighdenPageFixture(DesignWidth, DesignHeight);
         fixture.Click(SpectrumTabX, TuningTabY);
+        fixture.RenderUntilIdle();
         fixture.DropText(TuningChannel1X, TuningChannel1Y, """
             [Tuning]
             note 60 = 6050
