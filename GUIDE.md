@@ -10,9 +10,9 @@ Instead of carving a harmonically rich waveform with a filter, as subtractive sy
 Lighden sums 256 sine waves (partials) at integer multiples of the fundamental frequency.
 The core ideas are:
 
-- There are two spectra, **A** and **B**, and an envelope can change the mix ratio of A and B over time
-- Each spectrum has a bell-shaped **filter** that acts on the partial levels
-- A **tuning** (`.tun` file) can be set for each MIDI channel, so microtonal scales are supported
+- Two spectra, **A** and **B**, with an envelope that changes their mix ratio over time
+- A bell-shaped **filter** on the partial levels, set separately for each spectrum
+- A **tuning** (`.tun` file) for each MIDI channel, for playing microtonal music
 
 ## The Whole Screen
 
@@ -26,7 +26,7 @@ The screen has three parts:
 
 ### Common Controls
 
-- Drag knobs and sliders up and down (the time sliders left and right), or use the mouse wheel
+- Drag knobs and sliders up and down or left and right, or use the mouse wheel
 - Double-click to reset to the default value
 
 ## Top: Spectra
@@ -36,10 +36,8 @@ The screen has three parts:
 ![monitor tab](./Lighden.View.SnapshotTest/Snapshots/Guide/Monitor.png)
 
 Shows the spectrum actually sounding for the most recent note.
-It reflects the envelope, the mix ratio of A and B, and the filters.
+It reflects the envelope, the mix ratio and the filters.
 It does not reflect level changes from expression, volume, velocity, pan and stereo, nor pitch changes.
-
-The horizontal axis is logarithmic (octaves), with the fundamental at the left edge.
 
 ### A / B Tabs
 
@@ -50,58 +48,58 @@ Switch views with `template` / `partial` / `filter` on the right.
 
 ![template](./Lighden.View.SnapshotTest/Snapshots/Guide/Template.png)
 
-Pick a template and adjust it with the three knobs to generate all partial levels at once.
+Sets the partial levels of the whole spectrum from the template type and three parameters.
 While a template is selected, every knob change overwrites the partial levels.
 
-The template knob values are not saved in presets; only the generated partial levels are.
+The template parameters are not saved; only the generated partial levels are.
 
 ##### Harmonics / Octaves / Primes
 
 These split the partials into two groups and change the mix between them.
 
-- ratio: decides how the partials are grouped
-  - **Harmonics**: partials whose number is a multiple of ratio, and the rest
-  - **Octaves**: partials at powers of ratio (1, r, r², ...), and the rest
-  - **Primes**: partials at ratio × a prime, and the rest
-- amount: the mix between the two groups
+- **ratio**: decides how the partials are grouped
+  - **Harmonics**: harmonics at multiples of ratio, and the rest
+  - **Octaves**: harmonics at powers of ratio (1, r, r², ...), and the rest
+  - **Primes**: harmonics at ratio × a prime, and the rest
+- **amount**: the mix between the two groups
 
 ##### Pulse
 
-Creates the spectrum of a pulse wave.
+Simulates a pulse wave.
 
-- ratio: the pulse width. Larger values give a narrower pulse
-- amount: fine adjustment of the pulse width
+- **ratio**: the pulse width
+- **amount**: fine adjustment of the pulse width
 
 ##### FM
 
-Creates the spectrum resulting from FM between two sine waves.
+Simulates FM between two sine waves.
 
-- ratio: the modulator frequency ratio
-- amount: the modulation depth
+- **ratio**: the modulator frequency ratio
+- **amount**: the modulation depth
 
 ##### Random
 
-Scatters the partial levels randomly.
+Sets the partial levels randomly.
 
-- ratio: the random seed. Each value gives a different pattern
-- amount: the amount of scattering
+- **ratio**: the kind of randomness
+- **amount**: the amount of scattering
 
 ##### color (all templates)
 
-**color** tilts the whole spectrum. It adjusts the brightness of the timbre.
+The tilt of the whole spectrum. Adjusts the brightness of the timbre.
 
 #### partial
 
 ![partial](./Lighden.View.SnapshotTest/Snapshots/Guide/Partial.png)
 
-Draw the levels of the 256 partials directly with the mouse. The horizontal axis is the partial number (linear).
-Double-click to reset all partials to their default (1/n).
+Adjusts the levels of the 256 partials individually.
+Double-click to reset all partials to their default (a sawtooth wave).
 
 #### filter
 
 ![filter](./Lighden.View.SnapshotTest/Snapshots/Guide/Filter.png)
 
-A filter that acts on the partial levels. The horizontal axis is logarithmic, and the cutoff is set relative to the fundamental (up to 8 octaves), so it follows the pitch.
+A filter that acts on the partial levels. The cutoff is set relative to the fundamental (up to 8 octaves) and follows the pitch.
 The pale bars are the levels before filtering, and the gray line is the filter response.
 
 - **◆ (cutoff)**: drag left and right to move the cutoff, up and down to change the filter amount. The lower it is, the more strongly ◁ and ▷ attenuate
@@ -109,7 +107,7 @@ The pale bars are the levels before filtering, and the gray line is the filter r
 - **▷ (high side)**: how steeply partials above the cutoff are attenuated. The closer to ◆, the steeper
 
 Using only ◁ acts like a high-pass filter, only ▷ like a low-pass filter, and both like a band-pass filter.
-When both ◁ and ▷ are 0 (the default), the filter does not change the sound.
+When both ◁ and ▷ are 0 (the default), the levels do not change.
 
 The filter settings of A and B are interpolated according to the mix ratio of A and B.
 
@@ -118,7 +116,7 @@ The filter settings of A and B are interpolated according to the mix ratio of A 
 ![tuning tab](./Lighden.View.SnapshotTest/Snapshots/Guide/Tuning.png)
 
 Sets a tuning for each MIDI channel 1–16.
-Drag and drop an AnaMark `.tun` file onto a channel's slot to replace the pitches of notes received on that channel.
+Drag and drop an AnaMark `.tun` file onto a channel's slot to replace the pitches of notes played on that channel.
 A configured slot changes its look; double-click it to return to 12-tone equal temperament.
 
 - The `[Tuning]` and `[Exact Tuning]` sections are supported (`[Exact Tuning]` wins if both exist)
@@ -127,7 +125,7 @@ A configured slot changes its look; double-click it to return to 12-tone equal t
 
 ## Middle: Envelope
 
-The envelope shares one time axis and drives three values: level, the mix ratio of A and B, and pitch.
+The envelope shares one time axis and changes the level, the mix ratio of A and B, and the pitch.
 The value of the selected tab is drawn solid and the others are drawn faintly.
 
 The time axis has four segments:
@@ -140,9 +138,9 @@ The time axis has four segments:
 | Release | From note-off to the last point |
 
 Drag the **▲** marks below the graph left and right to change the length of each segment (about 1 ms to 10 s).
-Horizontal distance is proportional to the logarithm of the time, and moving a ▲ also moves the ▲ marks to its right.
+Horizontal distance is proportional to the logarithm of the time.
 
-While a note is playing, an arrow above the graph shows the playback position.
+While a note is being played, an arrow above the graph shows the playback position.
 Note-off is accepted in any segment and moves to the release from the current value.
 
 ### level Tab
@@ -156,12 +154,12 @@ The start and end are always 0.
 
 ![A / B tab](./Lighden.View.SnapshotTest/Snapshots/Guide/EnvelopeBalance.png)
 
-The mix ratio of the A and B spectra: only A at the top, only B at the bottom.
+The mix ratio of A and B: only A at the top, only B at the bottom.
 
 The buttons below the graph enable or disable each point.
 A disabled point takes the value of the previous point. The start point on the left is always enabled.
 
-If the release point is disabled, the value does not move toward it after note-off; it keeps following the loop while only the level decays.
+If the release point is disabled, the value does not move toward it after note-off; the loop continues while only the level decays.
 
 ### pitch Tab
 
@@ -181,9 +179,8 @@ From top to bottom:
 | Back and forth (zigzag) | Moves linearly back and forth between the sustain point and the loop point (triangle-like) |
 | Back and forth, sine (wavy) | Like back and forth, but turns around smoothly at both ends (sine-like) |
 
-The loop period is set by the length of the loop segment; for the back-and-forth types, one way takes that length.
 The loop type is shared by level, A / B and pitch.
-For example, separating the sustain and loop points in A / B makes a timbre whose mix ratio of A and B sways back and forth, and doing the same in pitch gives a trill-like effect.
+For example, separating the sustain and loop points in A / B makes a timbre whose mix ratio sways back and forth, and doing the same in pitch gives a trill-like effect.
 
 ## Bottom: Global Parameters
 
@@ -200,4 +197,4 @@ For example, separating the sustain and loop points in A / B makes a timbre whos
 | expression | A level multiplier. Controlled by MIDI CC 11 |
 | volume | Master volume |
 
-The pitch bend range is ±12 semitones.
+The pitch bend range is ±1 octave.
