@@ -57,22 +57,6 @@ internal static class PresetEditor
         }
     }
 
-    /// <summary>B の partial を A と同じにします。A/B のバランスを動かさない音色で、B を開いたときに戸惑わないようにするため。</summary>
-    public static void CopyAToB(LighdenModel model)
-    {
-        var source = model.OscillatorSpectrumA.AllLevelParameters;
-        var destination = model.OscillatorSpectrumB.AllLevelParameters;
-        for (var i = 0; i < source.Length; i++)
-        {
-            ((IAudioParameter)destination[i]).NormalizedValue = ((IAudioParameter)source[i]).NormalizedValue;
-        }
-
-        model.OscillatorB.FilterCutoff = model.OscillatorA.FilterCutoff;
-        model.OscillatorB.FilterLevel = model.OscillatorA.FilterLevel;
-        model.OscillatorB.LowCut = model.OscillatorA.LowCut;
-        model.OscillatorB.HighCut = model.OscillatorA.HighCut;
-    }
-
     /// <param name="cutoff">基音からのカットオフの位置 (半音、0 ～ 96)。</param>
     public static void SetFilter(IOscillatorUnit unit, float cutoff, float filterLevel, float lowCut, float highCut)
     {
@@ -127,15 +111,27 @@ internal static class PresetEditor
     }
 
     /// <summary>
-    /// フィルターをかけた後の A と B のうち大きい方の実効値が、既定の音色 (のこぎり波、volume 0.2) と同程度になるように volume を設定します。
+    /// フィルターをかけた後の A と B のうち、A/B のエンベロープで鳴る方の実効値の大きい方が、既定の音色 (のこぎり波、volume 0.2) と同程度になるように volume を設定します。
     /// </summary>
+    /// <remarks>A/B のエンベロープが A のみのままなら B は既定では鳴らない (ユーザーが混ぜるためのバリエーション) ため、B を音量の計算に含めません。</remarks>
     /// <param name="loudness">既定の音色に対する音量の倍率。</param>
     public static void AdjustVolume(LighdenModel model, double loudness = 1.0)
     {
-        var rmsA = CalculateRms(model.OscillatorSpectrumA, model.OscillatorA);
-        var rmsB = CalculateRms(model.OscillatorSpectrumB, model.OscillatorB);
+        var balances = GetBalancePoints(model.Envelope).ToArray();
+        var rmsA = balances.Any(balance => balance > 0.0) ? CalculateRms(model.OscillatorSpectrumA, model.OscillatorA) : 0.0;
+        var rmsB = balances.Any(balance => balance < 1.0) ? CalculateRms(model.OscillatorSpectrumB, model.OscillatorB) : 0.0;
         var rms = Math.Max(rmsA, rmsB);
         model.Primary.Volume = (float)Math.Round(Math.Clamp(DefaultVolume * loudness * SawtoothRms / rms, 0.05, 0.6), 3);
+    }
+
+    /// <summary>A/B のバランスの、有効な点の値を列挙します。</summary>
+    private static IEnumerable<double> GetBalancePoints(IEnvelopeUnit envelope)
+    {
+        yield return envelope.InitialBalance;
+        if (envelope.AttackBalanceEnable) yield return envelope.AttackBalance;
+        if (envelope.SustainBalanceEnable) yield return envelope.SustainBalance;
+        if (envelope.LoopBalanceEnable) yield return envelope.LoopBalance;
+        if (envelope.ReleaseBalanceEnable) yield return envelope.ReleaseBalance;
     }
 
     private static double CalculateRms(OscillatorSpectrumUnitUnit spectrum, IOscillatorUnit filter)

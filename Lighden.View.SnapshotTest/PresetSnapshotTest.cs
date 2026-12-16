@@ -6,7 +6,7 @@ namespace Lighden.View.SnapshotTest;
 
 /// <summary>
 /// 同梱プリセット (Lighden.Preset) の音色の形を 1 枚の画像にまとめて撮影するテスト。
-/// 上から順に、ノートオンから 20 ms と 300 ms の monitor、A と B の partial、エンベロープ (level タブ) です。
+/// 上から順に、ノートオンから 20 ms と 300 ms の monitor、A と B の filter タブ (partial の値とフィルターの設定)、エンベロープ (level タブ) です。
 /// 基準画像は Snapshots/Presets に置きます。
 /// </summary>
 public static class PresetSnapshotTest
@@ -15,6 +15,8 @@ public static class PresetSnapshotTest
     private const float MonitorTabY = 100f;
     private const float ATabY = 220f;
     private const float BTabY = 340f;
+    private const float OscillatorTabX = 1913f;
+    private const float FilterTabY = 340f;
 
     // 撮影範囲 (left, top, width, height)。デザイン上のピクセル座標で、GuideSnapshotTest と同じ範囲
     private static readonly (int Left, int Top, int Width, int Height) SpectrumArea = (0, 20, 2048, 580);
@@ -48,12 +50,16 @@ public static class PresetSnapshotTest
 
         fixture.Click(SpectrumTabX, ATabY);
         fixture.RenderUntilIdle();
-        var partialA = Capture(fixture, SpectrumArea);
+        fixture.Click(OscillatorTabX, FilterTabY);
+        fixture.RenderUntilIdle();
+        var filterA = Capture(fixture, SpectrumArea);
         fixture.Click(SpectrumTabX, BTabY);
         fixture.RenderUntilIdle();
-        var partialB = Capture(fixture, SpectrumArea);
+        fixture.Click(OscillatorTabX, FilterTabY);
+        fixture.RenderUntilIdle();
+        var filterB = Capture(fixture, SpectrumArea);
         fixture.Click(SpectrumTabX, MonitorTabY);
 
-        Snapshot.Match(RgbaImage.StackVertically(earlyMonitor, lateMonitor, partialA, partialB, envelope), "Presets/" + preset.Name.Replace(" ", ""));
+        Snapshot.Match(RgbaImage.StackVertically(earlyMonitor, lateMonitor, filterA, filterB, envelope), "Presets/" + preset.Name.Replace(" ", ""));
     }
 }
