@@ -125,6 +125,8 @@ A configured slot changes its look; double-click it to return to 12-tone equal t
 
 ## Middle: Envelope
 
+Lighden's envelope is a standard ADSR envelope with an added loop, which allows LFO-like modulation.
+
 The envelope shares one time axis and changes the level, the mix ratio of A and B, and the pitch.
 The value of the selected tab is drawn solid and the others are drawn faintly.
 
