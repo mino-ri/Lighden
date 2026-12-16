@@ -53,6 +53,32 @@ public sealed class RgbaImage
         return result;
     }
 
+    /// <summary>幅の等しい画像を、上から順に縦に並べた画像を返します。</summary>
+    public static RgbaImage StackVertically(params ReadOnlySpan<RgbaImage> images)
+    {
+        var width = images[0].Width;
+        var height = 0;
+        foreach (var image in images)
+        {
+            if (image.Width != width)
+            {
+                throw new ArgumentException("The widths of images do not match.", nameof(images));
+            }
+
+            height += image.Height;
+        }
+
+        var result = new RgbaImage(width, height);
+        var offset = 0;
+        foreach (var image in images)
+        {
+            image.Pixels.CopyTo(result.Pixels, offset);
+            offset += image.Pixels.Length;
+        }
+
+        return result;
+    }
+
     /// <summary>アルファ値を全て不透明にした複製を返します。</summary>
     public RgbaImage ToOpaque()
     {

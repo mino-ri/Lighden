@@ -26,6 +26,12 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <!-- プリセットの書き出しと読み戻しのテストで、LighdenProcessor の状態の保存・読み込みを直接呼び出すため -->
+    <InternalsVisibleTo Include="Lighden.Preset" />
+    <InternalsVisibleTo Include="Lighden.Test" />
+  </ItemGroup>
+
+  <ItemGroup>
     <PackageReference Include="VpBridge" Version="1.0.1" />
   </ItemGroup>
 

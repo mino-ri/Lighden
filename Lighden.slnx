@@ -20,6 +20,9 @@
   <Project Path="Lighden.Metadata/Lighden.Metadata.csproj">
     <BuildType Solution="Update|*" Project="Debug" />
   </Project>
+  <Project Path="Lighden.Preset/Lighden.Preset.csproj">
+    <BuildType Solution="Update|*" Project="Debug" />
+  </Project>
   <Project Path="Lighden.Test/Lighden.Test.csproj" Id="b33d9f40-5349-4e5c-9dcb-cb89530a0edd">
     <BuildType Solution="Update|*" Project="Debug" />
   </Project>

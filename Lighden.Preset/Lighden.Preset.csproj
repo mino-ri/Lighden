@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Lighden.Test" />
+    <InternalsVisibleTo Include="Lighden.View.SnapshotTest" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="VpBridge" Version="1.0.1" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Lighden\Lighden.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- 出力先の既定値 (リポジトリの Presets) を、実行時の作業ディレクトリによらず求めるため -->
+    <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
+      <_Parameter1>RepositoryDirectory</_Parameter1>
+      <_Parameter2>$([System.IO.Path]::GetDirectoryName($(MSBuildProjectDirectory)))</_Parameter2>
+    </AssemblyAttribute>
+  </ItemGroup>
+
+</Project>
