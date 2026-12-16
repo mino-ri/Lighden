@@ -13,6 +13,8 @@ VST3 プラグインが動作する DAW で使用できます。
 |---|
 | 開発中 |
 
+[使い方ガイド](./GUIDE-ja.md)
+
 [THIRD PARTY LICENSES](./THIRD-PARTY-LICENSES)
 
 ![Lighden Logo](./Logo.svg)

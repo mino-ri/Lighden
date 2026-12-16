@@ -13,6 +13,8 @@ Download latest version:
 |---|
 | In development |
 
+[User Guide](./GUIDE.md)
+
 [THIRD PARTY LICENSES](./THIRD-PARTY-LICENSES)
 
 ![Lighden Logo](./Logo.svg)
