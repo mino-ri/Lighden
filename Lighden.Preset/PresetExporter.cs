@@ -1,12 +1,21 @@
 using System.Reflection;
+using Lighden.Core;
 using VpBridge;
 
 namespace Lighden.Preset;
 
 /// <summary>
-/// プリセットの定義から、ホストと同じ手順で .vstpreset のバイト列を作成します。
-/// プロセッサーの状態は <see cref="IComponent.GetState"/>、コントローラーの状態は <see cref="IEditController.GetState"/> で取得します。
+/// プリセットの定義から .vstpreset のバイト列を作成します。
 /// </summary>
+/// <remarks>
+/// <para>
+/// プロセッサーの状態 (Comp チャンク) は、チューニングを除くユニットの <see cref="AudioUnit.SaveState"/> の結果を結合したものです。
+/// 各ユニットの SaveState は自身と子孫のパラメーターを (値, ID) の組の列として書き込み、
+/// 読み込み側の <see cref="AudioUnit.LoadState"/> (モデル全体) はストリームの終わりまでの組を ID で適用するため、結合したものをそのまま読み込めます。
+/// 含まれないチューニングのパラメーターは読み込みで変更されず、プリセットを読み込んでも設定済みのチューニングが保たれます。
+/// </para>
+/// <para>コントローラーの状態 (Cont チャンク) は <see cref="IEditController.GetState"/> で取得します。</para>
+/// </remarks>
 internal static class PresetExporter
 {
     private static readonly Lazy<string> RepositoryDirectory = new(() =>
@@ -22,7 +31,7 @@ internal static class PresetExporter
     {
         var processor = new LighdenProcessor();
         preset.Configure(processor.Model);
-        var componentState = GetComponentState(processor);
+        var componentState = GetComponentStateWithoutTuning(processor.Model);
 
         // ホストはプロセッサーの状態をコントローラーへ渡してから、コントローラーの状態を取得する
         var controller = new LighdenController();
@@ -33,10 +42,29 @@ internal static class PresetExporter
         return VstPresetFile.Create(ProcessorClassId, componentState, controllerStream.ToArray());
     }
 
-    private static byte[] GetComponentState(IComponent component)
+    /// <summary>プリセットに保存するユニット。モデル直下のユニットのうち、チューニング以外のものです。</summary>
+    public static IReadOnlyList<AudioUnit> GetSavedUnits(LighdenModel model)
+    {
+        var units = new List<AudioUnit>();
+        foreach (var unit in ((IContainer<int, IAudioUnit>)model).GetAll())
+        {
+            if (unit is AudioUnit audioUnit && audioUnit.Parent == model && audioUnit != model.Tuning)
+            {
+                units.Add(audioUnit);
+            }
+        }
+
+        return units;
+    }
+
+    private static byte[] GetComponentStateWithoutTuning(LighdenModel model)
     {
         var stream = new MemoryBStream();
-        component.GetState(stream).ThrowIfFailed();
+        foreach (var unit in GetSavedUnits(model))
+        {
+            unit.SaveState(stream);
+        }
+
         return stream.ToArray();
     }
 

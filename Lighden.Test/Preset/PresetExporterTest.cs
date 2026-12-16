@@ -23,10 +23,30 @@ public static class PresetExporterTest
         return model;
     }
 
-    private static void AssertSameParameters(LighdenModel expected, LighdenModel actual)
+    private static IAudioParameter[] GetParameters(AudioUnit unit) => ((IContainer<uint, IAudioParameter>)unit).GetAll().ToArray();
+
+    private static HashSet<uint> GetTuningParameterIds(LighdenModel model) => [.. GetParameters(model.Tuning).Select(parameter => parameter.ParameterInfo.Id)];
+
+    /// <summary>読み込みで変わらないことを確かめるため、チューニングのパラメーターを全て既定値と異なる値にします。</summary>
+    private static void SetCustomTuning(LighdenModel model)
     {
-        var expectedParameters = ((IContainer<uint, IAudioParameter>)expected).GetAll().ToArray();
-        var actualParameters = ((IContainer<uint, IAudioParameter>)actual).GetAll().ToArray();
+        foreach (var parameter in GetParameters(model.Tuning))
+        {
+            parameter.NormalizedValue = 0.75;
+        }
+    }
+
+    private static void AssertCustomTuning(LighdenModel model)
+    {
+        Assert.All(GetParameters(model.Tuning), parameter => Assert.Equal(0.75, parameter.NormalizedValue));
+    }
+
+    /// <summary>チューニング以外の全パラメーターの値が一致することを確認します。</summary>
+    private static void AssertSameParametersExceptTuning(LighdenModel expected, LighdenModel actual)
+    {
+        var tuningIds = GetTuningParameterIds(expected);
+        var expectedParameters = GetParameters(expected).Where(parameter => !tuningIds.Contains(parameter.ParameterInfo.Id)).ToArray();
+        var actualParameters = GetParameters(actual).Where(parameter => !tuningIds.Contains(parameter.ParameterInfo.Id)).ToArray();
         Assert.Equal(expectedParameters.Length, actualParameters.Length);
         for (var i = 0; i < expectedParameters.Length; i++)
         {
@@ -35,6 +55,15 @@ public static class PresetExporterTest
                 expectedParameters[i].NormalizedValue == actualParameters[i].NormalizedValue,
                 $"{expectedParameters[i].ParameterInfo.Title} (ID {expectedParameters[i].ParameterInfo.Id}): expected {expectedParameters[i].NormalizedValue}, actual {actualParameters[i].NormalizedValue}");
         }
+    }
+
+    /// <summary>Comp チャンクの (値: double, ID: uint32) の組から、ID を取り出します。</summary>
+    private static uint[] ReadStateParameterIds(byte[] componentState)
+    {
+        const int EntrySize = 12;
+        Assert.Equal(0, componentState.Length % EntrySize);
+        return [.. Enumerable.Range(0, componentState.Length / EntrySize)
+            .Select(i => BitConverter.ToUInt32(componentState, i * EntrySize + sizeof(double)))];
     }
 
     [Theory]
@@ -58,30 +87,46 @@ public static class PresetExporterTest
 
     [Theory]
     [MemberData(nameof(PresetNames))]
-    public static void Export_プロセッサーの状態の読み込みで読み戻すと定義と同じ値になる(string name)
+    public static void Export_プロセッサーの状態の読み込みで読み戻すとチューニング以外が定義と同じ値になりチューニングは変わらない(string name)
     {
         var preset = FindPreset(name);
         var content = ReadRepositoryFile(preset);
         var processor = new LighdenProcessor();
+        SetCustomTuning(processor.Model);
 
         ((IComponent)processor).SetState(new MemoryBStream(content.ComponentState)).ThrowIfFailed();
 
-        AssertSameParameters(CreateExpectedModel(preset), processor.Model);
+        AssertSameParametersExceptTuning(CreateExpectedModel(preset), processor.Model);
+        AssertCustomTuning(processor.Model);
     }
 
     [Theory]
     [MemberData(nameof(PresetNames))]
-    public static void Export_コントローラーの状態の読み込みで読み戻すと定義と同じ値になる(string name)
+    public static void Export_コントローラーの状態の読み込みで読み戻すとチューニング以外が定義と同じ値になりチューニングは変わらない(string name)
     {
         var preset = FindPreset(name);
         var content = ReadRepositoryFile(preset);
         var controller = new LighdenController();
+        SetCustomTuning(controller.Model);
 
         ((IEditController)controller).SetComponentState(new MemoryBStream(content.ComponentState)).ThrowIfFailed();
         Assert.NotNull(content.ControllerState);
         ((IEditController)controller).SetState(new MemoryBStream(content.ControllerState)).ThrowIfFailed();
 
-        AssertSameParameters(CreateExpectedModel(preset), controller.Model);
+        AssertSameParametersExceptTuning(CreateExpectedModel(preset), controller.Model);
+        AssertCustomTuning(controller.Model);
+    }
+
+    [Theory]
+    [MemberData(nameof(PresetNames))]
+    public static void Export_Compチャンクはチューニング以外の全パラメーターを1回ずつ含む(string name)
+    {
+        var content = ReadRepositoryFile(FindPreset(name));
+        var model = new LighdenModel();
+        var tuningIds = GetTuningParameterIds(model);
+        var expectedIds = GetParameters(model).Select(parameter => parameter.ParameterInfo.Id).Where(id => !tuningIds.Contains(id)).Order();
+
+        Assert.Equal(expectedIds, ReadStateParameterIds(content.ComponentState).Order());
     }
 
     [Theory]
