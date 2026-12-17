@@ -48,45 +48,46 @@ Switch views with `template` / `partial` / `filter` on the right.
 
 ![template](./Lighden.View.SnapshotTest/Snapshots/Guide/Template.png)
 
-Sets the partial levels of the whole spectrum from the template type and three parameters.
+Sets the partial levels of the whole spectrum from the template type and four parameters.
 While a template is selected, every knob change overwrites the partial levels.
 
 The template parameters are not saved; only the generated partial levels are.
+
+##### Common parameters
+
+- **ratio1**: the pitch of the fundamental, as a multiple of the original fundamental
+- **color**: the tilt of the whole spectrum. Adjusts the brightness of the timbre
 
 ##### Harmonics / Octaves / Primes
 
 These split the partials into two groups and change the mix between them.
 
-- **ratio**: decides how the partials are grouped
-  - **Harmonics**: harmonics at multiples of ratio, and the rest
-  - **Octaves**: harmonics at powers of ratio (1, r, r², ...), and the rest
-  - **Primes**: harmonics at ratio × a prime, and the rest
+- **ratio2**: how the partials are grouped
+  - **Harmonics**: harmonics at multiples of ratio2, and the rest
+  - **Octaves**: harmonics at powers of ratio2 (1, r, r², ...), and the rest
+  - **Primes**: harmonics at ratio2 × a prime, and the rest
 - **amount**: the mix between the two groups
 
 ##### Pulse
 
 Simulates a pulse wave.
 
-- **ratio**: the pulse width
+- **ratio2**: the pulse width
 - **amount**: fine adjustment of the pulse width
 
 ##### FM
 
 Simulates FM between two sine waves.
 
-- **ratio**: the modulator frequency ratio
+- **ratio2**: the modulator frequency ratio (not affected by ratio1)
 - **amount**: the modulation depth
 
 ##### Random
 
 Sets the partial levels randomly.
 
-- **ratio**: the kind of randomness
+- **ratio2**: the kind of randomness
 - **amount**: the amount of scattering
-
-##### color (all templates)
-
-The tilt of the whole spectrum. Adjusts the brightness of the timbre.
 
 #### partial
 

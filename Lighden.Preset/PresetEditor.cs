@@ -18,13 +18,14 @@ internal static class PresetEditor
     public static int EnvelopeTime(double seconds) => Math.Clamp((int)Math.Round(20.0 * (Math.Log10(seconds) + 3.0)), 0, 80);
 
     /// <summary>UI のテンプレートと同じ計算で partial を設定します。</summary>
-    /// <param name="ratio">テンプレートの ratio (1 ～ 16)。</param>
+    /// <param name="ratio2">テンプレートの ratio2 (1 ～ 16)。</param>
     /// <param name="amount">テンプレートの amount (-1 ～ 1)。</param>
     /// <param name="color">テンプレートの color (-1 ～ 1)。</param>
-    public static void SetTemplate(OscillatorSpectrumUnitUnit unit, PartialTemplateKind kind, int ratio, double amount, double color = 0.0)
+    /// <param name="ratio1">テンプレートの ratio1 (1 ～ 16)。</param>
+    public static void SetTemplate(OscillatorSpectrumUnitUnit unit, PartialTemplateKind kind, int ratio2, double amount, double color = 0.0, int ratio1 = 1)
     {
         var levels = new double[PartialCount];
-        new PartialTemplateCalculator().Calculate(kind, ratio, amount, color, levels);
+        new PartialTemplateCalculator().Calculate(kind, ratio1, ratio2, amount, color, levels);
         SetLevels(unit, n => levels[n - 1]);
     }
 
