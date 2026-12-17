@@ -118,9 +118,9 @@ internal static class LighdenPresets
         // A: 高い ratio の FM による打鍵のアタック成分、B: ratio 1 の FM による胴鳴り
         SetTemplate(model.OscillatorSpectrumA, PartialTemplateKind.Fm, ratio: 14, amount: 0.15);
         SetTemplate(model.OscillatorSpectrumB, PartialTemplateKind.Fm, ratio: 1, amount: 0.2, color: -0.3);
-        SetTimes(model.Envelope, attack: 0.002, decay: 0.1, loop: 4.0, release: 0.16);
+        SetTimes(model.Envelope, attack: 0.002, decay: 0.1, loop: 2.0, release: 0.16);
         SetLevelPoints(model.Envelope, attack: 1.0, sustain: 0.7, loop: 0.0);
-        SetBalancePoints(model.Envelope, initial: 1.0, attack: 0.6, sustain: 0.0);
+        SetBalancePoints(model.Envelope, initial: 1.0, attack: 0.6, sustain: 0.3, loop: 0.0);
         model.Primary.Stereo = 32;
         AdjustVolume(model);
     }
@@ -133,8 +133,8 @@ internal static class LighdenPresets
         SetFilter(model.OscillatorA, cutoff: 12f, filterLevel: 1f, lowCut: 0.5f, highCut: 0f);
         SetTemplate(model.OscillatorSpectrumB, PartialTemplateKind.Pulse, ratio: 8, amount: 0.0, color: 0.2);
         SetFilter(model.OscillatorB, cutoff: 12f, filterLevel: 1f, lowCut: 0.5f, highCut: 0.35f);
-        SetTimes(model.Envelope, attack: 0.001, decay: 0.15, loop: 2.0, release: 0.06);
-        SetLevelPoints(model.Envelope, attack: 1.0, sustain: 0.5, loop: 0.0);
+        SetTimes(model.Envelope, attack: 0.001, decay: 0.3, loop: 1.5, release: 0.06);
+        SetLevelPoints(model.Envelope, attack: 1.0, sustain: 0.7, loop: 0.0);
         SetBalancePoints(model.Envelope, initial: 1.0, sustain: 0.0);
         AdjustVolume(model);
     }
@@ -146,7 +146,7 @@ internal static class LighdenPresets
         SetPartials(model.OscillatorSpectrumA, (1, 1.0), (6, 0.45), (17, 0.25), (34, 0.1));
         SetPartials(model.OscillatorSpectrumB, (1, 1.0), (6, 0.1));
         model.Primary.Octave = 1;
-        SetTimes(model.Envelope, attack: 0.001, decay: 0.3, loop: 2.5, release: 0.4);
+        SetTimes(model.Envelope, attack: 0.001, decay: 0.3, loop: 1.8, release: 0.4);
         SetLevelPoints(model.Envelope, attack: 1.0, sustain: 0.5, loop: 0.0);
         SetBalancePoints(model.Envelope, initial: 1.0, sustain: 0.0);
         AdjustVolume(model);
@@ -184,7 +184,7 @@ internal static class LighdenPresets
         SetPartials(model.OscillatorSpectrumB, (1, 1.0), (4, 0.12));
         // 約 4 Hz (往復で 0.25 秒) の正弦ループで、音量を 0.8 から 0.4 まで揺らす
         model.Envelope.EnvelopLoopType = EnvelopLoopType.Sin;
-        SetTimes(model.Envelope, attack: 0.001, decay: 0.3, loop: 0.126, release: 1.5);
+        SetTimes(model.Envelope, attack: 0.001, decay: 0.15, loop: 0.126, release: 1.5);
         SetLevelPoints(model.Envelope, attack: 1.0, sustain: 0.8, loop: 0.4);
         SetBalancePoints(model.Envelope, initial: 1.0, sustain: 0.0);
         model.Primary.Stereo = 32;
@@ -536,7 +536,7 @@ internal static class LighdenPresets
         SetTemplate(model.OscillatorSpectrumA, PartialTemplateKind.Random, ratio: 7, amount: 0.5, color: 0.3);
         SetTemplate(model.OscillatorSpectrumB, PartialTemplateKind.Random, ratio: 5, amount: 0.5, color: -0.3);
         model.Envelope.EnvelopLoopType = EnvelopLoopType.Turn;
-        SetTimes(model.Envelope, attack: 0.05, decay: 0.1, loop: 0.6, release: 0.4);
+        SetTimes(model.Envelope, attack: 0.05, decay: 0.1, loop: 0.2, release: 0.4);
         SetLevelPoints(model.Envelope, attack: 1.0, sustain: 1.0, loop: 1.0);
         SetBalancePoints(model.Envelope, initial: 1.0, sustain: 1.0, loop: 0.0);
         SetPitchPoints(model.Envelope, initial: 0.0, sustain: 0.0, loop: 12.0);
