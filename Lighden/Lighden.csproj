@@ -32,7 +32,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="VpBridge" Version="1.0.1" />
+    <PackageReference Include="VpBridge" Version="1.0.2" />
   </ItemGroup>
 
   <ItemGroup>
