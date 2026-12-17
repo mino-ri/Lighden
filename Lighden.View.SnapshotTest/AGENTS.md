@@ -17,6 +17,9 @@ Lighden.View の UI を、ウィンドウを作らずに画像へ描画して検
 `Snapshots/Guide` の画像は、使い方ガイド (`GUIDE.md`, `GUIDE-ja.md`) から参照されています (`GuideSnapshotTest.cs`)。
 画面の構成が変わった場合は、撮影範囲や撮影する状態がガイドの説明と合っているかも確認してください。
 
+`Snapshots/Presets` の画像は、同梱プリセット (Lighden.Preset) の音色の形を確認するためのものです (`PresetSnapshotTest.cs`)。
+プリセットの定義を変更した場合は、この画像も更新してください。
+
 テストが失敗すると、実際の画像と差分画像が `TestResults/Snapshots` に書き出されます。
 
 ## 描画処理の追従

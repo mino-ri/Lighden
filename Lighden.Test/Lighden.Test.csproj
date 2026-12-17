@@ -16,6 +16,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Lighden\Lighden.csproj" />
+    <ProjectReference Include="..\Lighden.Preset\Lighden.Preset.csproj" />
   </ItemGroup>
 
   <ItemGroup>

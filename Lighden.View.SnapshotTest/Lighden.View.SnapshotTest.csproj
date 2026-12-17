@@ -22,6 +22,8 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Lighden.View\Lighden.View.csproj" />
+    <!-- 同梱プリセットの音色の形を画像で確認するため (PresetSnapshotTest) -->
+    <ProjectReference Include="..\Lighden.Preset\Lighden.Preset.csproj" />
   </ItemGroup>
 
   <ItemGroup>
