@@ -57,13 +57,13 @@ public static class PresetExporterTest
         }
     }
 
-    /// <summary>Comp チャンクの (値: double, ID: uint32) の組から、ID を取り出します。</summary>
+    /// <summary>Comp チャンク (組の数のヘッダーと、(値: double, ID: uint32) の組の列) から、ID を取り出します。</summary>
     private static uint[] ReadStateParameterIds(byte[] componentState)
     {
-        const int EntrySize = 12;
-        Assert.Equal(0, componentState.Length % EntrySize);
-        return [.. Enumerable.Range(0, componentState.Length / EntrySize)
-            .Select(i => BitConverter.ToUInt32(componentState, i * EntrySize + sizeof(double)))];
+        var count = BitConverter.ToInt32(componentState);
+        Assert.Equal(PresetExporter.StateHeaderSize + count * PresetExporter.StateEntrySize, componentState.Length);
+        return [.. Enumerable.Range(0, count)
+            .Select(i => BitConverter.ToUInt32(componentState, PresetExporter.StateHeaderSize + i * PresetExporter.StateEntrySize + sizeof(double)))];
     }
 
     [Theory]

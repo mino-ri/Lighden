@@ -10,8 +10,9 @@ namespace Lighden.Preset;
 /// <remarks>
 /// <para>
 /// プロセッサーの状態 (Comp チャンク) は、チューニングを除くユニットの <see cref="AudioUnit.SaveState"/> の結果を結合したものです。
-/// 各ユニットの SaveState は自身と子孫のパラメーターを (値, ID) の組の列として書き込み、
-/// 読み込み側の <see cref="AudioUnit.LoadState"/> (モデル全体) はストリームの終わりまでの組を ID で適用するため、結合したものをそのまま読み込めます。
+/// 各ユニットの SaveState は、組の数 (int32) のヘッダーに続けて自身と子孫のパラメーターを (値, ID) の組の列として書き込みます。
+/// 読み込み側の <see cref="AudioUnit.LoadState"/> (モデル全体) はヘッダーの数だけ組を読んで ID で適用するため、
+/// 各ユニットの結果からヘッダーを除いて組の列を結合し、全体の組の数を 1 つのヘッダーとして先頭に書き込みます。
 /// 含まれないチューニングのパラメーターは読み込みで変更されず、プリセットを読み込んでも設定済みのチューニングが保たれます。
 /// </para>
 /// <para>コントローラーの状態 (Cont チャンク) は <see cref="IEditController.GetState"/> で取得します。</para>
@@ -57,15 +58,35 @@ internal static class PresetExporter
         return units;
     }
 
+    /// <summary><see cref="AudioUnit.SaveState"/> が先頭に書き込む、組の数のヘッダーの大きさ。</summary>
+    public const int StateHeaderSize = sizeof(int);
+
+    /// <summary><see cref="AudioUnit.SaveState"/> が書き込む、(値: double, ID: uint32) の組 1 つの大きさ。</summary>
+    public const int StateEntrySize = sizeof(double) + sizeof(uint);
+
     private static byte[] GetComponentStateWithoutTuning(LighdenModel model)
     {
-        var stream = new MemoryBStream();
+        var entries = new MemoryStream();
+        var entryCount = 0;
         foreach (var unit in GetSavedUnits(model))
         {
+            var stream = new MemoryBStream();
             unit.SaveState(stream);
+            var state = stream.ToArray();
+            var count = BitConverter.ToInt32(state);
+            if (state.Length != StateHeaderSize + count * StateEntrySize)
+            {
+                throw new InvalidDataException($"ユニット {unit.UnitInfo.Name} の状態の大きさが、想定する形式と一致しません: {state.Length} バイト, {count} 組");
+            }
+
+            entries.Write(state.AsSpan(StateHeaderSize));
+            entryCount += count;
         }
 
-        return stream.ToArray();
+        var result = new byte[StateHeaderSize + entries.Length];
+        BitConverter.TryWriteBytes(result, entryCount);
+        entries.ToArray().CopyTo(result, StateHeaderSize);
+        return result;
     }
 
     /// <summary>すべてのプリセットを書き出します。</summary>
