@@ -34,10 +34,10 @@ public static class PresetExporterTest
     private static void AssertSameTemplateSettings(TemplateSettings expected, TemplateSettings actual)
     {
         Assert.Equal(expected.SelectedKind, actual.SelectedKind);
-        Assert.Equal(expected.Ratio1.NormalizedValue, actual.Ratio1.NormalizedValue);
-        Assert.Equal(expected.Ratio2.NormalizedValue, actual.Ratio2.NormalizedValue);
-        Assert.Equal(expected.Balance.NormalizedValue, actual.Balance.NormalizedValue);
-        Assert.Equal(expected.Color.NormalizedValue, actual.Color.NormalizedValue);
+        Assert.Equal(expected.Ratio1.Value, actual.Ratio1.Value);
+        Assert.Equal(expected.Ratio2.Value, actual.Ratio2.Value);
+        Assert.Equal(expected.Balance.Value, actual.Balance.Value);
+        Assert.Equal(expected.Color.Value, actual.Color.Value);
     }
 
     private static IAudioParameter[] GetParameters(AudioUnit unit) => ((IContainer<uint, IAudioParameter>)unit).GetAll().ToArray();

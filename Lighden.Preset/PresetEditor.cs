@@ -45,10 +45,10 @@ internal static class PresetEditor
 
     private static void SetKnobValue(TemplateKnobValue knobValue, double value)
     {
-        // 範囲外の値は正規化の際に丸められ、指定した値と異なる partial になるため受け付けない
+        // 範囲外の値は範囲内に丸められ、指定した値と異なる partial になるため受け付けない
         ArgumentOutOfRangeException.ThrowIfLessThan(value, knobValue.Minimum);
         ArgumentOutOfRangeException.ThrowIfGreaterThan(value, knobValue.Maximum);
-        knobValue.NormalizedValue = (value - knobValue.Minimum) / (knobValue.Maximum - knobValue.Minimum);
+        knobValue.Value = value;
     }
 
     /// <summary>指定した倍音だけを鳴らします。指定しない倍音の音量は 0 です。</summary>

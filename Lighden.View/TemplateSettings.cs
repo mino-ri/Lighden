@@ -14,8 +14,8 @@ public sealed class TemplateKnobValue
         Minimum = minimum;
         Maximum = maximum;
         StepCount = stepCount;
-        DefaultNormalizedValue = (defaultValue - minimum) / (maximum - minimum);
-        NormalizedValue = DefaultNormalizedValue;
+        DefaultValue = defaultValue;
+        Value = defaultValue;
     }
 
     public double Minimum { get; }
@@ -25,28 +25,60 @@ public sealed class TemplateKnobValue
     /// <summary>値の段階数。0 なら連続値。</summary>
     public int StepCount { get; }
 
-    public double DefaultNormalizedValue { get; }
+    public double DefaultValue { get; }
+
+    public double DefaultNormalizedValue => ToNormalized(DefaultValue);
+
+    /// <summary><see cref="Minimum"/> ～ <see cref="Maximum"/> の値。範囲外の値は範囲内に丸めます。</summary>
+    /// <remarks>
+    /// 保存した値を正規化と逆変換で読み戻すと誤差が生じるため、正規化された値ではなくこの値を保持します。
+    /// 将来範囲が変わっても、保存された値が同じ意味を保つように、保存にもこの値を使います。
+    /// </remarks>
+    public double Value
+    {
+        get;
+        set => field = Math.Clamp(value, Minimum, Maximum);
+    }
 
     /// <summary>0 ～ 1 に正規化された値。</summary>
     public double NormalizedValue
     {
-        get;
-        set => field = Math.Clamp(value, 0.0, 1.0);
+        get => ToNormalized(Value);
+        set => Value = Minimum + Math.Clamp(value, 0.0, 1.0) * (Maximum - Minimum);
     }
 
-    public double Value => Minimum + NormalizedValue * (Maximum - Minimum);
+    private double ToNormalized(double value) => (value - Minimum) / (Maximum - Minimum);
 }
 
 /// <summary>
 /// 1 つのオシレーターの partial に適用するテンプレートの種類と共通パラメーター。
 /// オーディオ処理には使わないため、プロセッサーのパラメーターではなくコントローラーの状態として保存します。
 /// </summary>
+/// <remarks>
+/// 状態は (ID: uint32, 値: double) の組の列 (リトルエンディアン) です。
+/// 以降のバージョンで項目を増減しても読み込めるように、読み込みでは未知の ID を無視し、含まれない項目は既定値にします。
+/// 一度使った ID の意味は変更しないでください。
+/// </remarks>
 public sealed class TemplateSettings
 {
-    private const int NoSelection = -1;
+    private const double NoSelection = -1.0;
 
-    /// <summary><see cref="SaveState"/> が書き込む大きさ。種類 (int32、未選択なら -1) と、4 つのパラメーターの正規化された値 (double) です。</summary>
-    public const int StateSize = sizeof(int) + 4 * sizeof(double);
+    /// <summary>状態に含める項目の ID。保存データの互換性のため、値を変更・再利用しないこと。</summary>
+    private enum StateField : uint
+    {
+        /// <summary>テンプレートの種類。値は <see cref="PartialTemplateKind"/> の整数値で、未選択なら -1。</summary>
+        Kind = 1,
+        Ratio1 = 2,
+        Ratio2 = 3,
+        Balance = 4,
+        Color = 5,
+    }
+
+    /// <summary>状態の 1 組 (ID: uint32, 値: double) の大きさ。</summary>
+    public const int StateEntrySize = sizeof(uint) + sizeof(double);
+
+    /// <summary><see cref="SaveState"/> が書き込む大きさ。</summary>
+    public const int StateSize = 5 * StateEntrySize;
 
     public TemplateKnobValue Ratio1 { get; } = new(1.0, 16.0, 1.0, 15);
 
@@ -63,7 +95,10 @@ public sealed class TemplateSettings
 
     public int Ratio2Value => (int)Math.Round(Ratio2.Value);
 
+    /// <summary><see cref="StateField.Ratio1"/> ～ <see cref="StateField.Color"/> の順に並べたパラメーター。</summary>
     private TemplateKnobValue[] KnobValues => [Ratio1, Ratio2, Balance, Color];
+
+    private static int GetKnobIndex(StateField field) => (int)(field - StateField.Ratio1);
 
     /// <summary>未選択の状態とパラメーターの既定値に戻します。</summary>
     public void Reset()
@@ -71,46 +106,81 @@ public sealed class TemplateSettings
         SelectedKind = null;
         foreach (var knobValue in KnobValues)
         {
-            knobValue.NormalizedValue = knobValue.DefaultNormalizedValue;
+            knobValue.Value = knobValue.DefaultValue;
         }
     }
 
-    /// <summary>種類とパラメーターを、リトルエンディアンで <see cref="StateSize"/> バイト書き込みます。</summary>
+    /// <summary>種類とパラメーターを <see cref="StateSize"/> バイト書き込みます。</summary>
     public void SaveState(Span<byte> destination)
     {
-        BinaryPrimitives.WriteInt32LittleEndian(destination, SelectedKind is { } kind ? (int)kind : NoSelection);
-        var offset = sizeof(int);
-        foreach (var knobValue in KnobValues)
+        WriteEntry(destination, 0, StateField.Kind, SelectedKind is { } kind ? (int)kind : NoSelection);
+        var knobValues = KnobValues;
+        for (var field = StateField.Ratio1; field <= StateField.Color; field++)
         {
-            BinaryPrimitives.WriteDoubleLittleEndian(destination[offset..], knobValue.NormalizedValue);
-            offset += sizeof(double);
+            WriteEntry(destination, 1 + GetKnobIndex(field), field, knobValues[GetKnobIndex(field)].Value);
         }
     }
 
-    /// <summary><see cref="SaveState"/> で書き込んだ状態を読み込みます。</summary>
-    /// <returns>読み込んだ場合は <see langword="true"/>。大きさや値が不正な場合は、何も変更せずに <see langword="false"/> を返します。</returns>
+    private static void WriteEntry(Span<byte> destination, int index, StateField field, double value)
+    {
+        var entry = destination.Slice(index * StateEntrySize, StateEntrySize);
+        BinaryPrimitives.WriteUInt32LittleEndian(entry, (uint)field);
+        BinaryPrimitives.WriteDoubleLittleEndian(entry[sizeof(uint)..], value);
+    }
+
+    /// <summary>
+    /// <see cref="SaveState"/> で書き込んだ状態を読み込みます。未知の ID の組は無視し、含まれない項目は既定値にします。
+    /// パラメーターの値が範囲外の場合は、範囲内に丸めます。
+    /// </summary>
+    /// <returns>読み込んだ場合は <see langword="true"/>。形式や値が不正な場合は、何も変更せずに <see langword="false"/> を返します。</returns>
     public bool TryLoadState(ReadOnlySpan<byte> source)
     {
-        if (source.Length < StateSize) return false;
+        if (source.Length % StateEntrySize != 0) return false;
 
-        var kindValue = BinaryPrimitives.ReadInt32LittleEndian(source);
-        if (kindValue != NoSelection && !Enum.IsDefined((PartialTemplateKind)kindValue)) return false;
-
+        PartialTemplateKind? kind = null;
         var knobValues = KnobValues;
-        Span<double> normalizedValues = stackalloc double[knobValues.Length];
-        for (var i = 0; i < normalizedValues.Length; i++)
-        {
-            var normalizedValue = BinaryPrimitives.ReadDoubleLittleEndian(source[(sizeof(int) + i * sizeof(double))..]);
-            // NaN もここで除外される
-            if (normalizedValue is not (>= 0.0 and <= 1.0)) return false;
-
-            normalizedValues[i] = normalizedValue;
-        }
-
-        SelectedKind = kindValue == NoSelection ? null : (PartialTemplateKind)kindValue;
+        Span<double> values = stackalloc double[knobValues.Length];
         for (var i = 0; i < knobValues.Length; i++)
         {
-            knobValues[i].NormalizedValue = normalizedValues[i];
+            values[i] = knobValues[i].DefaultValue;
+        }
+
+        for (var offset = 0; offset < source.Length; offset += StateEntrySize)
+        {
+            var field = (StateField)BinaryPrimitives.ReadUInt32LittleEndian(source[offset..]);
+            var value = BinaryPrimitives.ReadDoubleLittleEndian(source[(offset + sizeof(uint))..]);
+            switch (field)
+            {
+                case StateField.Kind:
+                    if (value == NoSelection)
+                    {
+                        kind = null;
+                    }
+                    else if (double.IsInteger(value) && value is >= int.MinValue and <= int.MaxValue && Enum.IsDefined((PartialTemplateKind)(int)value))
+                    {
+                        kind = (PartialTemplateKind)(int)value;
+                    }
+                    else
+                    {
+                        return false;
+                    }
+
+                    break;
+                case StateField.Ratio1 or StateField.Ratio2 or StateField.Balance or StateField.Color:
+                    if (!double.IsFinite(value)) return false;
+
+                    values[GetKnobIndex(field)] = value;
+                    break;
+                default:
+                    // 以降のバージョンで追加された項目
+                    break;
+            }
+        }
+
+        SelectedKind = kind;
+        for (var i = 0; i < knobValues.Length; i++)
+        {
+            knobValues[i].Value = values[i];
         }
 
         return true;

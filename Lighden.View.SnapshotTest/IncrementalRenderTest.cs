@@ -1,3 +1,5 @@
+using System.Buffers.Binary;
+
 namespace Lighden.View.SnapshotTest;
 
 /// <summary>
@@ -47,14 +49,14 @@ public static class IncrementalRenderTest
     private static void LoadTemplateSettings(TemplateSettings settings)
     {
         var source = new TemplateSettings();
-        source.Ratio1.NormalizedValue = 0.4;
-        source.Ratio2.NormalizedValue = 0.8;
-        source.Balance.NormalizedValue = 0.9;
-        source.Color.NormalizedValue = 0.1;
+        source.Ratio1.Value = 4.0;
+        source.Ratio2.Value = 12.0;
+        source.Balance.Value = 0.8;
+        source.Color.Value = -0.8;
         var state = new byte[TemplateSettings.StateSize];
         source.SaveState(state);
-        // 種類はテストから設定できないため、状態の先頭 (int32) に直接書き込む。2 は Primes
-        BitConverter.TryWriteBytes(state, 2);
+        // 種類はテストから設定できないため、先頭の組 (ID 1: 種類) の値に直接書き込む。2 は Primes
+        BinaryPrimitives.WriteDoubleLittleEndian(state.AsSpan(sizeof(uint)), 2.0);
         Assert.True(settings.TryLoadState(state));
     }
 
