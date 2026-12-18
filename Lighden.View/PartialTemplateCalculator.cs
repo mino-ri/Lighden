@@ -19,8 +19,8 @@ internal static class PartialTemplateCalculator
     /// <summary>これより小さい FM の倍音の振幅は、サイドバンドどうしの打ち消し合いで残る丸め誤差とみなして 0 にする。</summary>
     private const double FmNoiseAmplitude = 1e-12;
     /// <summary>Bessel 関数の後退漸化式で、値の絶対値がこれを超えたら全体を縮めてオーバーフローを防ぐ。</summary>
-    private const double BesselRescaleThreshold = 1e10;
-    private const double BesselRescaleFactor = 1e-10;
+    private const double BesselRescaleThreshold = 17179869184.0;
+    private const double BesselRescaleFactor = 1.0 / BesselRescaleThreshold;
     /// <summary>この個数以下の Bessel 関数の値は、スタック上に確保する。</summary>
     private const int BesselStackAllocationLimit = 1024;
 
