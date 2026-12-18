@@ -62,7 +62,7 @@ internal sealed class PartialTemplateEditor(LighdenModel model, AudioParameter[]
 
     private void Write(PartialTemplateKind kind)
     {
-        _calculator.Calculate(kind, Settings.RatioValue, Settings.Balance.Value, Settings.Color.Value, _levels);
+        _calculator.Calculate(kind, Settings.Ratio1Value, Settings.Ratio2Value, Settings.Balance.Value, Settings.Color.Value, _levels);
 
         using (model.BeginAggregateEvent())
         {

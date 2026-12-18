@@ -65,15 +65,18 @@ public partial class LighdenPage
                 {
                     new SpectrumControl(model, levelParameters, PixelToControl(30, 0, 1536, 480), evenColor, oddColor, isEditable: false),
                     new TemplateSelector(editor, PixelToControl(846, 0, 720, 120), TemplateSelectorTexture, TemplateSelectorHoverTexture, TemplateSelectorActiveTexture),
+                    new ImageControl(PixelToControl(1100, 150, 100, 100), KnobBaseTexture),
                     new ImageControl(PixelToControl(1220, 150, 100, 100), KnobBaseTexture),
                     new ImageControl(PixelToControl(1340, 150, 100, 100), KnobBaseTexture),
-                    new ImageControl(PixelToControl(1470, 150, 100, 100), KnobBaseTexture),
-                    new ImageControl(PixelToControl(1204, 250, 120, 40), PixelToTexture(4, 2004, 120, 40)),
-                    new ImageControl(PixelToControl(1324, 250, 120, 40), PixelToTexture(124, 2004, 120, 40)),
-                    new ImageControl(PixelToControl(1444, 250, 120, 40), PixelToTexture(244, 2004, 120, 40)),
-                    new TemplateKnobControl(templateSettings.Ratio, editor, PixelToControl(1220, 150, 90, 90), KnobTexture),
+                    new ImageControl(PixelToControl(1460, 150, 100, 100), KnobBaseTexture),
+                    new ImageControl(PixelToControl(1084, 250, 120, 40), PixelToTexture(1444, 2004, 120, 40)),
+                    new ImageControl(PixelToControl(1204, 250, 120, 40), PixelToTexture(1564, 2004, 120, 40)),
+                    new ImageControl(PixelToControl(1324, 250, 120, 40), PixelToTexture(1684, 2004, 120, 40)),
+                    new ImageControl(PixelToControl(1444, 250, 120, 40), PixelToTexture(1804, 2004, 120, 40)),
+                    new TemplateKnobControl(templateSettings.Ratio1, editor, PixelToControl(1100, 150, 90, 90), KnobTexture),
+                    new TemplateKnobControl(templateSettings.Ratio2, editor, PixelToControl(1220, 150, 90, 90), KnobTexture),
                     new TemplateKnobControl(templateSettings.Balance, editor, PixelToControl(1340, 150, 90, 90), KnobTexture),
-                    new TemplateKnobControl(templateSettings.Color, editor, PixelToControl(1470, 150, 90, 90), KnobTexture),
+                    new TemplateKnobControl(templateSettings.Color, editor, PixelToControl(1460, 150, 90, 90), KnobTexture),
                 },
             },
             new TabPage(PixelToControl(0, 0, 1596, 480))
@@ -114,7 +117,7 @@ public partial class LighdenPage
         {
             var column = channel % 8;
             var row = channel / 8;
-            tuningPage.Add(new ImageControl(PixelToControl(88 + column * 190, 180 + row * 230, 90, 40), PixelToTexture(364 + channel * 90, 2004, 90, 40)));
+            tuningPage.Add(new ImageControl(PixelToControl(88 + column * 190, 180 + row * 230, 90, 40), PixelToTexture(4 + channel * 90, 2004, 90, 40)));
             tuningPage.Add(new TuningFileDropControl(tuningChannels[channel], PixelToControl(58 + column * 190, 30 + row * 230, 150, 150), TuningTexture, TuningConfiguredTexture, TuningDragOverTexture));
         }
 

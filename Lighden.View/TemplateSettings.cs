@@ -38,11 +38,15 @@ public sealed class TemplateKnobValue
 /// <summary>1 つのオシレーターの partial に適用するテンプレートの共通パラメーター。</summary>
 public sealed class TemplateSettings
 {
-    public TemplateKnobValue Ratio { get; } = new(1.0, 16.0, 2.0, 15);
+    public TemplateKnobValue Ratio1 { get; } = new(1.0, 16.0, 1.0, 15);
+
+    public TemplateKnobValue Ratio2 { get; } = new(1.0, 16.0, 2.0, 15);
 
     public TemplateKnobValue Balance { get; } = new(-1.0, 1.0, 0.0);
 
     public TemplateKnobValue Color { get; } = new(-1.0, 1.0, 0.0);
 
-    public int RatioValue => (int)Math.Round(Ratio.Value);
+    public int Ratio1Value => (int)Math.Round(Ratio1.Value);
+
+    public int Ratio2Value => (int)Math.Round(Ratio2.Value);
 }

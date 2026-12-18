@@ -24,10 +24,28 @@ internal sealed class PartialTemplateCalculator
     private readonly double[] _real = new double[FmSampleCount];
     private readonly double[] _imaginary = new double[FmSampleCount];
 
+    /// <param name="ratio1">基音の倍音番号。テンプレートの n 番目の倍音を n × ratio1 番目の倍音に移す。</param>
+    /// <param name="ratio2">テンプレートごとの形を決める値。FM ではモジュレーターの周波数比で、ratio1 の影響を受けない。</param>
     /// <param name="levels">各倍音の音量の書き込み先。i 番目の要素が i + 1 番目の倍音に対応する。</param>
-    public void Calculate(PartialTemplateKind kind, int ratio, double balance, double color, Span<double> levels)
+    public void Calculate(PartialTemplateKind kind, int ratio1, int ratio2, double balance, double color, Span<double> levels)
     {
         levels.Clear();
+        if (kind == PartialTemplateKind.Fm)
+        {
+            // モジュレーターの周波数比を ratio1 で上げないため、倍音を移さずにキャリアの周波数を ratio1 にして直接計算する
+            CalculateFm(ratio1, ratio2, balance, color, levels);
+        }
+        else
+        {
+            CalculateTemplate(kind, ratio2, balance, color, levels[..(levels.Length / ratio1)]);
+            SpreadToMultiples(ratio1, levels);
+        }
+
+        Normalize(levels);
+    }
+
+    private static void CalculateTemplate(PartialTemplateKind kind, int ratio, double balance, double color, Span<double> levels)
+    {
         switch (kind)
         {
             case PartialTemplateKind.Harmonics:
@@ -35,9 +53,6 @@ internal sealed class PartialTemplateCalculator
                 break;
             case PartialTemplateKind.Primes:
                 CalculateGrouped(ratio, balance, color, levels, static (n, ratio) => n % ratio == 0 && IsPrime(n / ratio));
-                break;
-            case PartialTemplateKind.Fm:
-                CalculateFm(ratio, balance, color, levels);
                 break;
             case PartialTemplateKind.Pulse:
                 CalculatePulse(ratio, balance, color, levels);
@@ -51,8 +66,19 @@ internal sealed class PartialTemplateCalculator
             default:
                 throw new ArgumentOutOfRangeException(nameof(kind));
         }
+    }
 
-        Normalize(levels);
+    /// <summary>先頭に置かれたテンプレートの n 番目の倍音を、n × ratio1 番目の倍音に移します。</summary>
+    private static void SpreadToMultiples(int ratio1, Span<double> levels)
+    {
+        if (ratio1 == 1) return;
+
+        // 移動先は常に未処理の移動元より後ろにあるため、後ろから処理すればその場で移せる
+        for (var n = levels.Length / ratio1; n >= 1; n--)
+        {
+            levels[n * ratio1 - 1] = levels[n - 1];
+            levels[n - 1] = 0.0;
+        }
     }
 
     /// <summary>
@@ -77,13 +103,13 @@ internal sealed class PartialTemplateCalculator
         }
     }
 
-    private void CalculateFm(int ratio, double balance, double color, Span<double> levels)
+    private void CalculateFm(int carrierRatio, int modulatorRatio, double balance, double color, Span<double> levels)
     {
         var modulationIndex = 2.0 * Math.PI * balance;
         for (var j = 0; j < FmSampleCount; j++)
         {
             var theta = 2.0 * Math.PI * j / FmSampleCount;
-            _real[j] = Math.Sin(theta + modulationIndex * Math.Sin(ratio * theta));
+            _real[j] = Math.Sin(carrierRatio * theta + modulationIndex * Math.Sin(modulatorRatio * theta));
             _imaginary[j] = 0.0;
         }
 

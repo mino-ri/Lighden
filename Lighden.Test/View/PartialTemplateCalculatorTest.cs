@@ -8,10 +8,12 @@ public static class PartialTemplateCalculatorTest
     private const double Tolerance = 1e-9;
     private const double FmTolerance = 1e-6;
 
-    private static double[] Calculate(PartialTemplateKind kind, int ratio, double balance, double color)
+    private static double[] Calculate(PartialTemplateKind kind, int ratio2, double balance, double color) => Calculate(kind, 1, ratio2, balance, color);
+
+    private static double[] Calculate(PartialTemplateKind kind, int ratio1, int ratio2, double balance, double color)
     {
         var levels = new double[PartialCount];
-        new PartialTemplateCalculator().Calculate(kind, ratio, balance, color, levels);
+        new PartialTemplateCalculator().Calculate(kind, ratio1, ratio2, balance, color, levels);
         return levels;
     }
 
@@ -27,7 +29,7 @@ public static class PartialTemplateCalculatorTest
     }
 
     [Fact]
-    public static void Calculate_HarmonicsでRatioが2でBalanceがマイナス1なら矩形波になる()
+    public static void Calculate_HarmonicsでRatio2が2でBalanceがマイナス1なら矩形波になる()
     {
         var levels = Calculate(PartialTemplateKind.Harmonics, 2, -1.0, 0.0);
 
@@ -39,7 +41,7 @@ public static class PartialTemplateCalculatorTest
     }
 
     [Fact]
-    public static void Calculate_HarmonicsでBalanceがプラス1ならRatioの倍数だけが鳴り最大値が1になる()
+    public static void Calculate_HarmonicsでBalanceがプラス1ならRatio2の倍数だけが鳴り最大値が1になる()
     {
         var levels = Calculate(PartialTemplateKind.Harmonics, 3, 1.0, 0.0);
 
@@ -62,7 +64,7 @@ public static class PartialTemplateCalculatorTest
     }
 
     [Fact]
-    public static void Calculate_PrimesでBalanceがプラス1ならRatioと素数の積だけが鳴る()
+    public static void Calculate_PrimesでBalanceがプラス1ならRatio2と素数の積だけが鳴る()
     {
         var levels = Calculate(PartialTemplateKind.Primes, 2, 1.0, 0.0);
 
@@ -75,7 +77,7 @@ public static class PartialTemplateCalculatorTest
     }
 
     [Fact]
-    public static void Calculate_PrimesでBalanceがマイナス1ならRatio番目の倍音は残る()
+    public static void Calculate_PrimesでBalanceがマイナス1ならRatio2番目の倍音は残る()
     {
         var levels = Calculate(PartialTemplateKind.Primes, 2, -1.0, 0.0);
 
@@ -131,7 +133,7 @@ public static class PartialTemplateCalculatorTest
     [InlineData(1)]
     [InlineData(3)]
     [InlineData(16)]
-    public static void Calculate_PulseでBalanceがプラス1ならRatioの倍数の倍音が厳密に0になる(int ratio)
+    public static void Calculate_PulseでBalanceがプラス1ならRatio2の倍数の倍音が厳密に0になる(int ratio)
     {
         var levels = Calculate(PartialTemplateKind.Pulse, ratio, 1.0, 0.0);
 
@@ -166,7 +168,7 @@ public static class PartialTemplateCalculatorTest
     }
 
     [Fact]
-    public static void Calculate_OctavesでBalanceがプラス1ならRatioの累乗の倍音だけが鳴る()
+    public static void Calculate_OctavesでBalanceがプラス1ならRatio2の累乗の倍音だけが鳴る()
     {
         var levels = Calculate(PartialTemplateKind.Octaves, 3, 1.0, 0.0);
 
@@ -179,7 +181,7 @@ public static class PartialTemplateCalculatorTest
     }
 
     [Fact]
-    public static void Calculate_OctavesでBalanceがマイナス1ならRatioの累乗以外の倍音だけが鳴る()
+    public static void Calculate_OctavesでBalanceがマイナス1ならRatio2の累乗以外の倍音だけが鳴る()
     {
         var levels = Calculate(PartialTemplateKind.Octaves, 2, -1.0, 0.0);
 
@@ -203,7 +205,7 @@ public static class PartialTemplateCalculatorTest
     }
 
     [Fact]
-    public static void Calculate_OctavesでRatioが1なら累乗列は基音だけになる()
+    public static void Calculate_OctavesでRatio2が1なら累乗列は基音だけになる()
     {
         var levels = Calculate(PartialTemplateKind.Octaves, 1, 1.0, 0.0);
 
@@ -226,7 +228,7 @@ public static class PartialTemplateCalculatorTest
     }
 
     [Fact]
-    public static void Calculate_Randomは同じRatioなら同じ値になりRatioが違えば違う値になる()
+    public static void Calculate_Randomは同じRatio2なら同じ値になりRatio2が違えば違う値になる()
     {
         var first = Calculate(PartialTemplateKind.Random, 4, 1.0, 0.0);
         var second = Calculate(PartialTemplateKind.Random, 4, 1.0, 0.0);
@@ -234,6 +236,44 @@ public static class PartialTemplateCalculatorTest
 
         Assert.Equal(first, second);
         Assert.NotEqual(first, other);
+    }
+
+    [Theory]
+    [InlineData((int)PartialTemplateKind.Harmonics, 2, 3, -0.5, 0.2)]
+    [InlineData((int)PartialTemplateKind.Octaves, 3, 2, 0.5, -0.3)]
+    [InlineData((int)PartialTemplateKind.Primes, 2, 1, 0.7, 0.0)]
+    [InlineData((int)PartialTemplateKind.Pulse, 5, 4, 0.3, 0.1)]
+    [InlineData((int)PartialTemplateKind.Random, 16, 7, 0.8, 0.5)]
+    public static void Calculate_Fm以外ではテンプレートのn番目の倍音がnとRatio1の積の倍音に移る(int kind, int ratio1, int ratio2, double balance, double color)
+    {
+        var template = new double[PartialCount / ratio1];
+        new PartialTemplateCalculator().Calculate((PartialTemplateKind)kind, 1, ratio2, balance, color, template);
+
+        var levels = Calculate((PartialTemplateKind)kind, ratio1, ratio2, balance, color);
+
+        for (var i = 0; i < PartialCount; i++)
+        {
+            var n = i + 1;
+            Assert.Equal(n % ratio1 == 0 ? template[n / ratio1 - 1] : 0.0, levels[i], Tolerance);
+        }
+    }
+
+    [Fact]
+    public static void Calculate_FmではRatio1がキャリアの周波数比になりモジュレーターの周波数比はRatio2のまま変わらない()
+    {
+        // sin(2θ + I sin 3θ) = Σ J_k(I) sin((2 + 3k)θ) であり、k = -1, -2 の成分は 1, 4 倍音へ折り返される
+        var levels = Calculate(PartialTemplateKind.Fm, 2, 3, 0.1, 0.0);
+        var index = 2.0 * Math.PI * 0.1;
+
+        var j0 = Bessel(0, index);
+        var j1 = Bessel(1, index);
+        var j2 = Bessel(2, index);
+        Assert.Equal(j1 / j0, levels[0], FmTolerance);
+        Assert.Equal(1.0, levels[1], FmTolerance);
+        Assert.Equal(0.0, levels[2], FmTolerance);
+        Assert.Equal(j2 / j0, levels[3], FmTolerance);
+        Assert.Equal(j1 / j0, levels[4], FmTolerance);
+        Assert.Equal(0.0, levels[5], FmTolerance);
     }
 
     [Theory]

@@ -101,7 +101,7 @@ internal static class LighdenPresets
     {
         model.Primary.Glide = Polyphonic;
         // 8', 4', 2', 1' に当たる 2 のべき乗倍音を主にし、それ以外を弱く残す
-        SetTemplate(model.OscillatorSpectrumA, PartialTemplateKind.Octaves, ratio: 2, amount: 0.75, color: 0.2);
+        SetTemplate(model.OscillatorSpectrumA, PartialTemplateKind.Octaves, ratio2: 2, amount: 0.75, color: 0.2);
         SetFilter(model.OscillatorA, cutoff: 48f, filterLevel: 1f, lowCut: 0f, highCut: 0.4f);
         // B: 全ての倍音を持つ明るいリード管 (トランペット系の音栓)
         SetSawtooth(model.OscillatorSpectrumB, color: 0.3);
@@ -115,9 +115,9 @@ internal static class LighdenPresets
     private static void FmElectricPiano(LighdenModel model)
     {
         model.Primary.Glide = Polyphonic;
-        // A: 高い ratio の FM による打鍵のアタック成分、B: ratio 1 の FM による胴鳴り
-        SetTemplate(model.OscillatorSpectrumA, PartialTemplateKind.Fm, ratio: 14, amount: 0.15);
-        SetTemplate(model.OscillatorSpectrumB, PartialTemplateKind.Fm, ratio: 1, amount: 0.2, color: -0.3);
+        // A: 高い ratio2 の FM による打鍵のアタック成分、B: ratio2 1 の FM による胴鳴り
+        SetTemplate(model.OscillatorSpectrumA, PartialTemplateKind.Fm, ratio2: 14, amount: 0.15);
+        SetTemplate(model.OscillatorSpectrumB, PartialTemplateKind.Fm, ratio2: 1, amount: 0.2, color: -0.3);
         SetTimes(model.Envelope, attack: 0.002, decay: 0.1, loop: 2.0, release: 0.16);
         SetLevelPoints(model.Envelope, attack: 1.0, sustain: 0.7, loop: 0.0);
         SetBalancePoints(model.Envelope, initial: 1.0, attack: 0.6, sustain: 0.3, loop: 0.0);
@@ -129,9 +129,9 @@ internal static class LighdenPresets
     {
         model.Primary.Glide = Polyphonic;
         // 幅 1/16 のパルス波から LowCut で基音を削り、B では HighCut も加えて暗くする
-        SetTemplate(model.OscillatorSpectrumA, PartialTemplateKind.Pulse, ratio: 8, amount: 0.0, color: 0.2);
+        SetTemplate(model.OscillatorSpectrumA, PartialTemplateKind.Pulse, ratio2: 8, amount: 0.0, color: 0.2);
         SetFilter(model.OscillatorA, cutoff: 12f, filterLevel: 1f, lowCut: 0.5f, highCut: 0f);
-        SetTemplate(model.OscillatorSpectrumB, PartialTemplateKind.Pulse, ratio: 8, amount: 0.0, color: 0.2);
+        SetTemplate(model.OscillatorSpectrumB, PartialTemplateKind.Pulse, ratio2: 8, amount: 0.0, color: 0.2);
         SetFilter(model.OscillatorB, cutoff: 12f, filterLevel: 1f, lowCut: 0.5f, highCut: 0.35f);
         SetTimes(model.Envelope, attack: 0.001, decay: 0.3, loop: 1.5, release: 0.06);
         SetLevelPoints(model.Envelope, attack: 1.0, sustain: 0.7, loop: 0.0);
@@ -194,9 +194,9 @@ internal static class LighdenPresets
     private static void HarmonicBell(LighdenModel model)
     {
         model.Primary.Glide = Polyphonic;
-        // ratio 7 の FM で 6, 8, 13, 15, ... 倍音の疎なスペクトルにし、変調の浅い B へ移して余韻を丸くする
-        SetTemplate(model.OscillatorSpectrumA, PartialTemplateKind.Fm, ratio: 7, amount: 0.4, color: 0.2);
-        SetTemplate(model.OscillatorSpectrumB, PartialTemplateKind.Fm, ratio: 7, amount: 0.1);
+        // ratio2 7 の FM で 6, 8, 13, 15, ... 倍音の疎なスペクトルにし、変調の浅い B へ移して余韻を丸くする
+        SetTemplate(model.OscillatorSpectrumA, PartialTemplateKind.Fm, ratio2: 7, amount: 0.4, color: 0.2);
+        SetTemplate(model.OscillatorSpectrumB, PartialTemplateKind.Fm, ratio2: 7, amount: 0.1);
         SetTimes(model.Envelope, attack: 0.001, decay: 0.4, loop: 4.0, release: 1.0);
         SetLevelPoints(model.Envelope, attack: 1.0, sustain: 0.6, loop: 0.0);
         SetBalancePoints(model.Envelope, initial: 1.0, sustain: 0.0);
@@ -258,8 +258,8 @@ internal static class LighdenPresets
     private static void EvolvingPad(LighdenModel model)
     {
         model.Primary.Glide = Polyphonic;
-        SetTemplate(model.OscillatorSpectrumA, PartialTemplateKind.Primes, ratio: 1, amount: 0.4, color: 0.2);
-        SetTemplate(model.OscillatorSpectrumB, PartialTemplateKind.Octaves, ratio: 2, amount: 0.7, color: 0.2);
+        SetTemplate(model.OscillatorSpectrumA, PartialTemplateKind.Primes, ratio2: 1, amount: 0.4, color: 0.2);
+        SetTemplate(model.OscillatorSpectrumB, PartialTemplateKind.Octaves, ratio2: 2, amount: 0.7, color: 0.2);
         // 往復で 8 秒の三角波状のループで A と B を行き来させる
         model.Envelope.EnvelopLoopType = EnvelopLoopType.Turn;
         SetTimes(model.Envelope, attack: 1.0, decay: 1.0, loop: 4.0, release: 2.0);
@@ -288,10 +288,10 @@ internal static class LighdenPresets
     private static void HollowPad(LighdenModel model)
     {
         model.Primary.Glide = Polyphonic;
-        SetTemplate(model.OscillatorSpectrumA, PartialTemplateKind.Harmonics, ratio: 2, amount: -1.0);
+        SetTemplate(model.OscillatorSpectrumA, PartialTemplateKind.Harmonics, ratio2: 2, amount: -1.0);
         SetFilter(model.OscillatorA, cutoff: 30f, filterLevel: 1f, lowCut: 0f, highCut: 0.4f);
         // B: 3 の倍数の倍音を除いた、別の種類の中空な音
-        SetTemplate(model.OscillatorSpectrumB, PartialTemplateKind.Harmonics, ratio: 3, amount: -1.0);
+        SetTemplate(model.OscillatorSpectrumB, PartialTemplateKind.Harmonics, ratio2: 3, amount: -1.0);
         SetFilter(model.OscillatorB, cutoff: 30f, filterLevel: 1f, lowCut: 0f, highCut: 0.4f);
         SetTimes(model.Envelope, attack: 0.4, decay: 0.5, loop: 0.5, release: 0.7);
         SetLevelPoints(model.Envelope, attack: 1.0, sustain: 1.0, loop: 1.0);
@@ -304,9 +304,9 @@ internal static class LighdenPresets
     private static void RandomTexture(LighdenModel model)
     {
         model.Primary.Glide = Polyphonic;
-        SetTemplate(model.OscillatorSpectrumA, PartialTemplateKind.Random, ratio: 3, amount: 0.6);
+        SetTemplate(model.OscillatorSpectrumA, PartialTemplateKind.Random, ratio2: 3, amount: 0.6);
         SetFilter(model.OscillatorA, cutoff: 48f, filterLevel: 1f, lowCut: 0f, highCut: 0.25f);
-        SetTemplate(model.OscillatorSpectrumB, PartialTemplateKind.Random, ratio: 11, amount: 0.6);
+        SetTemplate(model.OscillatorSpectrumB, PartialTemplateKind.Random, ratio2: 11, amount: 0.6);
         SetFilter(model.OscillatorB, cutoff: 48f, filterLevel: 1f, lowCut: 0f, highCut: 0.25f);
         model.Envelope.EnvelopLoopType = EnvelopLoopType.Turn;
         SetTimes(model.Envelope, attack: 0.3, decay: 0.3, loop: 1.2, release: 1.0);
@@ -323,7 +323,7 @@ internal static class LighdenPresets
         SetSawtooth(model.OscillatorSpectrumA);
         SetFilter(model.OscillatorA, cutoff: 36f, filterLevel: 1f, lowCut: 0f, highCut: 0.35f);
         // B: 同じフィルターの矩形波
-        SetTemplate(model.OscillatorSpectrumB, PartialTemplateKind.Harmonics, ratio: 2, amount: -1.0);
+        SetTemplate(model.OscillatorSpectrumB, PartialTemplateKind.Harmonics, ratio2: 2, amount: -1.0);
         SetFilter(model.OscillatorB, cutoff: 36f, filterLevel: 1f, lowCut: 0f, highCut: 0.35f);
         model.Primary.Glide = 15;
         model.Primary.VibratoWidth = 0.25;
@@ -402,10 +402,10 @@ internal static class LighdenPresets
     {
         model.Primary.Glide = 0;
         // 偶数倍音を大きく下げた矩形波に近い形
-        SetTemplate(model.OscillatorSpectrumA, PartialTemplateKind.Harmonics, ratio: 2, amount: -0.85, color: -0.1);
+        SetTemplate(model.OscillatorSpectrumA, PartialTemplateKind.Harmonics, ratio2: 2, amount: -0.85, color: -0.1);
         SetFilter(model.OscillatorA, cutoff: 40f, filterLevel: 1f, lowCut: 0f, highCut: 0.35f);
         // B: 偶数倍音を多めに残し、高域を開いた明るい音
-        SetTemplate(model.OscillatorSpectrumB, PartialTemplateKind.Harmonics, ratio: 2, amount: -0.6, color: -0.1);
+        SetTemplate(model.OscillatorSpectrumB, PartialTemplateKind.Harmonics, ratio2: 2, amount: -0.6, color: -0.1);
         SetFilter(model.OscillatorB, cutoff: 60f, filterLevel: 1f, lowCut: 0f, highCut: 0.25f);
         SetTimes(model.Envelope, attack: 0.04, decay: 0.2, loop: 0.2, release: 0.08);
         SetLevelPoints(model.Envelope, attack: 1.0, sustain: 0.95, loop: 0.95);
@@ -458,8 +458,8 @@ internal static class LighdenPresets
 
     private static void FmBass(LighdenModel model)
     {
-        SetTemplate(model.OscillatorSpectrumA, PartialTemplateKind.Fm, ratio: 1, amount: 0.35);
-        SetTemplate(model.OscillatorSpectrumB, PartialTemplateKind.Fm, ratio: 1, amount: 0.05);
+        SetTemplate(model.OscillatorSpectrumA, PartialTemplateKind.Fm, ratio2: 1, amount: 0.35);
+        SetTemplate(model.OscillatorSpectrumB, PartialTemplateKind.Fm, ratio2: 1, amount: 0.05);
         model.Primary.Octave = -1;
         model.Primary.Glide = 0;
         SetTimes(model.Envelope, attack: 0.001, decay: 0.3, loop: 0.5, release: 0.06);
@@ -521,7 +521,7 @@ internal static class LighdenPresets
         SetSawtooth(model.OscillatorSpectrumA);
         SetFilter(model.OscillatorA, cutoff: 42f, filterLevel: 1f, lowCut: 0f, highCut: 0.3f);
         // B: 同じフィルターの矩形波
-        SetTemplate(model.OscillatorSpectrumB, PartialTemplateKind.Harmonics, ratio: 2, amount: -1.0);
+        SetTemplate(model.OscillatorSpectrumB, PartialTemplateKind.Harmonics, ratio2: 2, amount: -1.0);
         SetFilter(model.OscillatorB, cutoff: 42f, filterLevel: 1f, lowCut: 0f, highCut: 0.3f);
         model.Envelope.EnvelopLoopType = EnvelopLoopType.Loop;
         SetTimes(model.Envelope, attack: 0.005, decay: 0.01, loop: 0.125, release: 0.2);
@@ -533,8 +533,8 @@ internal static class LighdenPresets
     private static void Siren(LighdenModel model)
     {
         // 音高を 0 から +12 半音の間で往復させ、同じ周期でランダムな 2 つのスペクトルを行き来させる
-        SetTemplate(model.OscillatorSpectrumA, PartialTemplateKind.Random, ratio: 7, amount: 0.5, color: 0.3);
-        SetTemplate(model.OscillatorSpectrumB, PartialTemplateKind.Random, ratio: 5, amount: 0.5, color: -0.3);
+        SetTemplate(model.OscillatorSpectrumA, PartialTemplateKind.Random, ratio2: 7, amount: 0.5, color: 0.3);
+        SetTemplate(model.OscillatorSpectrumB, PartialTemplateKind.Random, ratio2: 5, amount: 0.5, color: -0.3);
         model.Envelope.EnvelopLoopType = EnvelopLoopType.Turn;
         SetTimes(model.Envelope, attack: 0.05, decay: 0.1, loop: 0.2, release: 0.4);
         SetLevelPoints(model.Envelope, attack: 1.0, sustain: 1.0, loop: 1.0);
@@ -550,7 +550,7 @@ internal static class LighdenPresets
     private static void BohlenPierceOdd(LighdenModel model)
     {
         model.Primary.Glide = Polyphonic;
-        SetTemplate(model.OscillatorSpectrumA, PartialTemplateKind.Harmonics, ratio: 2, amount: -1.0, color: -0.15);
+        SetTemplate(model.OscillatorSpectrumA, PartialTemplateKind.Harmonics, ratio2: 2, amount: -1.0, color: -0.15);
         // B: 奇数倍音のみのまま、3:1 (トリターブ) のべき乗倍音 (1, 3, 9, 27, ...) を強めた音
         SetLevels(model.OscillatorSpectrumB, n => n % 2 == 0 ? 0.0 : (IsPowerOfThree(n) ? 1.0 : 0.3) * Math.Pow(n, -1.15));
         SetTimes(model.Envelope, attack: 0.01, decay: 0.3, loop: 0.3, release: 0.2);
