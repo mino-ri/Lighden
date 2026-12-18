@@ -13,6 +13,8 @@ internal sealed class TemplateSelector(
 
     public override void OnParameterChanged(uint parameterId) { }
 
+    internal override void OnTemplateSettingsLoaded() => RequestRender();
+
     internal override bool TryFindParameter(PointF point, out uint parameterId)
     {
         parameterId = 0;

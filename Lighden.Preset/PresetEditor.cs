@@ -17,22 +17,38 @@ internal static class PresetEditor
     /// <summary>秒をエンベロープの時間のパラメーター値 (10^(値 / 20 - 3) 秒) に変換します。</summary>
     public static int EnvelopeTime(double seconds) => Math.Clamp((int)Math.Round(20.0 * (Math.Log10(seconds) + 3.0)), 0, 80);
 
-    /// <summary>UI のテンプレートと同じ計算で partial を設定します。</summary>
+    /// <summary>テンプレートを選択して共通パラメーターを設定し、UI と同じ計算で partial を設定します。</summary>
     /// <param name="ratio2">テンプレートの ratio2 (1 ～ 16)。</param>
-    /// <param name="amount">テンプレートの amount (-1 ～ 1)。</param>
+    /// <param name="amount">テンプレートの amount (UI の balance、-1 ～ 1)。</param>
     /// <param name="color">テンプレートの color (-1 ～ 1)。</param>
     /// <param name="ratio1">テンプレートの ratio1 (1 ～ 16)。</param>
-    public static void SetTemplate(OscillatorSpectrumUnitUnit unit, PartialTemplateKind kind, int ratio2, double amount, double color = 0.0, int ratio1 = 1)
+    public static void SetTemplate(PresetTemplateTarget target, PartialTemplateKind kind, int ratio2, double amount, double color = 0.0, int ratio1 = 1)
     {
+        var settings = target.Settings;
+        settings.SelectedKind = kind;
+        SetKnobValue(settings.Ratio1, ratio1);
+        SetKnobValue(settings.Ratio2, ratio2);
+        SetKnobValue(settings.Balance, amount);
+        SetKnobValue(settings.Color, color);
+
+        // 読み込み後にノブを操作したときと同じ partial になるよう、設定から読み戻した値で計算する
         var levels = new double[PartialCount];
-        PartialTemplateCalculator.Calculate(kind, ratio1, ratio2, amount, color, levels);
-        SetLevels(unit, n => levels[n - 1]);
+        PartialTemplateCalculator.Calculate(kind, settings.Ratio1Value, settings.Ratio2Value, settings.Balance.Value, settings.Color.Value, levels);
+        SetLevels(target.Spectrum, n => levels[n - 1]);
     }
 
     /// <summary>既定値と同じ、のこぎり波の partial を設定します。</summary>
-    public static void SetSawtooth(OscillatorSpectrumUnitUnit unit, double color = 0.0)
+    public static void SetSawtooth(PresetTemplateTarget target, double color = 0.0)
     {
-        SetTemplate(unit, PartialTemplateKind.Harmonics, 2, 0.0, color);
+        SetTemplate(target, PartialTemplateKind.Harmonics, 2, 0.0, color);
+    }
+
+    private static void SetKnobValue(TemplateKnobValue knobValue, double value)
+    {
+        // 範囲外の値は正規化の際に丸められ、指定した値と異なる partial になるため受け付けない
+        ArgumentOutOfRangeException.ThrowIfLessThan(value, knobValue.Minimum);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(value, knobValue.Maximum);
+        knobValue.NormalizedValue = (value - knobValue.Minimum) / (knobValue.Maximum - knobValue.Minimum);
     }
 
     /// <summary>指定した倍音だけを鳴らします。指定しない倍音の音量は 0 です。</summary>

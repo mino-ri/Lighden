@@ -1,5 +1,6 @@
 using Lighden.Core;
 using Lighden.Preset;
+using Lighden.View;
 using VpBridge;
 
 namespace Lighden.Test.Preset;
@@ -19,8 +20,24 @@ public static class PresetExporterTest
     private static LighdenModel CreateExpectedModel(LighdenPreset preset)
     {
         var model = new LighdenModel();
-        preset.Configure(model);
+        preset.Apply(model, new TemplateSettings(), new TemplateSettings());
         return model;
+    }
+
+    private static (TemplateSettings A, TemplateSettings B) CreateExpectedTemplateSettings(LighdenPreset preset)
+    {
+        var templateSettings = (A: new TemplateSettings(), B: new TemplateSettings());
+        preset.Apply(new LighdenModel(), templateSettings.A, templateSettings.B);
+        return templateSettings;
+    }
+
+    private static void AssertSameTemplateSettings(TemplateSettings expected, TemplateSettings actual)
+    {
+        Assert.Equal(expected.SelectedKind, actual.SelectedKind);
+        Assert.Equal(expected.Ratio1.NormalizedValue, actual.Ratio1.NormalizedValue);
+        Assert.Equal(expected.Ratio2.NormalizedValue, actual.Ratio2.NormalizedValue);
+        Assert.Equal(expected.Balance.NormalizedValue, actual.Balance.NormalizedValue);
+        Assert.Equal(expected.Color.NormalizedValue, actual.Color.NormalizedValue);
     }
 
     private static IAudioParameter[] GetParameters(AudioUnit unit) => ((IContainer<uint, IAudioParameter>)unit).GetAll().ToArray();
@@ -115,6 +132,46 @@ public static class PresetExporterTest
 
         AssertSameParametersExceptTuning(CreateExpectedModel(preset), controller.Model);
         AssertCustomTuning(controller.Model);
+    }
+
+    [Theory]
+    [MemberData(nameof(PresetNames))]
+    public static void Export_コントローラーの状態の読み込みでテンプレートの設定が定義と同じになる(string name)
+    {
+        var preset = FindPreset(name);
+        var content = ReadRepositoryFile(preset);
+        var controller = new LighdenController();
+
+        Assert.NotNull(content.ControllerState);
+        ((IEditController)controller).SetState(new MemoryBStream(content.ControllerState)).ThrowIfFailed();
+
+        var expected = CreateExpectedTemplateSettings(preset);
+        AssertSameTemplateSettings(expected.A, controller.TemplateSettingsA);
+        AssertSameTemplateSettings(expected.B, controller.TemplateSettingsB);
+    }
+
+    [Theory]
+    [MemberData(nameof(PresetNames))]
+    public static void Export_テンプレートを選択したオシレーターのpartialは選択中のテンプレートから計算した値と一致する(string name)
+    {
+        var preset = FindPreset(name);
+        var model = new LighdenModel();
+        var templateSettings = (A: new TemplateSettings(), B: new TemplateSettings());
+        preset.Apply(model, templateSettings.A, templateSettings.B);
+
+        // 読み込んだ後にノブを操作しても、操作したパラメーター以外による partial の変化が起きないことを確かめる
+        foreach (var (settings, spectrum) in new[] { (templateSettings.A, model.OscillatorSpectrumA), (templateSettings.B, model.OscillatorSpectrumB) })
+        {
+            if (settings.SelectedKind is not { } kind) continue;
+
+            var levels = new double[spectrum.AllLevelParameters.Length];
+            PartialTemplateCalculator.Calculate(kind, settings.Ratio1Value, settings.Ratio2Value, settings.Balance.Value, settings.Color.Value, levels);
+            for (var i = 0; i < levels.Length; i++)
+            {
+                var parameter = spectrum.AllLevelParameters[i];
+                Assert.Equal(parameter.NormalizedToPlain(levels[i]), parameter.PlainValue);
+            }
+        }
     }
 
     [Theory]

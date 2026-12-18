@@ -39,6 +39,14 @@ public abstract class PanelBase<T>(RectF rect) : PanelBase(rect), IReadOnlyColle
         }
     }
 
+    internal override void OnTemplateSettingsLoaded()
+    {
+        foreach (var control in Children)
+        {
+            control.OnTemplateSettingsLoaded();
+        }
+    }
+
     internal override bool TryFindParameter(PointF point, out uint parameterId)
     {
         for (var i = Children.Length - 1; i >= 0; i--)

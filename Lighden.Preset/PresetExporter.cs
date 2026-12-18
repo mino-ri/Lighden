@@ -15,7 +15,10 @@ namespace Lighden.Preset;
 /// 各ユニットの結果からヘッダーを除いて組の列を結合し、全体の組の数を 1 つのヘッダーとして先頭に書き込みます。
 /// 含まれないチューニングのパラメーターは読み込みで変更されず、プリセットを読み込んでも設定済みのチューニングが保たれます。
 /// </para>
-/// <para>コントローラーの状態 (Cont チャンク) は <see cref="IEditController.GetState"/> で取得します。</para>
+/// <para>
+/// コントローラーの状態 (Cont チャンク) は <see cref="IEditController.GetState"/> で取得します。
+/// 内容はオシレーター A と B のテンプレートの種類と共通パラメーターです。
+/// </para>
 /// </remarks>
 internal static class PresetExporter
 {
@@ -31,11 +34,12 @@ internal static class PresetExporter
     public static byte[] Export(LighdenPreset preset)
     {
         var processor = new LighdenProcessor();
-        preset.Configure(processor.Model);
+        var controller = new LighdenController();
+        // テンプレートの設定はコントローラーだけが持つため、partial と同時にコントローラーへ設定する
+        preset.Apply(processor.Model, controller.TemplateSettingsA, controller.TemplateSettingsB);
         var componentState = GetComponentStateWithoutTuning(processor.Model);
 
         // ホストはプロセッサーの状態をコントローラーへ渡してから、コントローラーの状態を取得する
-        var controller = new LighdenController();
         ((IEditController)controller).SetComponentState(new MemoryBStream(componentState)).ThrowIfFailed();
         var controllerStream = new MemoryBStream();
         ((IEditController)controller).GetState(controllerStream).ThrowIfFailed();

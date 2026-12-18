@@ -10,6 +10,16 @@ public static class IncrementalRenderTest
     {
         { "TabA", fixture => fixture.Click(140f, 220f) },
         { "TabATemplate", fixture => { fixture.Click(140f, 220f); fixture.RenderUntilIdle(); fixture.Click(1913f, 100f); } },
+        { "TemplateSettingsLoaded", fixture =>
+            {
+                fixture.Click(140f, 220f);
+                fixture.RenderUntilIdle();
+                fixture.Click(1913f, 100f);
+                fixture.RenderUntilIdle();
+                LoadTemplateSettings(fixture.TemplateSettingsA);
+                fixture.Page.OnTemplateSettingsLoaded();
+            }
+        },
         { "TabAFilter", fixture => { fixture.Click(140f, 220f); fixture.RenderUntilIdle(); fixture.Click(1913f, 340f); } },
         { "TabB", fixture => fixture.Click(140f, 340f) },
         { "TabTuning", fixture => fixture.Click(140f, 460f) },
@@ -32,6 +42,21 @@ public static class IncrementalRenderTest
             }
         },
     };
+
+    /// <summary>コントローラーの状態の読み込みと同様に、テンプレートの種類とすべてのノブの値を既定から変えます。</summary>
+    private static void LoadTemplateSettings(TemplateSettings settings)
+    {
+        var source = new TemplateSettings();
+        source.Ratio1.NormalizedValue = 0.4;
+        source.Ratio2.NormalizedValue = 0.8;
+        source.Balance.NormalizedValue = 0.9;
+        source.Color.NormalizedValue = 0.1;
+        var state = new byte[TemplateSettings.StateSize];
+        source.SaveState(state);
+        // 種類はテストから設定できないため、状態の先頭 (int32) に直接書き込む。2 は Primes
+        BitConverter.TryWriteBytes(state, 2);
+        Assert.True(settings.TryLoadState(state));
+    }
 
     [Theory]
     [MemberData(nameof(Operations))]

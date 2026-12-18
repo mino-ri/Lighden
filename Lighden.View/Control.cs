@@ -44,6 +44,9 @@ public abstract class Control(RectF rect) : IVisual
 
     internal virtual void OnDropText(string text) { }
 
+    /// <summary>テンプレートの種類や共通パラメーターが、コントローラーの状態の読み込みによって変わったときに呼ばれます。</summary>
+    internal virtual void OnTemplateSettingsLoaded() { }
+
     internal void RequestRender() => Parent?.RequestRender(this);
 
     public abstract void OnParameterChanged(uint parameterId);

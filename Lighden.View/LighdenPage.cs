@@ -91,6 +91,9 @@ public partial class LighdenPage() : PanelBase<Control>(new RectF(0f, 0f, 1f, 1f
         return target is not null;
     }
 
+    /// <summary>テンプレートの種類や共通パラメーターを、コントローラーの状態の読み込みで変更した後に呼び出します。</summary>
+    public new void OnTemplateSettingsLoaded() => base.OnTemplateSettingsLoaded();
+
     public bool TryFindParameter(float x, float y, out uint parameterId) => TryFindParameter(new PointF(x, y), out parameterId);
 
     internal override void RequestRender(Control control) => RenderRequested?.Invoke(control);
