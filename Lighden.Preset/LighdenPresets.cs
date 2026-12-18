@@ -204,7 +204,7 @@ internal static class LighdenPresets
         SetTemplate(model.OscillatorSpectrumB, PartialTemplateKind.Fm, ratio2: 7, amount: 0.1);
         SetTimes(model.Envelope, attack: 0.001, decay: 0.4, loop: 4.0, release: 1.0);
         SetLevelPoints(model.Envelope, attack: 1.0, sustain: 0.6, loop: 0.0);
-        SetBalancePoints(model.Envelope, initial: 1.0, sustain: 0.0);
+        SetBalancePoints(model.Envelope, initial: 1.0, sustain: 0.15, loop: 0.0);
         model.Primary.Stereo = 64;
         AdjustVolume(model);
     }
@@ -212,13 +212,13 @@ internal static class LighdenPresets
     private static void TubularBell(LighdenModel model)
     {
         model.Primary.Glide = Polyphonic;
-        // 3:1 のごく浅い FM で 2, 3, 4 倍音だけにし、2:3:4 の組から 1 オクターブ下の打音の高さを感じさせる。A は打った直後の少し深い変調
-        SetTemplate(model.OscillatorSpectrumA, PartialTemplateKind.Fm, ratio2: 1, amount: 0.12, ratio1: 3);
-        SetTemplate(model.OscillatorSpectrumB, PartialTemplateKind.Fm, ratio2: 1, amount: 0.08, ratio1: 3);
+        SetTemplate(model.OscillatorSpectrumA, PartialTemplateKind.Fm, ratio2: 7, amount: 0.2, ratio1: 2);
+        SetTemplate(model.OscillatorSpectrumB, PartialTemplateKind.Fm, ratio2: 9, amount: 0.08, ratio1: 2);
         SetTimes(model.Envelope, attack: 0.001, decay: 0.3, loop: 5.0, release: 1.5);
         SetLevelPoints(model.Envelope, attack: 1.0, sustain: 0.6, loop: 0.0);
-        SetBalancePoints(model.Envelope, initial: 1.0, sustain: 0.0);
+        SetBalancePoints(model.Envelope, initial: 1.0, sustain: 0.5, loop: 0.0);
         model.Primary.Stereo = 48;
+        model.Primary.Octave = -1;
         AdjustVolume(model);
     }
 
