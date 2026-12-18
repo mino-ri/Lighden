@@ -25,7 +25,7 @@ internal static class PresetEditor
     public static void SetTemplate(OscillatorSpectrumUnitUnit unit, PartialTemplateKind kind, int ratio2, double amount, double color = 0.0, int ratio1 = 1)
     {
         var levels = new double[PartialCount];
-        new PartialTemplateCalculator().Calculate(kind, ratio1, ratio2, amount, color, levels);
+        PartialTemplateCalculator.Calculate(kind, ratio1, ratio2, amount, color, levels);
         SetLevels(unit, n => levels[n - 1]);
     }
 

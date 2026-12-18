@@ -13,7 +13,7 @@ public static class PartialTemplateCalculatorTest
     private static double[] Calculate(PartialTemplateKind kind, int ratio1, int ratio2, double balance, double color)
     {
         var levels = new double[PartialCount];
-        new PartialTemplateCalculator().Calculate(kind, ratio1, ratio2, balance, color, levels);
+        PartialTemplateCalculator.Calculate(kind, ratio1, ratio2, balance, color, levels);
         return levels;
     }
 
@@ -247,7 +247,7 @@ public static class PartialTemplateCalculatorTest
     public static void Calculate_Fm以外ではテンプレートのn番目の倍音がnとRatio1の積の倍音に移る(int kind, int ratio1, int ratio2, double balance, double color)
     {
         var template = new double[PartialCount / ratio1];
-        new PartialTemplateCalculator().Calculate((PartialTemplateKind)kind, 1, ratio2, balance, color, template);
+        PartialTemplateCalculator.Calculate((PartialTemplateKind)kind, 1, ratio2, balance, color, template);
 
         var levels = Calculate((PartialTemplateKind)kind, ratio1, ratio2, balance, color);
 
@@ -274,6 +274,24 @@ public static class PartialTemplateCalculatorTest
         Assert.Equal(j2 / j0, levels[3], FmTolerance);
         Assert.Equal(j1 / j0, levels[4], FmTolerance);
         Assert.Equal(0.0, levels[5], FmTolerance);
+    }
+
+    [Theory]
+    [InlineData(0.0)]
+    [InlineData(1e-3)]
+    [InlineData(0.3)]
+    [InlineData(2.0 * Math.PI)]
+    [InlineData(-2.0 * Math.PI)]
+    public static void BesselJ_各次数の値が級数展開と一致する(double x)
+    {
+        var values = new double[273];
+        PartialTemplateCalculator.BesselJ(x, values);
+
+        for (var order = 0; order < values.Length; order++)
+        {
+            var expected = order <= 30 ? Bessel(order, x) : 0.0;
+            Assert.Equal(expected, values[order], 1e-12);
+        }
     }
 
     [Theory]

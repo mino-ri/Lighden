@@ -6,7 +6,6 @@ namespace Lighden.View;
 /// <summary>選択中のテンプレートと共通パラメーターから計算した値を、partial に書き込みます。</summary>
 internal sealed class PartialTemplateEditor(LighdenModel model, AudioParameter[] levelParameters, TemplateSettings settings)
 {
-    private readonly PartialTemplateCalculator _calculator = new();
     private readonly double[] _levels = new double[levelParameters.Length];
     private bool _isKnobEditing;
 
@@ -62,7 +61,7 @@ internal sealed class PartialTemplateEditor(LighdenModel model, AudioParameter[]
 
     private void Write(PartialTemplateKind kind)
     {
-        _calculator.Calculate(kind, Settings.Ratio1Value, Settings.Ratio2Value, Settings.Balance.Value, Settings.Color.Value, _levels);
+        PartialTemplateCalculator.Calculate(kind, Settings.Ratio1Value, Settings.Ratio2Value, Settings.Balance.Value, Settings.Color.Value, _levels);
 
         using (model.BeginAggregateEvent())
         {

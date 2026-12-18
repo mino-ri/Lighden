@@ -14,20 +14,20 @@ internal enum PartialTemplateKind
 /// テンプレートから各倍音の音量を計算します。
 /// 計算結果は、最も大きい倍音が 1 になるようにそろえます。
 /// </summary>
-internal sealed class PartialTemplateCalculator
+internal static class PartialTemplateCalculator
 {
-    /// <summary>FM の波形を合成する 1 周期あたりの点数。256 倍音を十分に上回るナイキスト周波数を確保する。</summary>
-    private const int FmSampleCount = 4096;
-    /// <summary>これより小さい FM の倍音の振幅は、FFT の丸め誤差とみなして 0 にする。</summary>
+    /// <summary>これより小さい FM の倍音の振幅は、サイドバンドどうしの打ち消し合いで残る丸め誤差とみなして 0 にする。</summary>
     private const double FmNoiseAmplitude = 1e-12;
-
-    private readonly double[] _real = new double[FmSampleCount];
-    private readonly double[] _imaginary = new double[FmSampleCount];
+    /// <summary>Bessel 関数の後退漸化式で、値の絶対値がこれを超えたら全体を縮めてオーバーフローを防ぐ。</summary>
+    private const double BesselRescaleThreshold = 1e10;
+    private const double BesselRescaleFactor = 1e-10;
+    /// <summary>この個数以下の Bessel 関数の値は、スタック上に確保する。</summary>
+    private const int BesselStackAllocationLimit = 1024;
 
     /// <param name="ratio1">基音の倍音番号。テンプレートの n 番目の倍音を n × ratio1 番目の倍音に移す。</param>
     /// <param name="ratio2">テンプレートごとの形を決める値。FM ではモジュレーターの周波数比で、ratio1 の影響を受けない。</param>
     /// <param name="levels">各倍音の音量の書き込み先。i 番目の要素が i + 1 番目の倍音に対応する。</param>
-    public void Calculate(PartialTemplateKind kind, int ratio1, int ratio2, double balance, double color, Span<double> levels)
+    public static void Calculate(PartialTemplateKind kind, int ratio1, int ratio2, double balance, double color, Span<double> levels)
     {
         levels.Clear();
         if (kind == PartialTemplateKind.Fm)
@@ -103,23 +103,88 @@ internal sealed class PartialTemplateCalculator
         }
     }
 
-    private void CalculateFm(int carrierRatio, int modulatorRatio, double balance, double color, Span<double> levels)
+    /// <summary>
+    /// sin(cθ + I sin mθ) = Σ J_k(I) sin((c + km)θ) により、各サイドバンドの振幅を Bessel 関数から求めます。
+    /// </summary>
+    private static void CalculateFm(int carrierRatio, int modulatorRatio, double balance, double color, Span<double> levels)
     {
         var modulationIndex = 2.0 * Math.PI * balance;
-        for (var j = 0; j < FmSampleCount; j++)
-        {
-            var theta = 2.0 * Math.PI * j / FmSampleCount;
-            _real[j] = Math.Sin(carrierRatio * theta + modulationIndex * Math.Sin(modulatorRatio * theta));
-            _imaginary[j] = 0.0;
-        }
+        var maxSidebandIndex = (levels.Length + carrierRatio) / modulatorRatio;
+        var besselCount = maxSidebandIndex + 1;
+        Span<double> bessel = besselCount <= BesselStackAllocationLimit ? stackalloc double[besselCount] : new double[besselCount];
+        BesselJ(modulationIndex, bessel);
 
-        Fft(_real, _imaginary);
+        for (var k = -maxSidebandIndex; k <= maxSidebandIndex; k++)
+        {
+            var frequency = carrierRatio + k * modulatorRatio;
+            if (frequency == 0 || Math.Abs(frequency) > levels.Length) continue;
+
+            // J_-k(x) = (-1)^k J_k(x)
+            var amplitude = k < 0 && -k % 2 == 1 ? -bessel[-k] : bessel[Math.Abs(k)];
+            // sin(-fθ) = -sin(fθ) のため、負の周波数の成分は符号を反転して正の周波数側へ折り返す
+            levels[Math.Abs(frequency) - 1] += frequency > 0 ? amplitude : -amplitude;
+        }
 
         for (var i = 0; i < levels.Length; i++)
         {
-            var n = i + 1;
-            var amplitude = 2.0 * Math.Sqrt(_real[n] * _real[n] + _imaginary[n] * _imaginary[n]) / FmSampleCount;
-            levels[i] = amplitude < FmNoiseAmplitude ? 0.0 : amplitude * Math.Pow(n, color);
+            var amplitude = Math.Abs(levels[i]);
+            levels[i] = amplitude < FmNoiseAmplitude ? 0.0 : amplitude * Math.Pow(i + 1, color);
+        }
+    }
+
+    /// <summary>
+    /// 第一種 Bessel 関数 J_0(x) ～ J_{values.Length - 1}(x) を、Miller の後退漸化式 J_(k-1) = (2k / x) J_k - J_(k+1) でまとめて求めます。
+    /// </summary>
+    internal static void BesselJ(double x, Span<double> values)
+    {
+        values.Clear();
+        if (x == 0.0)
+        {
+            values[0] = 1.0;
+            return;
+        }
+
+        var absoluteX = Math.Abs(x);
+        var maxOrder = values.Length - 1;
+        // 開始次数を必要な次数と x より十分高くするほど、仮の初期値による誤差が小さくなる。目安は Numerical Recipes の bessj に倣う
+        var scale = Math.Max(maxOrder, (int)Math.Ceiling(absoluteX));
+        var startOrder = 2 * ((scale + 16 + (int)Math.Sqrt(160.0 * scale)) / 2);
+
+        var next = 0.0;
+        var current = 1.0;
+        // J_0 + 2 Σ J_2k = 1 による正規化のための和。開始次数は偶数なので、開始値も含める
+        var evenSum = 2.0 * current;
+        for (var k = startOrder; k > 0; k--)
+        {
+            (current, next) = (2.0 * k / absoluteX * current - next, current);
+            var order = k - 1;
+            if (order <= maxOrder)
+            {
+                values[order] = current;
+            }
+
+            if (order % 2 == 0)
+            {
+                evenSum += order == 0 ? current : 2.0 * current;
+            }
+
+            if (Math.Abs(current) > BesselRescaleThreshold)
+            {
+                current *= BesselRescaleFactor;
+                next *= BesselRescaleFactor;
+                evenSum *= BesselRescaleFactor;
+                for (var i = order; i <= maxOrder; i++)
+                {
+                    values[i] *= BesselRescaleFactor;
+                }
+            }
+        }
+
+        var normalization = 1.0 / evenSum;
+        for (var i = 0; i <= maxOrder; i++)
+        {
+            // J_n(-x) = (-1)^n J_n(x)
+            values[i] *= x < 0.0 && i % 2 == 1 ? -normalization : normalization;
         }
     }
 
@@ -199,48 +264,5 @@ internal sealed class PartialTemplateCalculator
         }
 
         return true;
-    }
-
-    /// <summary>長さが 2 のべき乗の複素数列に、その場で離散フーリエ変換を施します。</summary>
-    internal static void Fft(Span<double> real, Span<double> imaginary)
-    {
-        var length = real.Length;
-
-        for (int i = 1, j = 0; i < length; i++)
-        {
-            var bit = length >> 1;
-            for (; (j & bit) != 0; bit >>= 1)
-            {
-                j ^= bit;
-            }
-
-            j ^= bit;
-            if (i < j)
-            {
-                (real[i], real[j]) = (real[j], real[i]);
-                (imaginary[i], imaginary[j]) = (imaginary[j], imaginary[i]);
-            }
-        }
-
-        for (var size = 2; size <= length; size <<= 1)
-        {
-            var angle = -2.0 * Math.PI / size;
-            var half = size / 2;
-            for (var start = 0; start < length; start += size)
-            {
-                for (var k = 0; k < half; k++)
-                {
-                    var (sin, cos) = Math.SinCos(angle * k);
-                    var even = start + k;
-                    var odd = even + half;
-                    var oddReal = real[odd] * cos - imaginary[odd] * sin;
-                    var oddImaginary = real[odd] * sin + imaginary[odd] * cos;
-                    real[odd] = real[even] - oddReal;
-                    imaginary[odd] = imaginary[even] - oddImaginary;
-                    real[even] += oddReal;
-                    imaginary[even] += oddImaginary;
-                }
-            }
-        }
     }
 }
