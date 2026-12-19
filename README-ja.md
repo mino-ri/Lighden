@@ -1,8 +1,10 @@
 # Lighden / 雷電
 
+日本語 | [English](./README.md)
+
 微分音対応加算合成シンセサイザー
 
-[English](./README.md)
+[使い方ガイド](./GUIDE-ja.md)
 
 VST3 プラグインが動作する DAW で使用できます。  
 プリセットを利用するには、 `.vstpreset` ファイルに対応した DAW が必要です。
@@ -11,9 +13,7 @@ VST3 プラグインが動作する DAW で使用できます。
 
 | Windows(x64) |
 |---|
-| 開発中 |
-
-[使い方ガイド](./GUIDE-ja.md)
+| [v1.0.0](https://github.com/mino-ri/Lighden/releases/download/v1.0.0/Lighden.zip) |
 
 [THIRD PARTY LICENSES](./THIRD-PARTY-LICENSES)
 
