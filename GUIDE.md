@@ -7,11 +7,11 @@
 Additive synthesis builds a sound by adding many sine waves together.
 Instead of carving a harmonically rich waveform with a filter, as subtractive synthesis does, you shape the timbre by setting the level of each harmonic directly.
 
-Lighden sums 256 sine waves (partials) at integer multiples of the fundamental frequency.
+Lighden builds its sound from sine waves (partials) at the 1st to 256th harmonics of the fundamental, each with its own level.
 The core ideas are:
 
 - Two spectra, **A** and **B**, with an envelope that changes their mix ratio over time
-- A bell-shaped **filter** on the partial levels, set separately for each spectrum
+- A **filter** on the partial levels, set separately for each spectrum
 - A **tuning** (`.tun` file) for each MIDI channel, for playing microtonal music
 
 ## The Whole Screen
@@ -49,7 +49,7 @@ Switch views with `template` / `partial` / `filter` on the right.
 ![template](./Lighden.View.SnapshotTest/Snapshots/Guide/Template.png)
 
 Sets the partial levels of the whole spectrum from the template type and four parameters.
-While a template is selected, every knob change overwrites the partial levels.
+Every time you turn a template knob, the levels of all partials are overwritten.
 
 ##### Common parameters
 
@@ -58,7 +58,7 @@ While a template is selected, every knob change overwrites the partial levels.
 
 ##### Harmonics / Octaves / Primes
 
-These split the partials into two groups and change the mix between them.
+These split the partials into two groups, and **amount** changes the mix between them.
 
 - **ratio2**: how the partials are grouped
   - **Harmonics**: harmonics at multiples of ratio2, and the rest
@@ -98,12 +98,12 @@ Double-click to reset all partials to their default (a sawtooth wave).
 
 ![filter](./Lighden.View.SnapshotTest/Snapshots/Guide/Filter.png)
 
-A filter that acts on the partial levels. The cutoff is set relative to the fundamental (up to 8 octaves) and follows the pitch.
-The pale bars are the levels before filtering, and the gray line is the filter response.
+A filter that acts on the partial levels. The cutoff is set relative to the fundamental (+0 to +8 octaves) and follows the pitch.
+The pale bars are the levels before filtering, and the gray line shows the filter response.
 
-- **◆ (cutoff)**: drag left and right to move the cutoff, up and down to change the filter amount. The lower it is, the more strongly ◁ and ▷ attenuate
-- **◁ (low side)**: how steeply partials below the cutoff are attenuated. The closer to ◆, the steeper
-- **▷ (high side)**: how steeply partials above the cutoff are attenuated. The closer to ◆, the steeper
+- **◆ (cutoff)**: drag left and right to move the cutoff, up and down to change the attenuation. The lower it is, the more strongly ◁ and ▷ attenuate
+- **◁ (low side)**: how steeply the low range is attenuated. The closer to ◆, the steeper
+- **▷ (high side)**: how steeply the high range is attenuated. The closer to ◆, the steeper
 
 Using only ◁ acts like a high-pass filter, only ▷ like a low-pass filter, and both like a band-pass filter.
 When both ◁ and ▷ are 0 (the default), the levels do not change.
@@ -170,15 +170,15 @@ The pitch offset (±64 semitones). Enabling points and the release behavior work
 
 ### Loop Type
 
-The buttons to the right of the envelope select how the loop segment (from the sustain point to the loop point) behaves.
+The buttons to the right of the envelope select how the loop segment (the gray area) behaves.
 From top to bottom:
 
 | Type | Behavior |
 |---|---|
-| One-way (→) | Moves from the sustain point to the loop point once and holds the loop point's value |
-| Loop (⇉) | On reaching the loop point, jumps back to the sustain point's value and repeats (sawtooth-like) |
-| Back and forth (zigzag) | Moves linearly back and forth between the sustain point and the loop point (triangle-like) |
-| Back and forth, sine (wavy) | Like back and forth, but turns around smoothly at both ends (sine-like) |
+| One-way | Moves through the loop segment once and holds the value at its end |
+| Loop | On reaching the end of the loop segment, jumps back to its start and repeats (sawtooth-like) |
+| Back and forth | Moves linearly back and forth across the loop segment (triangle-like) |
+| Back and forth, sine | Like back and forth, but turns around smoothly at both ends (sine-like) |
 
 The loop type is shared by level, A / B and pitch.
 For example, separating the sustain and loop points in A / B makes a timbre whose mix ratio sways back and forth, and doing the same in pitch gives a trill-like effect.
