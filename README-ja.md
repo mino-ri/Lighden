@@ -17,4 +17,4 @@ VST3 プラグインが動作する DAW で使用できます。
 
 [THIRD PARTY LICENSES](./THIRD-PARTY-LICENSES)
 
-![Lighden Logo](./Logo.svg)
+![Lighden Logo](https://repository-images.githubusercontent.com/1426285143/27d99b97-e596-4144-8c61-12b1ae5441b9)
