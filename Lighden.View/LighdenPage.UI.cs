@@ -37,6 +37,13 @@ public partial class LighdenPage
     private static RectF EnvelopeLoopTypeHoverTexture => PixelToTexture(1564, 1284, 168, 360);
     private static RectF EnvelopeLoopTypeActiveTexture => PixelToTexture(1744, 1284, 168, 360);
     private static RectF KnobBaseTexture => PixelToTexture(1864, 1664, 100, 100);
+    private static RectF Spectrum002Texture => PixelToTexture(1986, 1704, 60, 60);
+    private static RectF Spectrum004Texture => PixelToTexture(1866, 1766, 60, 60);
+    private static RectF Spectrum008Texture => PixelToTexture(1926, 1766, 60, 60);
+    private static RectF Spectrum016Texture => PixelToTexture(1986, 1766, 60, 60);
+    private static RectF Spectrum032Texture => PixelToTexture(1866, 1828, 60, 60);
+    private static RectF Spectrum064Texture => PixelToTexture(1926, 1828, 60, 60);
+    private static RectF Spectrum128Texture => PixelToTexture(1986, 1828, 60, 60);
 
     private static readonly Vector4 OEvenColor = new(48f / 255f, 158f / 255f, 178f / 255f, 1f);
     private static readonly Vector4 OOddColor = new(54f / 255f, 177f / 255f, 202f / 255f, 1f);
@@ -53,13 +60,40 @@ public partial class LighdenPage
 
     private static EnvelopeGraphLine ToSubLine(EnvelopeGraphLine line) => line with { Color = line.Color with { W = SubLineAlpha } };
 
+    private static Control[] CreateLinearSpectrum()
+    {
+        return
+        [
+            new ImageControl(PixelToControl(3 + 6 * 3, 490, 60, 60), Spectrum004Texture),
+            new ImageControl(PixelToControl(3 + 6 * 7, 490, 60, 60), Spectrum008Texture),
+            new ImageControl(PixelToControl(3 + 6 * 15, 490, 60, 60), Spectrum016Texture),
+            new ImageControl(PixelToControl(3 + 6 * 32, 490, 60, 60), Spectrum032Texture),
+            new ImageControl(PixelToControl(3 + 6 * 64, 490, 60, 60), Spectrum064Texture),
+            new ImageControl(PixelToControl(3 + 6 * 128, 490, 60, 60), Spectrum128Texture),
+        ];
+    }
+
+    private static Control[] CreateLogSpectrum()
+    {
+        return
+        [
+            new ImageControl(PixelToControl(3 + 192 * 1, 490, 60, 60), Spectrum002Texture),
+            new ImageControl(PixelToControl(3 + 192 * 2, 490, 60, 60), Spectrum004Texture),
+            new ImageControl(PixelToControl(3 + 192 * 3, 490, 60, 60), Spectrum008Texture),
+            new ImageControl(PixelToControl(3 + 192 * 4, 490, 60, 60), Spectrum016Texture),
+            new ImageControl(PixelToControl(3 + 192 * 5, 490, 60, 60), Spectrum032Texture),
+            new ImageControl(PixelToControl(3 + 192 * 6, 490, 60, 60), Spectrum064Texture),
+            new ImageControl(PixelToControl(3 + 192 * 7, 490, 60, 60), Spectrum128Texture),
+        ];
+    }
+
     private static TabPanel CreateOscillatorPanel(LighdenModel model, OscillatorUnitUnit oscillatorUnit, OscillatorSpectrumUnitUnit spectrumUnit, TemplateSettings templateSettings, Vector4 evenColor, Vector4 oddColor)
     {
         var levelParameters = spectrumUnit.AllLevelParameters;
         var editor = new PartialTemplateEditor(model, levelParameters, templateSettings);
-        var partialTabPanel = new TabPanel(PixelToControl(0, 0, 1596, 480))
+        var partialTabPanel = new TabPanel(PixelToControl(0, 0, 1596, 560))
         {
-            new TabPage(PixelToControl(0, 0, 1596, 480))
+            new TabPage(PixelToControl(0, 0, 1596, 560))
             {
                 new OverlayPanel(PixelToControl(0, 0, 1596, 480))
                 {
@@ -78,14 +112,17 @@ public partial class LighdenPage
                     new TemplateKnobControl(templateSettings.Balance, editor, PixelToControl(1340, 150, 90, 90), KnobTexture),
                     new TemplateKnobControl(templateSettings.Color, editor, PixelToControl(1460, 150, 90, 90), KnobTexture),
                 },
+                CreateLinearSpectrum(),
             },
-            new TabPage(PixelToControl(0, 0, 1596, 480))
+            new TabPage(PixelToControl(0, 0, 1596, 560))
             {
                 new SpectrumControl(model, levelParameters, PixelToControl(30, 0, 1536, 480), evenColor, oddColor),
+                CreateLinearSpectrum(),
             },
-            new TabPage(PixelToControl(0, 0, 1596, 480))
+            new TabPage(PixelToControl(0, 0, 1596, 560))
             {
                 new FilterControl(model, oscillatorUnit, levelParameters, PixelToControl(0, 0, 1596, 480), evenColor, oddColor, oddColor with { W = SubLineAlpha }, FilterCurveColor, OOddColor, FilterCutLineThickness, FilterCutoffHandleTexture, FilterLowCutHandleTexture, FilterHighCutHandleTexture),
+                CreateLogSpectrum(),
             },
         };
         partialTabPanel.ActiveIndex = 1;
@@ -112,7 +149,10 @@ public partial class LighdenPage
             model.Tuning.Channel9, model.Tuning.Channel10, model.Tuning.Channel11, model.Tuning.Channel12,
             model.Tuning.Channel13, model.Tuning.Channel14, model.Tuning.Channel15, model.Tuning.Channel16,
         ];
-        var tuningPage = new TabPage(PixelToControl(0, 0, 1776, 480));
+        var tuningPage = new TabPage(PixelToControl(0, 0, 1776, 560))
+        {
+            CreateLinearSpectrum(),
+        };
         for (var channel = 0; channel < tuningChannels.Length; channel++)
         {
             var column = channel % 8;
@@ -123,18 +163,19 @@ public partial class LighdenPage
 
         var spectrumATabPanel = CreateOscillatorPanel(model, model.OscillatorA, model.OscillatorSpectrumA, templateSettingsA, AEvenColor, AOddColor);
         var spectrumBTabPanel = CreateOscillatorPanel(model, model.OscillatorB, model.OscillatorSpectrumB, templateSettingsB, BEvenColor, BOddColor);
-        var spectrumTabPanel = new TabPanel(PixelToControl(226, 40, 1822, 480))
+        var spectrumTabPanel = new TabPanel(PixelToControl(226, 40, 1822, 560))
         {
-            new TabPage(PixelToControl(0, 0, 1822, 480))
+            new TabPage(PixelToControl(0, 0, 1822, 560))
             {
                 new SpectrumMonitorControl(spectrumMonitor, timeProvider, PixelToControl(30, 0, 1536, 480), OEvenColor, OOddColor),
+                CreateLogSpectrum(),
             },
-            new TabPage(PixelToControl(0, 0, 1822, 480))
+            new TabPage(PixelToControl(0, 0, 1822, 560))
             {
                 spectrumATabPanel,
                 new TabSwitcher(spectrumATabPanel, PixelToControl(1598, 0, 224, 360), OscillatorATabTexture, OscillatorATabHoverTexture, OscillatorATabActiveTexture),
             },
-            new TabPage(PixelToControl(0, 0, 1822, 480))
+            new TabPage(PixelToControl(0, 0, 1822, 560))
             {
                 spectrumBTabPanel,
                 new TabSwitcher(spectrumBTabPanel, PixelToControl(1598, 0, 224, 360), OscillatorBTabTexture, OscillatorBTabHoverTexture, OscillatorBTabActiveTexture),

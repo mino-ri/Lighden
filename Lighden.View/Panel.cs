@@ -94,6 +94,14 @@ public abstract class PanelBase<T>(RectF rect) : PanelBase(rect), IReadOnlyColle
         _children = null;
     }
 
+    internal void Add(T[] controls)
+    {
+        foreach (var control in controls)
+        {
+            Add(control);
+        }
+    }
+
     IEnumerator<T> IEnumerable<T>.GetEnumerator() => ((IEnumerable<T>)_controls).GetEnumerator();
 
     IEnumerator IEnumerable.GetEnumerator() => ((IEnumerable)_controls).GetEnumerator();
