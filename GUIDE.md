@@ -189,7 +189,7 @@ For example, separating the sustain and loop points in A / B makes a timbre whos
 
 | Knob | Description |
 |---|---|
-| glide | Polyphonic (8 voices) at the minimum; monophonic otherwise. At 0 the pitch changes instantly; above 0 it glides (slower for larger values, up to about 1 second). In monophonic mode, playing legato does not restart the envelope |
+| poly / mono / glide | Polyphonic (8 voices) at the minimum; monophonic otherwise. At 0 the pitch changes instantly; above 0 it glides (slower for larger values, up to about 1 second). In monophonic mode, playing legato does not restart the envelope |
 | vib.width | Vibrato depth (up to ±1 semitone). Controlled by the modulation wheel |
 | vib.rate | Vibrato rate (0–32 Hz) |
 | stereo | Spreads partials to the left and right. Higher partials spread wider, and the fundamental stays in the center |

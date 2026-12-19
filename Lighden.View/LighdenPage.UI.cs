@@ -186,6 +186,10 @@ public partial class LighdenPage
             new KnobControl(model.Primary.PanParameter, PixelToControl(1075, 1105, 90, 90), KnobTexture),
             new KnobControl(model.Primary.ExpressionParameter, PixelToControl(1267, 1105, 90, 90), KnobTexture),
             new KnobControl(model.Primary.VolumeParameter, PixelToControl(1459, 1105, 90, 90), KnobTexture),
+            new ConditionalImageControl<double>(model.Primary.GlideParameter, PixelToControl(100, 1206, 120, 40), new() {
+                [-1] = PixelToTexture(1414, 1918, 120, 40),
+                [0] = PixelToTexture(1414, 1958, 120, 40),
+            }),
 
             // エンベロープパネル
             envelopePanel,
