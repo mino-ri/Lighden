@@ -27,7 +27,7 @@ internal static class PresetExporter
             .First(attribute => attribute.Key == "RepositoryDirectory").Value!);
 
     /// <summary>リポジトリ内の、プリセットの出力先。</summary>
-    public static string DefaultOutputDirectory => Path.Combine(RepositoryDirectory.Value, "Presets");
+    public static string DefaultOutputDirectory => Path.Combine(RepositoryDirectory.Value, "Pub", "Lighden", "app", "Lighden");
 
     public static Guid ProcessorClassId => LighdenProcessor.ClassInfo.ClassId;
 

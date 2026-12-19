@@ -1,0 +1,103 @@
+================================================================================
+Lighden 1.0.0
+================================================================================
+
+VST3 プラグインが動作する DAW で使用できます。
+プリセットを利用するには、 .vstpreset ファイルに対応した DAW が必要です。
+
+【インストール】
+install.ps1 を実行してください。
+(右クリック → PowerShell で実行)
+
+DAW で読み込みがブロックされてしまう場合、 Minori.cer をダブルクリックして「証明書のインストール」を行ってください。
+
+【使い方】
+https://github.com/mino-ri/Lighden/blob/main/GUIDE-ja.md
+
+【アンインストール】
+以下のファイル・フォルダを削除してください。
+C:\Program Files\Common Files\VST3\Lighden.vst3
+C:\ProgramData\VST3 Presets\Minori\Lighden\
+
+【更新履歴】
+https://github.com/mino-ri/Lighden/releases
+
+================================================================================
+
+This plugin can be used in DAWs that support VST3.
+To use presets, the DAW must support .vstpreset files.
+
+[Installation]
+Please run install.ps1.
+(Right-click → Run with PowerShell)
+
+If your DAW blocks loading the plugin, double-click Minori.cer and install the certificate.
+
+[Usage]
+https://github.com/mino-ri/Lighden/blob/main/GUIDE.md
+
+[Uninstallation]
+Please delete the following files and folders:
+C:\Program Files\Common Files\VST3\Lighden.vst3
+C:\ProgramData\VST3 Presets\Minori\Lighden\
+
+[Updates]
+https://github.com/mino-ri/Lighden/releases
+
+================================================================================
+Licenses
+================================================================================
+
+MIT License
+
+Copyright (c) 2026 mino-ri
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+================================================================================
+Third-Party Licenses
+================================================================================
+
+This project uses the following third-party software:
+
+--------------------------------------------------------------------------------
+VST3
+--------------------------------------------------------------------------------
+
+MIT License
+
+Copyright (c) 2025, Steinberg Media Technologies GmbH
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
