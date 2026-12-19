@@ -2,12 +2,13 @@ namespace Lighden.View;
 
 internal enum PartialTemplateKind
 {
-    Harmonics,
-    Octaves,
-    Primes,
-    Pulse,
-    Fm,
-    Random,
+    NoSelection = -1,
+    Harmonics = 0,
+    Octaves = 1,
+    Primes = 2,
+    Pulse = 3,
+    Fm = 4,
+    Random = 5,
 }
 
 /// <summary>

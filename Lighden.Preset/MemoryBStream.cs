@@ -3,7 +3,7 @@ using VpBridge;
 namespace Lighden.Preset;
 
 /// <summary>ホストが渡すストリームの代わりに、メモリー上のバイト列を <see cref="IBStream"/> として提供します。</summary>
-internal sealed class MemoryBStream : IBStream
+public sealed class MemoryBStream : IBStream
 {
     private readonly MemoryStream _stream;
 

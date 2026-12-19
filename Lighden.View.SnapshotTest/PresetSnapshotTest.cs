@@ -38,7 +38,7 @@ public static class PresetSnapshotTest
     {
         var preset = LighdenPresets.All.Single(preset => preset.ToString() == name);
         using var fixture = new LighdenPageFixture();
-        preset.Configure(fixture.Model);
+        preset.Apply(fixture.Model, fixture.TemplateSettingsA, fixture.TemplateSettingsB);
         fixture.RenderUntilIdle();
 
         fixture.SpectrumMonitor.AddNote(new MidiNote(0, 60, 1f), fixture.TimeProvider.GetTimestamp());

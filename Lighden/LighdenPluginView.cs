@@ -30,6 +30,11 @@ public class LighdenPluginView(Core.LighdenModel model, Core.SpectrumMonitor spe
         _page?.OnParameterChanged(parameterId);
     }
 
+    public void OnTemplateSettingsLoaded()
+    {
+        _page?.OnTemplateSettingsLoaded();
+    }
+
     HResult IPlugView.IsPlatformTypeSupported(string type)
     {
         LighdenLogger.WriteAccess([type]);

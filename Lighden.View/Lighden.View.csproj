@@ -15,6 +15,7 @@
   <ItemGroup>
     <InternalsVisibleTo Include="Lighden.Test" />
     <InternalsVisibleTo Include="Lighden.Preset" />
+    <InternalsVisibleTo Include="Lighden.View.SnapshotTest" />
   </ItemGroup>
 
   <ItemGroup>

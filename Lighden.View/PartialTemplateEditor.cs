@@ -12,23 +12,21 @@ internal sealed class PartialTemplateEditor(LighdenModel model, AudioParameter[]
     public TemplateSettings Settings { get; } = settings;
 
     /// <summary>選択中のテンプレート。未選択なら null。</summary>
-    public PartialTemplateKind? SelectedKind { get; private set; }
+    public PartialTemplateKind SelectedKind => Settings.SelectedKind;
 
     public void Select(PartialTemplateKind kind)
     {
-        SelectedKind = kind;
+        Settings.SelectedKind = kind;
         using (model.BeginGroupEdit())
         {
             Write(kind);
         }
     }
 
-    public void ClearSelection() => SelectedKind = null;
-
     /// <summary>ノブの操作を開始します。操作の終了までに行う書き込みを 1 回の編集としてまとめます。</summary>
     public void BeginKnobEdit()
     {
-        if (SelectedKind is null || _isKnobEditing) return;
+        if (SelectedKind == PartialTemplateKind.NoSelection || _isKnobEditing) return;
 
         model.BeginGroupEdit();
         _isKnobEditing = true;
@@ -44,17 +42,17 @@ internal sealed class PartialTemplateEditor(LighdenModel model, AudioParameter[]
 
     public void OnKnobValueChanged()
     {
-        if (SelectedKind is not { } kind) return;
+        if (SelectedKind == PartialTemplateKind.NoSelection) return;
 
         if (_isKnobEditing)
         {
-            Write(kind);
+            Write(SelectedKind);
         }
         else
         {
             using (model.BeginGroupEdit())
             {
-                Write(kind);
+                Write(SelectedKind);
             }
         }
     }

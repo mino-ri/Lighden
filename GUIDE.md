@@ -51,8 +51,6 @@ Switch views with `template` / `partial` / `filter` on the right.
 Sets the partial levels of the whole spectrum from the template type and four parameters.
 While a template is selected, every knob change overwrites the partial levels.
 
-The template parameters are not saved; only the generated partial levels are.
-
 ##### Common parameters
 
 - **ratio1**: the pitch of the fundamental, as a multiple of the original fundamental

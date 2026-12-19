@@ -66,6 +66,8 @@ internal sealed class TemplateKnobControl(TemplateKnobValue value, PartialTempla
 
     public override void OnParameterChanged(uint parameterId) { }
 
+    internal override void OnTemplateSettingsLoaded() => RequestRender();
+
     internal override bool TryFindParameter(PointF point, out uint parameterId)
     {
         parameterId = 0;

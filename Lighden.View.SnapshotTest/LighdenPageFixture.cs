@@ -15,6 +15,12 @@ public sealed class LighdenPageFixture : IDisposable
     public LighdenModel Model { get; }
     public SpectrumMonitor SpectrumMonitor { get; }
     public ManualTimeProvider TimeProvider { get; }
+    /// <summary>ホスト (LighdenController) と同様に、ページの外で保持するオシレーター A のテンプレートの設定。</summary>
+    public TemplateSettings TemplateSettingsA { get; } = new();
+
+    /// <summary>ホスト (LighdenController) と同様に、ページの外で保持するオシレーター B のテンプレートの設定。</summary>
+    public TemplateSettings TemplateSettingsB { get; } = new();
+
     public LighdenPage Page { get; }
     public HeadlessCanvas Canvas { get; }
 
@@ -23,7 +29,7 @@ public sealed class LighdenPageFixture : IDisposable
         TimeProvider = new ManualTimeProvider();
         Model = new LighdenModel();
         SpectrumMonitor = new SpectrumMonitor(Model, TimeProvider.GetTimestamp());
-        Page = LighdenPage.Create(Model, SpectrumMonitor, new TemplateSettings(), new TemplateSettings(), TimeProvider);
+        Page = LighdenPage.Create(Model, SpectrumMonitor, TemplateSettingsA, TemplateSettingsB, TimeProvider);
         // ホスト (LighdenController) と同様に、パラメーターの変更をページへ通知する
         Model.ParameterValueChanged += parameters =>
         {
