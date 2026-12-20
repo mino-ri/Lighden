@@ -14,6 +14,10 @@
     <File Path="README.md" />
     <File Path="THIRD-PARTY-LICENSES" />
   </Folder>
+  <Folder Name="/Pub/">
+    <File Path="Pub/Lighden/install.ps1" />
+    <File Path="Pub/Lighden/readme.txt" />
+  </Folder>
   <Project Path="Lighden.Analyzers/Lighden.Analyzers.csproj">
     <BuildType Solution="Update|*" Project="Debug" />
   </Project>
