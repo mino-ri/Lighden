@@ -14,12 +14,14 @@ internal class SpectrumControl(
     bool isEditable = true)
     : Control(rect)
 {
-    readonly AudioParameter[] _parameters = parameters;
-    readonly HashSet<uint> _parameterIds = [.. parameters.Select(p => p.ParameterId)];
-    readonly float[] _parameterValues = new float[parameters.Length];
-    readonly Vector4 _evenBarColor = evenBarColor;
-    readonly Vector4 _oddBarColor = oddBarColor;
-    readonly bool _isEditable = isEditable;
+    private readonly AudioParameter[] _parameters = parameters;
+    private readonly HashSet<uint> _parameterIds = [.. parameters.Select(p => p.ParameterId)];
+    private readonly float[] _parameterValues = new float[parameters.Length];
+    private readonly Vector4 _evenBarColor = evenBarColor;
+    private readonly Vector4 _oddBarColor = oddBarColor;
+    private readonly bool _isEditable = isEditable;
+    private AudioParameter? _latestEditedParameter;
+    private WheelAccumulator _wheelAccumulator;
 
     private const double RangeLevel = 1000.0;
 
@@ -64,7 +66,11 @@ internal class SpectrumControl(
         if (!GetIndex(point, out var index)) return;
 
         var parameter = _parameters[index];
-        using var _ = parameter.BeginEdit();
+
+        _latestEditedParameter?.EndEdit();
+        _latestEditedParameter = parameter;
+
+        parameter.BeginEdit();
         parameter.PlainValue = parameter.NormalizedToPlain(GraphToValue(1.0 - point.Y / Rect.Height));
     }
 
@@ -75,8 +81,12 @@ internal class SpectrumControl(
         {
             foreach (var parameter in _parameters)
             {
-                using var _ = parameter.BeginEdit();
-                parameter.PlainValue = parameter.NormalizedToPlain(parameter.ParameterInfo.DefaultNormalizedValue);
+                var newPlainValue = parameter.NormalizedToPlain(parameter.ParameterInfo.DefaultNormalizedValue);
+                if (parameter.PlainValue != newPlainValue)
+                {
+                    using var _ = parameter.BeginEdit();
+                    parameter.PlainValue = newPlainValue;
+                }
             }
         }
 
@@ -96,7 +106,29 @@ internal class SpectrumControl(
 
     internal override void OnLeftButtonUp(PointF point)
     {
+        _latestEditedParameter?.EndEdit();
+        _latestEditedParameter = null;
         model.EndGroupEdit();
+    }
+
+    internal override bool OnWheel(PointF point, float distance)
+    {
+        if (!GetIndex(point, out var index)) return false;
+
+        var parameter = _parameters[index];
+        var oldValue = parameter.PlainValue;
+        var currentGraph = ValueToGraph(oldValue);
+        if (_wheelAccumulator.TryStep(currentGraph, parameter.ParameterInfo.StepCount, distance, out var newGraph))
+        {
+            var newValue = parameter.NormalizedToPlain(GraphToValue(newGraph));
+            if (newValue != oldValue)
+            {
+                using var _ = parameter.BeginEdit();
+                parameter.PlainValue = newValue;
+            }
+        }
+
+        return true;
     }
 
     internal override Control? FindControl(PointF point) => _isEditable ? base.FindControl(point) : null;

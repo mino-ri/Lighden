@@ -106,7 +106,6 @@ public class LighdenPluginView(Core.LighdenModel model, Core.SpectrumMonitor spe
 
     HResult IPlugView.OnSize(in ViewRect newSize)
     {
-        LighdenLogger.WriteAccess([newSize.Left, newSize.Top, newSize.Right, newSize.Bottom]);
         try
         {
             var unit = Math.Min(newSize.Width / AspectWidth, newSize.Height / AspectHeight);
@@ -156,25 +155,19 @@ public class LighdenPluginView(Core.LighdenModel model, Core.SpectrumMonitor spe
 
     HResult IPlugView.CheckSizeConstraint(ref ViewRect rect)
     {
-        var requestedWidth = rect.Width;
-        var requestedHeight = rect.Height;
         var minUnit = ScaledMinUnit;
         var maxUnit = ScaledMaxUnit;
-        var clampedWidth = Math.Clamp(requestedWidth, minUnit * AspectWidth, maxUnit * AspectWidth);
-        var clampedHeight = Math.Clamp(requestedHeight, minUnit * AspectHeight, maxUnit * AspectHeight);
+        var clampedWidth = Math.Clamp(rect.Width, minUnit * AspectWidth, maxUnit * AspectWidth);
+        var clampedHeight = Math.Clamp(rect.Height, minUnit * AspectHeight, maxUnit * AspectHeight);
 
-        // 縮小中は小さい方に、拡大中は大きい方に合わせることで、ドラッグ方向に追従させる
-        var isShrinking = clampedWidth <= _size.Width && clampedHeight <= _size.Height;
-        var unit = isShrinking
-            ? Math.Min(clampedWidth / AspectWidth, clampedHeight / AspectHeight)
-            : Math.Max((clampedWidth + AspectWidth - 1) / AspectWidth, (clampedHeight + AspectHeight - 1) / AspectHeight);
+        // 縦または横の一方だけを縮小している場合のみ小さいほうに合わせる
+        var isSmallerPrior = clampedWidth < _size.Width && clampedHeight == _size.Height ||
+                             clampedWidth == _size.Width && clampedHeight < _size.Height;
+        var unit = isSmallerPrior
+            ? Math.Min((clampedWidth + AspectWidth - 1) / AspectWidth, (clampedHeight + AspectHeight - 1) / AspectHeight)
+            : Math.Max(clampedWidth / AspectWidth, clampedHeight / AspectHeight);
         var actualWidth = unit * AspectWidth;
         var actualHeight = unit * AspectHeight;
-
-        if (actualWidth == requestedWidth && actualHeight == requestedHeight)
-        {
-            return HResult.True;
-        }
 
         rect = new ViewRect
         {
@@ -183,7 +176,9 @@ public class LighdenPluginView(Core.LighdenModel model, Core.SpectrumMonitor spe
             Right = rect.Left + actualWidth,
             Bottom = rect.Top + actualHeight,
         };
-        return HResult.False;
+
+        // VST3 の仕様上、補正を行った場合・行わなかった場合の両方で Ok を返す (true / false ではない)
+        return HResult.Ok;
     }
 
     HResult IPlugViewContentScaleSupport.SetContentScaleFactor(float factor)

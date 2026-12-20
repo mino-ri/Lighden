@@ -258,8 +258,6 @@ internal sealed class FilterControl : Control
                 _dragStartCutoff = ((IAudioParameter)_cutoffParameter).NormalizedValue;
                 _dragStartLevelGraph = LevelToGraph(_unit.FilterLevel);
                 _model.BeginGroupEdit();
-                _cutoffParameter.BeginEdit();
-                _levelParameter.BeginEdit();
                 break;
             case Handle.LowCut:
             case Handle.HighCut:
@@ -275,8 +273,6 @@ internal sealed class FilterControl : Control
         switch (_dragHandle)
         {
             case Handle.Cutoff:
-                _levelParameter.EndEdit();
-                _cutoffParameter.EndEdit();
                 _model.EndGroupEdit();
                 break;
             case Handle.LowCut:
@@ -298,8 +294,14 @@ internal sealed class FilterControl : Control
                 var newCutoff = RoundToStep(_cutoffParameter, _dragStartCutoff + delta.X / GraphWidth, ContinuousStepCountCutoff);
                 // 下端付近でハンドルが大きく飛ばないよう、FilterLevel は値ではなくグラフ上の位置で段階に丸める
                 var newLevelGraph = RoundToStep(_levelParameter, _dragStartLevelGraph - delta.Y / GraphHeight, ContinuousStepCountLevel);
-                _cutoffParameter.PlainValue = _cutoffParameter.NormalizedToPlain(newCutoff);
-                _levelParameter.PlainValue = GraphToLevel(newLevelGraph);
+                using (_cutoffParameter.BeginEdit())
+                {
+                    _cutoffParameter.PlainValue = _cutoffParameter.NormalizedToPlain(newCutoff);
+                }
+                using (_levelParameter.BeginEdit())
+                {
+                    _levelParameter.PlainValue = GraphToLevel(newLevelGraph);
+                }
                 break;
             case Handle.LowCut:
             case Handle.HighCut:
@@ -337,12 +339,16 @@ internal sealed class FilterControl : Control
     /// <summary>ホイールの回転量に応じて、FilterLevel をドラッグと同じくグラフ上の位置を基準として増減します。上方向の回転でハンドルが上に動き、FilterLevel は減少します。</summary>
     private bool ApplyLevelWheel(float distance)
     {
-        var currentGraph = LevelToGraph(_unit.FilterLevel);
-        if (!_wheelAccumulator.TryStep(currentGraph, _levelParameter.ParameterInfo.StepCount, distance, out var newGraph)) return false;
-
-        using (_levelParameter.BeginEdit())
+        var currentValue = _unit.FilterLevel;
+        var currentGraph = LevelToGraph(currentValue);
+        if (_wheelAccumulator.TryStep(currentGraph, _levelParameter.ParameterInfo.StepCount, distance, out var newGraph))
         {
-            _levelParameter.PlainValue = GraphToLevel(newGraph);
+            var newValue = GraphToLevel(newGraph);
+            if (newValue != currentValue)
+            {
+                using var _ = _levelParameter.BeginEdit();
+                _levelParameter.PlainValue = newValue;
+            }
         }
 
         return true;

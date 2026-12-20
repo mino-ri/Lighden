@@ -1,26 +1,16 @@
 using Lighden.Metadata;
 namespace Lighden.Core;
 
-public class Processor
+[method: InitTiming]
+public class Processor(ILighdenModel model, double sampleRate)
 {
     public const int MaxVoices = MathT.MaxVoices;
-    private readonly ILighdenModel _model;
-    private readonly ConfigSet _config;
-    private double _sampleRate;
-    private MidiVoiceContainer _container;
-    private Voice[] _voices;
+    private readonly ConfigSet _config = new(model, sampleRate);
+    private double _sampleRate = sampleRate;
+    private MidiVoiceContainer _container = new(0);
+    private Voice[] _voices = [];
 
     public bool IsActive => _voices.Length > 0;
-
-    [InitTiming]
-    public Processor(ILighdenModel model, double sampleRate)
-    {
-        _model = model;
-        _config = new(model, sampleRate);
-        _sampleRate = sampleRate;
-        _container = new(0);
-        _voices = [];
-    }
 
     [InitTiming]
     public void OnActive(bool isActive)
@@ -52,7 +42,6 @@ public class Processor
     [EventTiming]
     public void Recalculate()
     {
-        LighdenLogger.WriteAccess([]);
         _config.Recalculate(_sampleRate);
     }
 

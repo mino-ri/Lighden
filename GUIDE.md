@@ -1,6 +1,6 @@
 # Lighden User Guide
 
-[日本語](./GUIDE-ja.md)
+[日本語](./GUIDE-ja.md) | English
 
 ## What Is an Additive Synthesizer?
 
@@ -199,3 +199,10 @@ For example, separating the sustain and loop points in A / B makes a timbre whos
 | volume | Master volume |
 
 The pitch bend range is ±1 octave.
+
+## If a problem occurs
+
+Please use the link below to describe the issue and attaching `%Temp%\lighden.txt`.
+(This file does not contain any personal information.)
+
+https://github.com/mino-ri/Lighden/issues/new

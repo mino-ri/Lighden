@@ -66,8 +66,12 @@ internal sealed class PartialTemplateEditor(LighdenModel model, AudioParameter[]
             for (var i = 0; i < levelParameters.Length; i++)
             {
                 var parameter = levelParameters[i];
-                using var _ = parameter.BeginEdit();
-                parameter.PlainValue = parameter.NormalizedToPlain(_levels[i]);
+                var newValue = parameter.NormalizedToPlain(_levels[i]);
+                if (parameter.PlainValue != newValue)
+                {
+                    using var _ = parameter.BeginEdit();
+                    parameter.PlainValue = newValue;
+                }
             }
         }
     }

@@ -1,5 +1,5 @@
 ================================================================================
-Lighden 1.0.0
+Lighden 1.0.1
 ================================================================================
 
 VST3 プラグインが動作する DAW で使用できます。
@@ -18,6 +18,11 @@ https://github.com/mino-ri/Lighden/blob/main/GUIDE-ja.md
 以下のファイル・フォルダを削除してください。
 C:\Program Files\Common Files\VST3\Lighden.vst3
 C:\ProgramData\VST3 Presets\Minori\Lighden\
+
+【不具合発生時】
+下記リンクから、不具合の詳細をご記入の上、 %Temp%\lighden.txt を添付してください。
+(このファイルに個人情報は含まれません)
+https://github.com/mino-ri/Lighden/issues/new
 
 【更新履歴】
 https://github.com/mino-ri/Lighden/releases
@@ -40,6 +45,11 @@ https://github.com/mino-ri/Lighden/blob/main/GUIDE.md
 Please delete the following files and folders:
 C:\Program Files\Common Files\VST3\Lighden.vst3
 C:\ProgramData\VST3 Presets\Minori\Lighden\
+
+[If a problem occurs]
+Please use the link below to describe the issue and attaching %Temp%\lighden.txt.
+(This file does not contain any personal information.)
+https://github.com/mino-ri/Lighden/issues/new
 
 [Updates]
 https://github.com/mino-ri/Lighden/releases

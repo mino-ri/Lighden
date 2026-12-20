@@ -1,6 +1,6 @@
 # Lighden 使い方ガイド
 
-[English](./GUIDE.md)
+日本語 | [English](./GUIDE.md)
 
 ## 加算合成シンセサイザーとは？
 
@@ -199,3 +199,10 @@ A と B のミックス比率です。上端で A のみ、下端で B のみに
 | volume | 全体の音量 |
 
 ピッチベンドの幅は ±1 オクターブです。
+
+## 不具合があったら
+
+下記リンクから、不具合の詳細をご記入の上、 `%Temp%\lighden.txt` を添付してください。
+(このファイルに個人情報は含まれません)
+
+https://github.com/mino-ri/Lighden/issues/new
