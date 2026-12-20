@@ -4,7 +4,7 @@ using VpBridge;
 namespace Lighden.View;
 
 /// <summary>
-/// tun ファイル形式のテキストのドロップを受け入れ、1 チャンネル分のチューニングを設定するコントロール。
+/// tun ファイルまたは scl ファイル形式のテキストのドロップを受け入れ、1 チャンネル分のチューニングを設定するコントロール。
 /// ダブルクリックすると、全てのピッチを既定値に戻します。
 /// 全てのピッチが既定値かどうかで、チューニング未設定・設定済みの表示を切り替えます。
 /// </summary>
@@ -48,7 +48,8 @@ internal class TuningFileDropControl : TextDropControl
 
     internal override void OnDropText(string text)
     {
-        if (!TuningFileParser.TryParse(text, out var pitches)) return;
+        // scl ファイルにはセクション行がないため、tun ファイルとして解析できなければ scl ファイルとして解析する
+        if (!TuningFileParser.TryParse(text, out var pitches) && !ScalaFileParser.TryParse(text, out pitches)) return;
 
         for (var i = 0; i < _pitchParameters.Length; i++)
         {

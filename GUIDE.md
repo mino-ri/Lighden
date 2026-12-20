@@ -12,7 +12,7 @@ The core ideas are:
 
 - Two spectra, **A** and **B**, with an envelope that changes their mix ratio over time
 - A **filter** on the partial levels, set separately for each spectrum
-- A **tuning** (`.tun` file) for each MIDI channel, for playing microtonal music
+- A **tuning** (`.tun` / `.scl` file) for each MIDI channel, for playing microtonal music
 
 ## The Whole Screen
 
@@ -115,12 +115,13 @@ The filter settings of A and B are interpolated according to the mix ratio of A 
 ![tuning tab](./Lighden.View.SnapshotTest/Snapshots/Guide/Tuning.png)
 
 Sets a tuning for each MIDI channel 1–16.
-Drag and drop an AnaMark `.tun` file onto a channel's slot to replace the pitches of notes played on that channel.
+Drag and drop an AnaMark `.tun` file or a Scala `.scl` file onto a channel's slot to replace the pitches of notes played on that channel.
 A configured slot changes its look; double-click it to return to 12-tone equal temperament.
 
-- The `[Tuning]` and `[Exact Tuning]` sections are supported (`[Exact Tuning]` wins if both exist)
-- `[Functional Tuning]` is not supported
-- For files with multiple scales, only the first scale is loaded
+- For `.tun` files, the `[Tuning]` and `[Exact Tuning]` sections are supported (`[Exact Tuning]` wins if both exist)
+- For `.tun` files, `[Functional Tuning]` is not supported
+- For `.tun` files with multiple scales, only the first scale is loaded
+- For `.scl` files, degree 0 of the scale is mapped to MIDI note 60 (middle C, unchanged pitch), and each key advances the scale by one degree
 
 ## Middle: Envelope
 
