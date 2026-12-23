@@ -269,6 +269,29 @@ partial class OscillatorSpectrumUnitUnit
     ];
 }
 
+partial class MpePitchBendUnitUnit
+{
+    /// <summary>メンバーチャンネル 2 ～ 16 のピッチベンド。</summary>
+    public AudioParameter[] AllPitchBendParameters => field ??=
+    [
+        PitchBendChannel2Parameter,
+        PitchBendChannel3Parameter,
+        PitchBendChannel4Parameter,
+        PitchBendChannel5Parameter,
+        PitchBendChannel6Parameter,
+        PitchBendChannel7Parameter,
+        PitchBendChannel8Parameter,
+        PitchBendChannel9Parameter,
+        PitchBendChannel10Parameter,
+        PitchBendChannel11Parameter,
+        PitchBendChannel12Parameter,
+        PitchBendChannel13Parameter,
+        PitchBendChannel14Parameter,
+        PitchBendChannel15Parameter,
+        PitchBendChannel16Parameter,
+    ];
+}
+
 partial class ChannelTuningUnitUnit
 {
     public AudioParameter[] AllPitchParameters => field ??=

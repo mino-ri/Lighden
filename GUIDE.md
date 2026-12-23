@@ -123,8 +123,15 @@ A configured slot changes its look; double-click it to return to 12-tone equal t
 - For `.tun` files with multiple scales, only the first scale is loaded
 - For `.scl` files, degree 0 of the scale is mapped to MIDI note 60 (middle C, unchanged pitch), and each key advances the scale by one degree
 
-Turning on `MpeMode` in the host's parameter list applies the tuning of channel 1 to all channels (the settings of channels 2–16 are not used).
-It is not meant to be switched while playing.
+#### MPE Mode
+
+Turn on `MpeMode` in the host's parameter list to play with an MPE (MIDI Polyphonic Expression) controller. It is not meant to be switched while playing.
+
+- Channel 1 is the master channel, and channels 2–16 are member channels
+- The tuning of channel 1 applies to all channels (the settings of channels 2–16 are not used)
+- Pitch bend on a member channel affects only the notes on that channel (±48 semitones); pitch bend on the master channel affects all notes (±2 semitones)
+- Channel pressure and CC 74 are not supported
+- The modulation wheel, CC 10 and CC 11 affect the whole sound, whichever channel they arrive on
 
 ## Middle: Envelope
 
@@ -202,7 +209,7 @@ For example, separating the sustain and loop points in A / B makes a timbre whos
 | expression | A level multiplier. Controlled by MIDI CC 11 |
 | volume | Master volume |
 
-The pitch bend range is ±1 octave.
+The pitch bend range is ±1 octave (except in [MPE mode](#mpe-mode)).
 
 ## If a problem occurs
 

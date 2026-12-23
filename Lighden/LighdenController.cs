@@ -45,6 +45,7 @@ public class LighdenController : ModelEditController<LighdenModel>, IPluginClass
         };
         // ホストからの変更・UI からの変更・状態の読み込みはすべてこのイベントで通知される
         Model.ParameterValueChanged += OnModelParameterValueChanged;
+        Model.Tuning.MpeModeParameter.ValueChanged += OnMpeModeChanged;
     }
 
     /// <summary>オシレーター A の partial に適用するテンプレートの設定。コントローラーの状態として保存します。</summary>
@@ -100,6 +101,16 @@ public class LighdenController : ModelEditController<LighdenModel>, IPluginClass
 
     protected override bool TryGetMidiControllerAssignment(int busIndex, short channel, ControllerNumber midiControllerNumber, out uint parameterId)
     {
+        // MPE モードでは、メンバーチャンネル (2 ～ 16) のピッチベンドを音ごとの操作として別々に受け取る
+        var memberIndex = channel - 1;
+        var memberPitchBends = Model.Tuning.MpePitchBend.AllPitchBendParameters;
+        if (Model.Tuning.MpeMode && midiControllerNumber == ControllerNumber.PitchBend &&
+            memberIndex >= 0 && memberIndex < memberPitchBends.Length)
+        {
+            parameterId = memberPitchBends[memberIndex].ParameterId;
+            return true;
+        }
+
         return _controllerAssignments.TryGetValue(midiControllerNumber, out parameterId);
     }
 
@@ -122,6 +133,20 @@ public class LighdenController : ModelEditController<LighdenModel>, IPluginClass
         }
 
         return base.OnReceiveMessage(message);
+    }
+
+    /// <summary>MIDI コントローラーの割り当てが変わったことをホストに伝えます。</summary>
+    private void OnMpeModeChanged(AudioParameter sender, double normalizedValue)
+    {
+        try
+        {
+            RestartComponent(RestartFlags.MidiCCAssignmentChanged);
+        }
+        catch (Exception ex)
+        {
+            // 通知に対応しないホストで、状態の読み込みが途中で止まるのを防ぐ
+            LighdenLogger.WriteException(ex);
+        }
     }
 
     private void OnModelParameterValueChanged(ReadOnlySpan<ParameterValueChange> valueChanges)
