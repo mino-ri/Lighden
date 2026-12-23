@@ -123,6 +123,9 @@ A configured slot changes its look; double-click it to return to 12-tone equal t
 - For `.tun` files with multiple scales, only the first scale is loaded
 - For `.scl` files, degree 0 of the scale is mapped to MIDI note 60 (middle C, unchanged pitch), and each key advances the scale by one degree
 
+Turning on `MpeMode` in the host's parameter list applies the tuning of channel 1 to all channels (the settings of channels 2–16 are not used).
+It is not meant to be switched while playing.
+
 ## Middle: Envelope
 
 Lighden's envelope is a standard ADSR envelope with an added loop, which allows LFO-like modulation.

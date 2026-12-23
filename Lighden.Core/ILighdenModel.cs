@@ -472,6 +472,13 @@ public interface ITuningUnit
 
     [VstUnit(46, 2250)]
     IChannelTuningUnit Channel16 { get; }
+
+    /// <summary>
+    /// MPE モードの ON/OFF。ON の場合は、チャンネル 1 のチューニングを全チャンネルに適用します。
+    /// 演奏環境に依存する設定であり、チューニングと同様にプリセットの読み込みで変わらないよう、このユニットに置きます。
+    /// </summary>
+    [VstBoolParameter(2400, false)]
+    bool MpeMode { get; set; }
 }
 
 public interface IChannelTuningUnit

@@ -29,6 +29,14 @@ public static class LighdenModelExtensions
         };
     }
 
+    /// <summary>MIDI ノートに適用するピッチを取得します。MPE モードではチャンネル 1 のチューニングを全チャンネルに適用します。</summary>
+    [AudioTiming]
+    public static double GetNotePitch(this ITuningUnit unit, in MidiNote note)
+    {
+        var channelIndex = unit.MpeMode ? 0 : note.Channel;
+        return unit.Channel(channelIndex).GetPitch(note.Pitch);
+    }
+
     [AudioTiming]
     public static double GetPitch(this IChannelTuningUnit unit, int index)
     {
