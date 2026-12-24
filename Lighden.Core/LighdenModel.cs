@@ -269,7 +269,7 @@ partial class OscillatorSpectrumUnitUnit
     ];
 }
 
-partial class MpePitchBendUnitUnit
+partial class MpeUnitUnit
 {
     /// <summary>メンバーチャンネル 2 ～ 16 のピッチベンド。</summary>
     public AudioParameter[] AllPitchBendParameters => field ??=

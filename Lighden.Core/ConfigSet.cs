@@ -7,10 +7,6 @@ namespace Lighden.Core;
 internal class ConfigSet(ILighdenModel model, double sampleRate)
 {
     const int ChannelCount = 16;
-    const double BendWidth = 12.0;
-    // MPE の仕様で定められた、ピッチベンド幅の既定値
-    const double MpeMasterBendWidth = 2.0;
-    const double MpeMemberBendWidth = 48.0;
 
     private readonly ILighdenModel _model = model;
 
@@ -44,16 +40,16 @@ internal class ConfigSet(ILighdenModel model, double sampleRate)
     [EventTiming]
     private void RecalculatePitchBends()
     {
-        if (!TuningUnit.MpeMode)
+        if (!TuningUnit.Mpe.MpeMode)
         {
-            Array.Fill(PitchBends, _model.Primary.PitchBend * BendWidth);
+            Array.Fill(PitchBends, _model.Primary.PitchBend);
             return;
         }
 
-        var masterPitchBend = _model.Primary.PitchBend * MpeMasterBendWidth;
+        var masterPitchBend = _model.Primary.PitchBend;
         for (var i = 0; i < PitchBends.Length; i++)
         {
-            PitchBends[i] = masterPitchBend + TuningUnit.MpePitchBend.GetMemberPitchBend(i) * MpeMemberBendWidth;
+            PitchBends[i] = masterPitchBend + TuningUnit.Mpe.GetMemberPitchBend(i);
         }
     }
 }

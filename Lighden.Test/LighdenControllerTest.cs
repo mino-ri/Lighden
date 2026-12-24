@@ -97,11 +97,11 @@ public static class LighdenControllerTest
     {
         var controller = new LighdenController();
         var model = controller.Model;
-        model.Tuning.MpeMode = true;
+        model.Tuning.Mpe.MpeMode = true;
 
         Assert.Equal(model.Primary.PitchBendParameter.ParameterId, GetAssignment(controller, 0, ControllerNumber.PitchBend));
-        Assert.Equal(model.Tuning.MpePitchBend.PitchBendChannel2Parameter.ParameterId, GetAssignment(controller, 1, ControllerNumber.PitchBend));
-        Assert.Equal(model.Tuning.MpePitchBend.PitchBendChannel16Parameter.ParameterId, GetAssignment(controller, 15, ControllerNumber.PitchBend));
+        Assert.Equal(model.Tuning.Mpe.PitchBendChannel2Parameter.ParameterId, GetAssignment(controller, 1, ControllerNumber.PitchBend));
+        Assert.Equal(model.Tuning.Mpe.PitchBendChannel16Parameter.ParameterId, GetAssignment(controller, 15, ControllerNumber.PitchBend));
         Assert.Equal(15, Enumerable.Range(1, 15).Select(channel => GetAssignment(controller, (short)channel, ControllerNumber.PitchBend)).Distinct().Count());
         Assert.Equal(model.Primary.ExpressionParameter.ParameterId, GetAssignment(controller, 1, ControllerNumber.CtrlExpression));
     }
@@ -113,7 +113,7 @@ public static class LighdenControllerTest
         var handler = new RecordingComponentHandler(HResult.Ok);
         IEditController editController = controller;
         editController.SetComponentHandler(handler).ThrowIfFailed();
-        var mpeModeId = controller.Model.Tuning.MpeModeParameter.ParameterId;
+        var mpeModeId = controller.Model.Tuning.Mpe.MpeModeParameter.ParameterId;
 
         editController.SetParamNormalized(controller.Model.Primary.PanParameter.ParameterId, 0.25);
         Assert.Empty(handler.RestartRequests);
@@ -127,7 +127,7 @@ public static class LighdenControllerTest
     public static void SetComponentState_ホストが割り当ての変更の通知に失敗しても全てのパラメーターを読み込む()
     {
         var source = new LighdenModel();
-        source.Tuning.MpeMode = true;
+        source.Tuning.Mpe.MpeMode = true;
         source.Tuning.Channel16.Pitch127 = 64.0;
         var state = new MemoryBStream();
         source.SaveState(state);
@@ -137,7 +137,7 @@ public static class LighdenControllerTest
 
         editController.SetComponentState(new MemoryBStream(state.ToArray())).ThrowIfFailed();
 
-        Assert.True(controller.Model.Tuning.MpeMode);
+        Assert.True(controller.Model.Tuning.Mpe.MpeMode);
         Assert.Equal(64.0, controller.Model.Tuning.Channel16.Pitch127);
     }
 }

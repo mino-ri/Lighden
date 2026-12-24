@@ -13,7 +13,7 @@ public static class ProcessorTest
     {
         var model = new LighdenModel();
         model.Tuning.Channel1.Pitch060 = 67.0;
-        model.Tuning.MpeMode = mpeMode;
+        model.Tuning.Mpe.MpeMode = mpeMode;
         var processor = new Processor(model, SampleRate);
         processor.OnActive(true);
         processor.ReserveNote(new(new MidiNote(channel, NotePitch, 1f), 0));
@@ -29,7 +29,7 @@ public static class ProcessorTest
     {
         var model = new LighdenModel();
         model.Tuning.Channel1.Pitch060 = notePitch;
-        model.Tuning.MpeMode = true;
+        model.Tuning.Mpe.MpeMode = true;
         setPitchBend(model);
         var processor = new Processor(model, SampleRate);
         processor.OnActive(true);
@@ -42,46 +42,46 @@ public static class ProcessorTest
     }
 
     [Fact]
-    public static void ProcessMain_MPEモードではメンバーチャンネルのピッチベンドが48半音の幅でそのチャンネルだけにかかる()
+    public static void ProcessMain_MPEモードではメンバーチャンネルのピッチベンドがそのチャンネルだけにかかる()
     {
-        static void SetPitchBend(LighdenModel model) => model.Tuning.MpePitchBend.PitchBendChannel5 = 0.25f;
+        static void SetPitchBend(LighdenModel model) => model.Tuning.Mpe.PitchBendChannel5 = 6f;
 
-        Assert.Equal(RenderBentNote(4, 72.0, _ => { }), RenderBentNote(4, 60.0, SetPitchBend));
+        Assert.Equal(RenderBentNote(4, 66.0, _ => { }), RenderBentNote(4, 60.0, SetPitchBend));
         Assert.Equal(RenderBentNote(5, 60.0, _ => { }), RenderBentNote(5, 60.0, SetPitchBend));
         Assert.Equal(RenderBentNote(0, 60.0, _ => { }), RenderBentNote(0, 60.0, SetPitchBend));
     }
 
     [Theory]
-    [InlineData(0, 62.0)]
-    [InlineData(4, 74.0)]
-    public static void ProcessMain_MPEモードではマスターチャンネルのピッチベンドが2半音の幅で全チャンネルに加算される(short channel, double expectedPitch)
+    [InlineData(0, 66.0)]
+    [InlineData(4, 72.0)]
+    public static void ProcessMain_MPEモードではマスターチャンネルのピッチベンドが全チャンネルに加算される(short channel, double expectedPitch)
     {
         static void SetPitchBend(LighdenModel model)
         {
-            model.Primary.PitchBend = 1f;
-            model.Tuning.MpePitchBend.PitchBendChannel5 = 0.25f;
+            model.Primary.PitchBend = 6f;
+            model.Tuning.Mpe.PitchBendChannel5 = 6f;
         }
 
         Assert.Equal(RenderBentNote(channel, expectedPitch, _ => { }), RenderBentNote(channel, 60.0, SetPitchBend));
     }
 
     [Fact]
-    public static void ProcessMain_MPEモードがOFFの場合はピッチベンドが12半音の幅で全チャンネルにかかりメンバーチャンネルの値は使わない()
+    public static void ProcessMain_MPEモードがOFFの場合は共通ピッチベンドだけが全チャンネルにかかる()
     {
-        var expected = RenderBentNote(4, 72.0, model => model.Tuning.Channel5.Pitch060 = 72.0);
+        var expected = RenderBentNote(4, 72.0, model => model.Tuning.Channel5.Pitch060 = 60.0);
 
         var actual = RenderBentNote(4, 60.0, model =>
         {
-            model.Tuning.MpeMode = false;
-            model.Primary.PitchBend = 1f;
-            model.Tuning.MpePitchBend.PitchBendChannel5 = 0.5f;
+            model.Tuning.Mpe.MpeMode = false;
+            model.Primary.PitchBend = 12f;
+            model.Tuning.Mpe.PitchBendChannel5 = 6f;
         });
 
         Assert.Equal(expected, actual);
     }
 
     [Fact]
-    public static void ProcessMain_MPEモードがONの場合は他のチャンネルのノートもチャンネル1と同じ音になる()
+    public static void ProcessMain_MPEモードがONの場合は他のチャンネルのノートもチャンネル1と同じチューニングになる()
     {
         var expected = RenderNote(mpeMode: false, channel: 0);
 

@@ -52,7 +52,7 @@ public interface IPrimaryUnit
     [VstParameter(9, 0.2, 0.0, 1.0)]
     float Volume { get; set; }
 
-    [VstParameter(10, 0.0, -1.0, 1.0)]
+    [VstParameter(10, 0.0, -12.0, 12.0)]
     float PitchBend { get; set; }
 }
 
@@ -473,38 +473,8 @@ public interface ITuningUnit
     [VstUnit(46, 2250)]
     IChannelTuningUnit Channel16 { get; }
 
-    /// <summary>
-    /// MPE モードの ON/OFF。ON の場合は、チャンネル 1 のチューニングを全チャンネルに適用し、ピッチベンドをチャンネルごとに受け取ります。
-    /// 演奏環境に依存する設定であり、チューニングと同様にプリセットの読み込みで変わらないよう、このユニットに置きます。
-    /// </summary>
-    [VstBoolParameter(2400, false)]
-    bool MpeMode { get; set; }
-
-    [VstUnit(47, 2410)]
-    IMpePitchBendUnit MpePitchBend { get; }
-}
-
-/// <summary>
-/// MPE モードで、メンバーチャンネル (2 ～ 16) ごとに受け取るピッチベンド。
-/// マスターチャンネル (1) のピッチベンドは <see cref="IPrimaryUnit.PitchBend"/> で受け取ります。
-/// </summary>
-public interface IMpePitchBendUnit
-{
-    [VstParameter(2, 0.0, -1.0, 1.0)] float PitchBendChannel2 { get; set; }
-    [VstParameter(3, 0.0, -1.0, 1.0)] float PitchBendChannel3 { get; set; }
-    [VstParameter(4, 0.0, -1.0, 1.0)] float PitchBendChannel4 { get; set; }
-    [VstParameter(5, 0.0, -1.0, 1.0)] float PitchBendChannel5 { get; set; }
-    [VstParameter(6, 0.0, -1.0, 1.0)] float PitchBendChannel6 { get; set; }
-    [VstParameter(7, 0.0, -1.0, 1.0)] float PitchBendChannel7 { get; set; }
-    [VstParameter(8, 0.0, -1.0, 1.0)] float PitchBendChannel8 { get; set; }
-    [VstParameter(9, 0.0, -1.0, 1.0)] float PitchBendChannel9 { get; set; }
-    [VstParameter(10, 0.0, -1.0, 1.0)] float PitchBendChannel10 { get; set; }
-    [VstParameter(11, 0.0, -1.0, 1.0)] float PitchBendChannel11 { get; set; }
-    [VstParameter(12, 0.0, -1.0, 1.0)] float PitchBendChannel12 { get; set; }
-    [VstParameter(13, 0.0, -1.0, 1.0)] float PitchBendChannel13 { get; set; }
-    [VstParameter(14, 0.0, -1.0, 1.0)] float PitchBendChannel14 { get; set; }
-    [VstParameter(15, 0.0, -1.0, 1.0)] float PitchBendChannel15 { get; set; }
-    [VstParameter(16, 0.0, -1.0, 1.0)] float PitchBendChannel16 { get; set; }
+    [VstUnit(47, 2400)]
+    IMpeUnit Mpe { get; }
 }
 
 public interface IChannelTuningUnit
@@ -637,4 +607,26 @@ public interface IChannelTuningUnit
     [VstParameter(125, 125.0, 0.0, 128.0, Flags = VstParameterFlags.IsHidden)] double Pitch125 { get; set; }
     [VstParameter(126, 126.0, 0.0, 128.0, Flags = VstParameterFlags.IsHidden)] double Pitch126 { get; set; }
     [VstParameter(127, 127.0, 0.0, 128.0, Flags = VstParameterFlags.IsHidden)] double Pitch127 { get; set; }
+}
+
+public interface IMpeUnit
+{
+    [VstBoolParameter(1, false)]
+    bool MpeMode { get; set; }
+
+    [VstParameter(2, 0.0, -48.0, 48.0)] float PitchBendChannel2 { get; set; }
+    [VstParameter(3, 0.0, -48.0, 48.0)] float PitchBendChannel3 { get; set; }
+    [VstParameter(4, 0.0, -48.0, 48.0)] float PitchBendChannel4 { get; set; }
+    [VstParameter(5, 0.0, -48.0, 48.0)] float PitchBendChannel5 { get; set; }
+    [VstParameter(6, 0.0, -48.0, 48.0)] float PitchBendChannel6 { get; set; }
+    [VstParameter(7, 0.0, -48.0, 48.0)] float PitchBendChannel7 { get; set; }
+    [VstParameter(8, 0.0, -48.0, 48.0)] float PitchBendChannel8 { get; set; }
+    [VstParameter(9, 0.0, -48.0, 48.0)] float PitchBendChannel9 { get; set; }
+    [VstParameter(10, 0.0, -48.0, 48.0)] float PitchBendChannel10 { get; set; }
+    [VstParameter(11, 0.0, -48.0, 48.0)] float PitchBendChannel11 { get; set; }
+    [VstParameter(12, 0.0, -48.0, 48.0)] float PitchBendChannel12 { get; set; }
+    [VstParameter(13, 0.0, -48.0, 48.0)] float PitchBendChannel13 { get; set; }
+    [VstParameter(14, 0.0, -48.0, 48.0)] float PitchBendChannel14 { get; set; }
+    [VstParameter(15, 0.0, -48.0, 48.0)] float PitchBendChannel15 { get; set; }
+    [VstParameter(16, 0.0, -48.0, 48.0)] float PitchBendChannel16 { get; set; }
 }

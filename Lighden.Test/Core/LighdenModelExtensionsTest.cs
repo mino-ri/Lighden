@@ -13,14 +13,14 @@ public static class LighdenModelExtensionsTest
         var model = new LighdenModel();
         model.Tuning.Channel1.Pitch060 = Channel1Pitch;
         model.Tuning.Channel2.Pitch060 = Channel2Pitch;
-        model.Tuning.MpeMode = mpeMode;
+        model.Tuning.Mpe.MpeMode = mpeMode;
         return model;
     }
 
     [Fact]
     public static void GetNotePitch_MPEモードの既定値はOFFでチャンネルごとのチューニングを使う()
     {
-        Assert.False(new LighdenModel().Tuning.MpeMode);
+        Assert.False(new LighdenModel().Tuning.Mpe.MpeMode);
 
         var tuning = CreateTunedModel(mpeMode: false).Tuning;
 

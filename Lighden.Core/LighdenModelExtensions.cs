@@ -33,7 +33,7 @@ public static class LighdenModelExtensions
     [AudioTiming]
     public static double GetNotePitch(this ITuningUnit unit, in MidiNote note)
     {
-        var channelIndex = unit.MpeMode ? 0 : note.Channel;
+        var channelIndex = unit.Mpe.MpeMode ? 0 : note.Channel;
         return unit.Channel(channelIndex).GetPitch(note.Pitch);
     }
 
@@ -41,7 +41,7 @@ public static class LighdenModelExtensions
     /// <param name="unit">取得元のユニット。</param>
     /// <param name="channelIndex">0 から始まるチャンネル番号。マスターチャンネル (0) では 0 を返します。</param>
     [EventTiming]
-    public static double GetMemberPitchBend(this IMpePitchBendUnit unit, int channelIndex)
+    public static double GetMemberPitchBend(this IMpeUnit unit, int channelIndex)
     {
         return channelIndex switch
         {
