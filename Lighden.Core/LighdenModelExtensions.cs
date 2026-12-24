@@ -29,6 +29,41 @@ public static class LighdenModelExtensions
         };
     }
 
+    /// <summary>MIDI ノートに適用するピッチを取得します。MPE モードではチャンネル 1 のチューニングを全チャンネルに適用します。</summary>
+    [AudioTiming]
+    public static double GetNotePitch(this ITuningUnit unit, in MidiNote note)
+    {
+        var channelIndex = unit.Mpe.MpeMode ? 0 : note.Channel;
+        return unit.Channel(channelIndex).GetPitch(note.Pitch);
+    }
+
+    /// <summary>MPE モードのメンバーチャンネルのピッチベンドを取得します。</summary>
+    /// <param name="unit">取得元のユニット。</param>
+    /// <param name="channelIndex">0 から始まるチャンネル番号。マスターチャンネル (0) では 0 を返します。</param>
+    [EventTiming]
+    public static double GetMemberPitchBend(this IMpeUnit unit, int channelIndex)
+    {
+        return channelIndex switch
+        {
+            1 => unit.PitchBendChannel2,
+            2 => unit.PitchBendChannel3,
+            3 => unit.PitchBendChannel4,
+            4 => unit.PitchBendChannel5,
+            5 => unit.PitchBendChannel6,
+            6 => unit.PitchBendChannel7,
+            7 => unit.PitchBendChannel8,
+            8 => unit.PitchBendChannel9,
+            9 => unit.PitchBendChannel10,
+            10 => unit.PitchBendChannel11,
+            11 => unit.PitchBendChannel12,
+            12 => unit.PitchBendChannel13,
+            13 => unit.PitchBendChannel14,
+            14 => unit.PitchBendChannel15,
+            15 => unit.PitchBendChannel16,
+            _ => 0.0,
+        };
+    }
+
     [AudioTiming]
     public static double GetPitch(this IChannelTuningUnit unit, int index)
     {

@@ -45,6 +45,24 @@ public static class IncrementalRenderTest
                 fixture.DropText(352f, 184f, "[Tuning]\nnote 60 = 6050");
             }
         },
+        { "MpeOn", fixture => { fixture.Click(140f, 460f); fixture.RenderUntilIdle(); fixture.Click(1748f, 280f); } },
+        { "MpeOff", fixture =>
+            {
+                fixture.Click(140f, 460f);
+                fixture.Click(1748f, 280f);
+                fixture.RenderUntilIdle();
+                fixture.Click(1748f, 280f);
+            }
+        },
+        // ホストの状態の読み込みと同様に、MPE モードとチャンネル 2 のチューニングが同じフレームで変わる場合
+        { "MpeOnWithTuningChange", fixture =>
+            {
+                fixture.Click(140f, 460f);
+                fixture.RenderUntilIdle();
+                fixture.Model.Tuning.Mpe.MpeMode = true;
+                fixture.Model.Tuning.Channel2.Pitch060 = 60.5;
+            }
+        },
     };
 
     /// <summary>コントローラーの状態の読み込みと同様に、テンプレートの種類とすべてのノブの値を既定から変えます。</summary>

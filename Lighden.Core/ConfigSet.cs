@@ -6,7 +6,7 @@ namespace Lighden.Core;
 [EventTiming]
 internal class ConfigSet(ILighdenModel model, double sampleRate)
 {
-    const double BendWidth = 12.0;
+    const int ChannelCount = 16;
 
     private readonly ILighdenModel _model = model;
 
@@ -20,12 +20,13 @@ internal class ConfigSet(ILighdenModel model, double sampleRate)
     public readonly EnvelopePointConfig EnvelopePitch = new(model.Envelope, EnvelopePointType.Pitch);
 
     public float Volume = model.Primary.Volume * model.Primary.Expression;
-    public double PitchBend = model.Primary.PitchBend * BendWidth;
+    /// <summary>チャンネルごとの、半音単位のピッチベンド。</summary>
+    public readonly double[] PitchBends = new double[ChannelCount];
 
     public void Recalculate(double sampleRate)
     {
         Volume = _model.Primary.Volume * _model.Primary.Expression;
-        PitchBend = _model.Primary.PitchBend * BendWidth;
+        RecalculatePitchBends();
 
         Glide.Recalculate(sampleRate);
         Vibrato.Recalculate(sampleRate);
@@ -34,5 +35,21 @@ internal class ConfigSet(ILighdenModel model, double sampleRate)
         EnvelopeLevel.Recalculate();
         EnvelopeBalance.Recalculate();
         EnvelopePitch.Recalculate();
+    }
+
+    [EventTiming]
+    private void RecalculatePitchBends()
+    {
+        if (!TuningUnit.Mpe.MpeMode)
+        {
+            Array.Fill(PitchBends, _model.Primary.PitchBend);
+            return;
+        }
+
+        var masterPitchBend = _model.Primary.PitchBend;
+        for (var i = 0; i < PitchBends.Length; i++)
+        {
+            PitchBends[i] = masterPitchBend + TuningUnit.Mpe.GetMemberPitchBend(i);
+        }
     }
 }

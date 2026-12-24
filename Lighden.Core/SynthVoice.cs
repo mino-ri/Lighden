@@ -44,7 +44,7 @@ internal struct SynthVoice(ConfigSet configSet)
             {
                 _channelIndex = midi.Note.Channel;
                 _pitchIndex = midi.Note.Pitch;
-                _notePitch = _tuningUnit.Channel(midi.Note.Channel).GetPitch(midi.Note.Pitch);
+                _notePitch = _tuningUnit.GetNotePitch(in midi.Note);
             }
 
             var targetPitch = _notePitch + _glideConfig.PitchShift + pitchBend;

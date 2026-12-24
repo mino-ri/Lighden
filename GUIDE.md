@@ -123,6 +123,13 @@ A configured slot changes its look; double-click it to return to 12-tone equal t
 - For `.tun` files with multiple scales, only the first scale is loaded
 - For `.scl` files, degree 0 of the scale is mapped to MIDI note 60 (middle C, unchanged pitch), and each key advances the scale by one degree
 
+#### MPE Button
+
+Enables or disables the MPE (MIDI Polyphonic Expression) mode of the tuning.
+When MPE mode is on, the tuning of channel 1 applies to all channels.
+Parameters other than pitch bend apply to all notes in common.
+Do not switch it while playing.
+
 ## Middle: Envelope
 
 Lighden's envelope is a standard ADSR envelope with an added loop, which allows LFO-like modulation.

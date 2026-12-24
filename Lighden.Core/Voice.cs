@@ -12,7 +12,7 @@ internal struct Voice(ConfigSet config)
     [AudioTiming]
     public (float left, float right) TickAndRender(in MidiVoice midi)
     {
-        switch (_synthVoice.Tick(in midi, _config.PitchBend))
+        switch (_synthVoice.Tick(in midi, _config.PitchBends[midi.Note.Channel]))
         {
             case VoiceEvent.StartNote:
                 // EVENT CALL

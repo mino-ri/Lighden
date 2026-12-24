@@ -1,3 +1,4 @@
+using Lighden.Core;
 using Lighden.Preset;
 using Lighden.View;
 using VpBridge;
@@ -56,5 +57,87 @@ public static class LighdenControllerTest
 
         AssertSameSettings(expected.TemplateSettingsA, actual.TemplateSettingsA);
         AssertSameSettings(expected.TemplateSettingsB, actual.TemplateSettingsB);
+    }
+
+    private sealed class RecordingComponentHandler(HResult restartResult) : IComponentHandler
+    {
+        public List<RestartFlags> RestartRequests { get; } = [];
+
+        public HResult BeginEdit(uint id) => HResult.Ok;
+
+        public HResult PerformEdit(uint id, double valueNormalized) => HResult.Ok;
+
+        public HResult EndEdit(uint id) => HResult.Ok;
+
+        public HResult RestartComponent(RestartFlags flags)
+        {
+            RestartRequests.Add(flags);
+            return restartResult;
+        }
+    }
+
+    private static uint GetAssignment(LighdenController controller, short channel, ControllerNumber controllerNumber)
+    {
+        ((IMidiMapping)controller).GetMidiControllerAssignment(0, channel, controllerNumber, out var parameterId).ThrowIfFailed();
+        return parameterId;
+    }
+
+    [Fact]
+    public static void GetMidiControllerAssignment_MPEモードがOFFの場合は全チャンネルのピッチベンドを同じパラメーターに割り当てる()
+    {
+        var controller = new LighdenController();
+
+        Assert.All(
+            Enumerable.Range(0, 16),
+            channel => Assert.Equal(controller.Model.Primary.PitchBendParameter.ParameterId, GetAssignment(controller, (short)channel, ControllerNumber.PitchBend)));
+    }
+
+    [Fact]
+    public static void GetMidiControllerAssignment_MPEモードがONの場合はメンバーチャンネルのピッチベンドを別々のパラメーターに割り当てる()
+    {
+        var controller = new LighdenController();
+        var model = controller.Model;
+        model.Tuning.Mpe.MpeMode = true;
+
+        Assert.Equal(model.Primary.PitchBendParameter.ParameterId, GetAssignment(controller, 0, ControllerNumber.PitchBend));
+        Assert.Equal(model.Tuning.Mpe.PitchBendChannel2Parameter.ParameterId, GetAssignment(controller, 1, ControllerNumber.PitchBend));
+        Assert.Equal(model.Tuning.Mpe.PitchBendChannel16Parameter.ParameterId, GetAssignment(controller, 15, ControllerNumber.PitchBend));
+        Assert.Equal(15, Enumerable.Range(1, 15).Select(channel => GetAssignment(controller, (short)channel, ControllerNumber.PitchBend)).Distinct().Count());
+        Assert.Equal(model.Primary.ExpressionParameter.ParameterId, GetAssignment(controller, 1, ControllerNumber.CtrlExpression));
+    }
+
+    [Fact]
+    public static void SetParamNormalized_MPEモードが変わったときだけ割り当ての変更をホストに伝える()
+    {
+        var controller = new LighdenController();
+        var handler = new RecordingComponentHandler(HResult.Ok);
+        IEditController editController = controller;
+        editController.SetComponentHandler(handler).ThrowIfFailed();
+        var mpeModeId = controller.Model.Tuning.Mpe.MpeModeParameter.ParameterId;
+
+        editController.SetParamNormalized(controller.Model.Primary.PanParameter.ParameterId, 0.25);
+        Assert.Empty(handler.RestartRequests);
+
+        editController.SetParamNormalized(mpeModeId, 1.0);
+        editController.SetParamNormalized(mpeModeId, 1.0);
+        Assert.Equal([RestartFlags.MidiCCAssignmentChanged], handler.RestartRequests);
+    }
+
+    [Fact]
+    public static void SetComponentState_ホストが割り当ての変更の通知に失敗しても全てのパラメーターを読み込む()
+    {
+        var source = new LighdenModel();
+        source.Tuning.Mpe.MpeMode = true;
+        source.Tuning.Channel16.Pitch127 = 64.0;
+        var state = new MemoryBStream();
+        source.SaveState(state);
+        var controller = new LighdenController();
+        IEditController editController = controller;
+        editController.SetComponentHandler(new RecordingComponentHandler(HResult.NotImplemented)).ThrowIfFailed();
+
+        editController.SetComponentState(new MemoryBStream(state.ToArray())).ThrowIfFailed();
+
+        Assert.True(controller.Model.Tuning.Mpe.MpeMode);
+        Assert.Equal(64.0, controller.Model.Tuning.Channel16.Pitch127);
     }
 }
