@@ -27,16 +27,16 @@ public static class PageSnapshotTest
     private const float GlideKnobY = 1150f;
 
     // tuning タブのチャンネル 1 のドロップ領域の中心
-    private const float TuningChannel1X = 352f;
+    private const float TuningChannel1X = 466f;
     private const float TuningChannel1Y = 184f;
 
     // tuning タブのチャンネル 2 のドロップ領域の中心
-    private const float TuningChannel2X = 517f;
+    private const float TuningChannel2X = 631f;
     private const float TuningChannel2Y = 145f;
 
     // tuning タブの MPE ボタンの中心
-    private const float MpeButtonX = 1748f;
-    private const float MpeButtonY = 280f;
+    private const float MpeButtonX = 304f;
+    private const float MpeButtonY = 90f;
 
     [Fact]
     public static void 初期表示()

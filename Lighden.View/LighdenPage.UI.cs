@@ -1,4 +1,5 @@
 using System.Numerics;
+using System.Threading.Channels;
 using Lighden.Core;
 using VpBridge;
 
@@ -156,13 +157,19 @@ public partial class LighdenPage
         var tuningPage = new TabPage(PixelToControl(0, 0, 1776, 560))
         {
             CreateLinearSpectrum(),
-            new ToggleButton(model.Tuning.Mpe.MpeModeParameter, PixelToControl(1480, 220, 84, 40), MpeButtonOffTexture, MpeButtonOffHoverTexture, MpeButtonOnTexture, MpeButtonOnHoverTexture),
+            new ToggleButton(model.Tuning.Mpe.MpeModeParameter, PixelToControl(36, 30, 84, 40), MpeButtonOffTexture, MpeButtonOffHoverTexture, MpeButtonOnTexture, MpeButtonOnHoverTexture),
+            new ConditionalImageControl<bool>(model.Tuning.Mpe.MpeModeParameter, PixelToControl(180, 180, 90, 40), new()
+            {
+                [false] = PixelToTexture(4, 2004, 90, 40),
+            }),
+            new TuningFileDropControl(tuningChannels[0], PixelToControl(150, 30, 150, 150), TuningTexture, TuningConfiguredTexture, TuningDragOverTexture),
         };
-        for (var channel = 0; channel < tuningChannels.Length; channel++)
+
+        for (var channel = 1; channel < tuningChannels.Length; channel++)
         {
             var column = channel % 8;
             var row = channel / 8;
-            var channelRect = PixelToControl(36 + column * 180, 30 + row * 230, 150, 190);
+            var channelRect = PixelToControl(150 + column * 180, 30 + row * 230, 150, 190);
             // MPE モードではチャンネル 1 のチューニングだけを使うため、他のチャンネルは非表示にする
             var channelPanel = channel == 0 ? new Panel(channelRect) : new HideablePanel(model.Tuning.Mpe.MpeModeParameter, channelRect);
             channelPanel.Add(new ImageControl(PixelToControl(30, 150, 90, 40), PixelToTexture(4 + channel * 90, 2004, 90, 40)));
@@ -236,7 +243,8 @@ public partial class LighdenPage
             new KnobControl(model.Primary.PanParameter, PixelToControl(1075, 1105, 90, 90), KnobTexture),
             new KnobControl(model.Primary.ExpressionParameter, PixelToControl(1267, 1105, 90, 90), KnobTexture),
             new KnobControl(model.Primary.VolumeParameter, PixelToControl(1459, 1105, 90, 90), KnobTexture),
-            new ConditionalImageControl<double>(model.Primary.GlideParameter, PixelToControl(100, 1206, 120, 40), new() {
+            new ConditionalImageControl<double>(model.Primary.GlideParameter, PixelToControl(100, 1206, 120, 40), new()
+            {
                 [-1] = PixelToTexture(1414, 1918, 120, 40),
                 [0] = PixelToTexture(1414, 1958, 120, 40),
             }),
