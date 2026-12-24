@@ -30,6 +30,14 @@ public static class PageSnapshotTest
     private const float TuningChannel1X = 352f;
     private const float TuningChannel1Y = 184f;
 
+    // tuning タブのチャンネル 2 のドロップ領域の中心
+    private const float TuningChannel2X = 517f;
+    private const float TuningChannel2Y = 145f;
+
+    // tuning タブの MPE ボタンの中心
+    private const float MpeButtonX = 1748f;
+    private const float MpeButtonY = 280f;
+
     [Fact]
     public static void 初期表示()
     {
@@ -134,6 +142,51 @@ public static class PageSnapshotTest
             """));
 
         fixture.MatchSnapshot("TuningDropped");
+    }
+
+    [Fact]
+    public static void MPEボタンを押すとMPEモードがONになりチャンネル2以降のドロップ領域が非表示になる()
+    {
+        using var fixture = new LighdenPageFixture();
+        fixture.Click(SpectrumTabX, TuningTabY);
+        fixture.RenderUntilIdle();
+
+        fixture.Click(MpeButtonX, MpeButtonY);
+
+        Assert.True(fixture.Model.Tuning.Mpe.MpeMode);
+        Assert.True(fixture.DragOver(TuningChannel1X, TuningChannel1Y));
+        Assert.False(fixture.DragOver(TuningChannel2X, TuningChannel2Y));
+        Assert.False(fixture.DropText(TuningChannel2X, TuningChannel2Y, "[Tuning]\nnote 60 = 6050"));
+        Assert.Equal(60.0, fixture.Model.Tuning.Channel2.Pitch060);
+        fixture.MouseMove(MpeButtonX, 1250f);
+        fixture.MatchSnapshot("TuningMpe");
+    }
+
+    [Fact]
+    public static void MPEボタンをもう一度押すとMPEモードがOFFになりチャンネル2以降のドロップ領域が使える()
+    {
+        using var fixture = new LighdenPageFixture();
+        fixture.Click(SpectrumTabX, TuningTabY);
+        fixture.Click(MpeButtonX, MpeButtonY);
+
+        fixture.Click(MpeButtonX, MpeButtonY);
+
+        Assert.False(fixture.Model.Tuning.Mpe.MpeMode);
+        Assert.True(fixture.DragOver(TuningChannel2X, TuningChannel2Y));
+    }
+
+    [Theory]
+    [InlineData(false, "TuningMpeOffHover")]
+    [InlineData(true, "TuningMpeOnHover")]
+    public static void MPEボタンにマウスカーソルを重ねると強調表示する(bool mpeMode, string name)
+    {
+        using var fixture = new LighdenPageFixture();
+        fixture.Model.Tuning.Mpe.MpeMode = mpeMode;
+        fixture.Click(SpectrumTabX, TuningTabY);
+
+        fixture.MouseMove(MpeButtonX, MpeButtonY);
+
+        fixture.MatchSnapshot(name);
     }
 
     [Fact]

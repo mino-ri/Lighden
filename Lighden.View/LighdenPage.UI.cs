@@ -45,9 +45,9 @@ public partial class LighdenPage
     private static RectF Spectrum064Texture => PixelToTexture(1926, 1828, 60, 60);
     private static RectF Spectrum128Texture => PixelToTexture(1986, 1828, 60, 60);
     private static RectF MpeButtonOffTexture => PixelToTexture(1537, 1914, 84, 40);
-    private static RectF MpeButtonOffTHoverexture => PixelToTexture(1537, 1954, 84, 40);
+    private static RectF MpeButtonOffHoverTexture => PixelToTexture(1537, 1954, 84, 40);
     private static RectF MpeButtonOnTexture => PixelToTexture(1627, 1914, 84, 40);
-    private static RectF MpeButtonOffTOnTexture => PixelToTexture(1627, 1954, 84, 40);
+    private static RectF MpeButtonOnHoverTexture => PixelToTexture(1627, 1954, 84, 40);
 
     private static readonly Vector4 OEvenColor = new(48f / 255f, 158f / 255f, 178f / 255f, 1f);
     private static readonly Vector4 OOddColor = new(54f / 255f, 177f / 255f, 202f / 255f, 1f);
@@ -156,13 +156,18 @@ public partial class LighdenPage
         var tuningPage = new TabPage(PixelToControl(0, 0, 1776, 560))
         {
             CreateLinearSpectrum(),
+            new ToggleButton(model.Tuning.Mpe.MpeModeParameter, PixelToControl(1480, 220, 84, 40), MpeButtonOffTexture, MpeButtonOffHoverTexture, MpeButtonOnTexture, MpeButtonOnHoverTexture),
         };
         for (var channel = 0; channel < tuningChannels.Length; channel++)
         {
             var column = channel % 8;
             var row = channel / 8;
-            tuningPage.Add(new ImageControl(PixelToControl(66 + column * 180, 180 + row * 230, 90, 40), PixelToTexture(4 + channel * 90, 2004, 90, 40)));
-            tuningPage.Add(new TuningFileDropControl(tuningChannels[channel], PixelToControl(36 + column * 180, 30 + row * 230, 150, 150), TuningTexture, TuningConfiguredTexture, TuningDragOverTexture));
+            var channelRect = PixelToControl(36 + column * 180, 30 + row * 230, 150, 190);
+            // MPE モードではチャンネル 1 のチューニングだけを使うため、他のチャンネルは非表示にする
+            var channelPanel = channel == 0 ? new Panel(channelRect) : new HideablePanel(model.Tuning.Mpe.MpeModeParameter, channelRect);
+            channelPanel.Add(new ImageControl(PixelToControl(30, 150, 90, 40), PixelToTexture(4 + channel * 90, 2004, 90, 40)));
+            channelPanel.Add(new TuningFileDropControl(tuningChannels[channel], PixelToControl(0, 0, 150, 150), TuningTexture, TuningConfiguredTexture, TuningDragOverTexture));
+            tuningPage.Add(channelPanel);
         }
 
         var spectrumATabPanel = CreateOscillatorPanel(model, model.OscillatorA, model.OscillatorSpectrumA, templateSettingsA, AEvenColor, AOddColor);
