@@ -34,7 +34,7 @@ internal static class NoteMessage
             return false;
         }
 
-        note = new MidiNote((short)channel, (short)pitch, (float)velocity);
+        note = new MidiNote((short)channel, (short)pitch, (float)velocity, 0f);
         return true;
     }
 }

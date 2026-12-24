@@ -4,14 +4,15 @@ namespace Lighden.Core;
 
 [EventTiming]
 [method: EventTiming]
-public readonly struct MidiNote(short channel, short pitch, float velocity)
+public readonly struct MidiNote(short channel, short pitch, float velocity, float tuning)
 {
     public const float OffVelocity = -1f;
-    public static readonly MidiNote Off = new(0, 0, OffVelocity);
+    public static readonly MidiNote Off = new(0, 0, OffVelocity, 0f);
 
     public readonly short Channel = channel;
     public readonly short Pitch = pitch;
     public readonly float Velocity = velocity;
+    public readonly float Tuning = tuning;
 
     public readonly bool IsOn => Velocity >= 0f;
 

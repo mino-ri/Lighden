@@ -34,7 +34,7 @@ public static class LighdenModelExtensions
     public static double GetNotePitch(this ITuningUnit unit, in MidiNote note)
     {
         var channelIndex = unit.Mpe.MpeMode ? 0 : note.Channel;
-        return unit.Channel(channelIndex).GetPitch(note.Pitch);
+        return unit.Channel(channelIndex).GetPitch(note.Pitch) + note.Tuning * 0.01;
     }
 
     /// <summary>MPE モードのメンバーチャンネルのピッチベンドを取得します。</summary>

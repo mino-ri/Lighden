@@ -53,12 +53,12 @@ internal class LighdenProcessor : ModelProcessor<LighdenModel>, IPluginClassInfo
             {
                 case EventType.NoteOnEvent:
                     ref readonly var noteOn = ref audioEvent.Content.NoteOn;
-                    ProcessNote(new MidiNote(noteOn.Channel, noteOn.Pitch, noteOn.Velocity), audioEvent.SampleOffset);
+                    ProcessNote(new MidiNote(noteOn.Channel, noteOn.Pitch, noteOn.Velocity, noteOn.Tuning), audioEvent.SampleOffset);
                     break;
 
                 case EventType.NoteOffEvent:
                     ref readonly var noteOff = ref audioEvent.Content.NoteOff;
-                    ProcessNote(new MidiNote(noteOff.Channel, noteOff.Pitch, MidiNote.OffVelocity), audioEvent.SampleOffset);
+                    ProcessNote(new MidiNote(noteOff.Channel, noteOff.Pitch, MidiNote.OffVelocity, 0f), audioEvent.SampleOffset);
                     break;
             }
         }
