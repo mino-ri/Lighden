@@ -206,7 +206,7 @@ For example, separating the sustain and loop points in A / B makes a timbre whos
 | expression | A level multiplier. Controlled by MIDI CC 11 |
 | volume | Master volume |
 
-The pitch bend range is ±1 octave (except in [MPE mode](#mpe-button)).
+The pitch bend range is ±1 octave.
 
 ## If a problem occurs
 
