@@ -13,7 +13,7 @@ VST3 プラグインが動作する DAW で使用できます。
 
 | Windows(x64) |
 |---|
-| [v1.0.1](https://github.com/mino-ri/Lighden/releases/download/v1.0.1/Lighden.zip) |
+| [v1.0.2](https://github.com/mino-ri/Lighden/releases/download/v1.0.2/Lighden.zip) |
 
 [THIRD PARTY LICENSES](./THIRD-PARTY-LICENSES)
 
